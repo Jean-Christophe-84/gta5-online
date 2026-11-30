@@ -98,10 +98,14 @@ readonly class VehicleClassHelper
         if ($count) {
             $query = "SELECT COUNT(DISTINCT vehicle_class_locale.vehicle_class_id) AS count";
         } else {
-            $query = "SELECT vehicle_class_locale.vehicle_class_id AS id, vehicle_class_locale.name";
+            $query = "SELECT vehicle_class_locale.vehicle_class_id AS id, vehicle_class_locale.name, vehicle_class.bicycle";
         }
 
-        $query .= " FROM vehicle_class_locale WHERE vehicle_class_locale.locale_id = :localeId";
+        $query .= "
+            FROM vehicle_class_locale
+            INNER JOIN vehicle_class ON vehicle_class.id = vehicle_class_locale.vehicle_class_id
+            WHERE vehicle_class_locale.locale_id = :localeId
+        ";
 
         foreach ($values as $key => $value) {
             $query .= " AND vehicle_class_locale.name LIKE :search_" . $key;

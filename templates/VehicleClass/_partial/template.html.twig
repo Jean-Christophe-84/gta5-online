@@ -1,18 +1,24 @@
 <table class="vehicleClasses">
     <thead>
         <tr>
-            <th role="button" data-sort-key="vehicle-class_locale-name" onclick="orderFilter(this, event);"
-                {% if filter['order']['vehicle-class_locale-name'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['vehicle-class_locale-name']|lower }}"{% endif %}>
+            <th role="button" data-sort-key="vehicle_class_locale-name" onclick="orderFilter(this, event);"
+                {% if filter['order']['vehicle_class_locale-name'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['vehicle_class_locale-name']|lower }}"{% endif %}>
                 <div class="cell"><label>{{ 'name'|translateLocale|mbUcfirst }}</label></div>
-                {{ include('_partial/arrows.html.twig', {sortKey: 'vehicle-class_locale-name'}) }}
+                {{ include('_partial/arrows.html.twig', {sortKey: 'vehicle_class_locale-name'}) }}
+            </th>
+            <th role="button" data-sort-key="vehicle_class-bicycle" onclick="orderFilter(this, event);"
+                {% if filter['order']['vehicle_class-bicycle'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['vehicle_class-bicycle']|lower }}"{% endif %}>
+                <div class="cell"><label>{{ 'bicycle'|translateLocale|mbUcfirst }}</label></div>
+                {{ include('_partial/arrows.html.twig', {sortKey: 'vehicle_class-bicycle'}) }}
             </th>
         </tr>
     </thead>
     <tbody>
         {% for vehicleClass in vehicleClasses %}
             <tr id="vehicleClass_{{ vehicleClass.id }}">
-                <td data-sort-value="{{ vehicleClass.name }}" class="name">
-                    <div class="cell">{{ vehicleClass.name }}</div>
+                <td data-sort-value="{{ vehicleClass.name }}" class="name"><div class="cell">{{ vehicleClass.name }}</div></td>
+                <td data-sort-value="{{ vehicleClass.bicycle }}" class="bicycle">
+                    <div class="cell">{{ (vehicleClass.bicycle ? 'yes' : 'no')|translateLocale|mbUcfirst }}</div>
                     {% if is_granted('VEHICLE_CLASS_EDIT') %}
                         <button class="btn btn-warning" data-modal-open="#vehicleClassModal" data-vehicle-class-id="{{ vehicleClass.id }}"
                                 data-vehicle-class-name="{{ vehicleClass.name }}" id="formVehicleClass_{{ vehicleClass.id }}">

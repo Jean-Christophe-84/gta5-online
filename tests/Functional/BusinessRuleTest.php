@@ -26,6 +26,12 @@ class BusinessRuleTest extends AppWebTestCase
 
         $this->assertSame(1, (int)$this->fetchOne('SELECT bicycle FROM vehicle_class WHERE id = ?', [$vehicleClassId]));
 
+        $this->client->request('GET', '/vehicle-class/filter', ['search' => 'Classe vélo de test']);
+
+        $this->assertStringContainsString(
+            '<td data-sort-value="1" class="bicycle">', json_decode($this->client->getResponse()->getContent(), true)['template'], 'La liste affiche la case « vélo »'
+        );
+
         $this->connection->insert('property', ['capacity_bicycles' => 3, 'capacity_vehicles' => 5, 'name' => 'Garage à vélos de test', 'price' => 100]);
         $propertyId = (int)$this->connection->lastInsertId();
         $this->connection->insert('property_user', ['owned' => 1, 'property_id' => $propertyId, 'user_id' => self::USER_ID]);
