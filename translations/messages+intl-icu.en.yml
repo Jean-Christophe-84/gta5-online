@@ -1,6 +1,7 @@
 ####################
 # GLOBAL VARIABLES #
 ####################
+acquisitions: acquisitions
 agency: agency
 all: all
 amount_in_dollars: '${amount}'
@@ -18,6 +19,8 @@ career_progress_description: your character's stats and progression, requires a 
 casino: casino
 cayo_perico: cayo perico
 choose_language: choose language
+class: class
+classes: classes
 close: close
 comment: comment
 confirm: confirm
@@ -88,6 +91,7 @@ remove_all_filters: remove all filters
 return_to_main_menu: return to main menu
 search: search
 sort: sort
+storage: storage
 subproperties: subproperties
 text_with_colon: '{text}:'
 tips: tips

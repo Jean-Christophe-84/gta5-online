@@ -1,6 +1,7 @@
 ######################
 # VARIABLES GLOBALES #
 ######################
+acquisitions: acquisitions
 agency: agence
 all: '{gender, select, feminine {toutes} other {tous}}'
 amount_in_dollars: '{amount}$'
@@ -18,6 +19,8 @@ career_progress_description: statistiques et progression de votre personnage, n�
 casino: casino
 cayo_perico: cayo perico
 choose_language: choisir la langue
+class: classe
+classes: classes
 close: fermer
 comment: commentaire
 confirm: confirmer
@@ -88,6 +91,7 @@ remove_all_filters: supprimer tous les filtres
 return_to_main_menu: retour au menu principal
 search: recherche
 sort: trier
+storage: stockage
 subproperties: sous-propriétés
 text_with_colon: '{text} :'
 tips: astuces

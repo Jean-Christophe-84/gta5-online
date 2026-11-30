@@ -1,6 +1,6 @@
 <div class="filter" style="--filter-grow: 15;">
     <label class="form-label" for="filterPropertyAcquisitionIds">
-        {{ 'property_acquisitions'|translateLocale }} ({{ filterPropertyAcquisitionIds|length }})
+        {{ 'acquisitions'|translateLocale|mbUcfirst }} ({{ filterPropertyAcquisitionIds|length }})
     </label>
     <select id="filterPropertyAcquisitionIds" multiple data-multi-select>
         {% if filterPropertyAcquisitionIds is not empty %}

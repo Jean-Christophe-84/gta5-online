@@ -54,8 +54,8 @@
         {% endfor %}
     </select>
 </div>
-<div class="filter" style="--filter-grow: 16;">
-    <label class="form-label" for="filterWeaponClassIds">{{ 'weapon_classes'|translateLocale|mbUcfirst }} ({{ filterWeaponClassIds|length }})</label>
+<div class="filter filter--paired">
+    <label class="form-label" for="filterWeaponClassIds">{{ 'classes'|translateLocale|mbUcfirst }} ({{ filterWeaponClassIds|length }})</label>
     <select id="filterWeaponClassIds" multiple data-multi-select>
         <option value="0">{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
         {% if filterWeaponClassIds is not empty %}
@@ -66,9 +66,9 @@
         {% endif %}
     </select>
 </div>
-<div class="filter" style="--filter-grow: 18;">
+<div class="filter filter--paired">
     <label class="form-label" for="filterWeaponAcquisitionIds">
-        {{ 'weapon_acquisitions'|translateLocale|mbUcfirst }} ({{ filterWeaponAcquisitionIds|length }})
+        {{ 'acquisitions'|translateLocale|mbUcfirst }} ({{ filterWeaponAcquisitionIds|length }})
     </label>
     <select id="filterWeaponAcquisitionIds" multiple data-multi-select>
         {% if filterWeaponAcquisitionIds is not empty %}

@@ -84,8 +84,8 @@
         {% endfor %}
     </select>
 </div>
-<div class="filter" style="--filter-grow: 8;">
-    <label class="form-label" for="filterVehicleClassIds">{{ 'vehicle_class'|translateLocale|mbUcfirst }} ({{ filterVehicleClassIds|length }})</label>
+<div class="filter filter--paired">
+    <label class="form-label" for="filterVehicleClassIds">{{ 'class'|translateLocale|mbUcfirst }} ({{ filterVehicleClassIds|length }})</label>
     <select id="filterVehicleClassIds" multiple data-multi-select>
         <option value="0">{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
         {% if filterVehicleClassIds is not empty %}
@@ -96,8 +96,8 @@
         {% endif %}
     </select>
 </div>
-<div class="filter" style="--filter-grow: 12;">
-    <label class="form-label" for="filterVehicleAcquisitionIds">{{ 'vehicle_acquisitions'|translateLocale|mbUcfirst }} ({{ filterVehicleAcquisitionIds|length }})</label>
+<div class="filter filter--paired">
+    <label class="form-label" for="filterVehicleAcquisitionIds">{{ 'acquisitions'|translateLocale|mbUcfirst }} ({{ filterVehicleAcquisitionIds|length }})</label>
     <select id="filterVehicleAcquisitionIds" multiple data-multi-select>
         {% if filterVehicleAcquisitionIds is not empty %}
             {% for filterVehicleAcquisitionId in filterVehicleAcquisitionIds %}
@@ -107,8 +107,8 @@
         {% endif %}
     </select>
 </div>
-<div class="filter" style="--filter-grow: 15;">
-    <label class="form-label" for="filterStorageLocationIds">{{ 'storage_locations'|translateLocale|mbUcfirst }} ({{ filterStorageLocationIds|length }})</label>
+<div class="filter filter--paired">
+    <label class="form-label" for="filterStorageLocationIds">{{ 'storage'|translateLocale|mbUcfirst }} ({{ filterStorageLocationIds|length }})</label>
     <select id="filterStorageLocationIds" multiple data-multi-select>
         {% if filterStorageLocationIds is not empty %}
             {% for filterStorageLocationId in filterStorageLocationIds %}

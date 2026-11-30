@@ -1,4 +1,4 @@
-<div class="filter" style="--filter-grow: 21;">
+<div class="filter" style="--filter-grow: 40;">
     <label class="form-label" for="filterSearch">{{ 'search'|translateLocale|mbUcfirst }} ({{ 'independent_of_other_filters'|translateLocale }})</label>
     <input type="search" id="filterSearch" value="{{ filter.search }}" class="form-input" />
 </div>
@@ -46,11 +46,8 @@
 {% else %}
     <input type="hidden" id="filterWantedProperty" value="null" />
 {% endif %}
-<div class="filter" style="--filter-grow: 9; text-align: right;">
-    <label class="form-label" style="padding-top: 32px;">{{ 'to_be_removed'|translateLocale|mbUcfirst|colon }}</label>
-</div>
-<div class="filter" style="--filter-grow: 8;">
-    <label class="form-label" for="filterNotVehicleClassIds">{{ 'vehicle_class'|translateLocale|mbUcfirst }} ({{ filterNotVehicleClassIds|length }})</label>
+<div class="filter filter--paired filter--exclude">
+    <label class="form-label" for="filterNotVehicleClassIds">{{ 'to_be_removed'|translateLocale|mbUcfirst|colon }} {{ 'class'|translateLocale }} ({{ filterNotVehicleClassIds|length }})</label>
     <select id="filterNotVehicleClassIds" multiple data-multi-select>
         <option value="0">{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
         {% for filterNotVehicleClassId in filterNotVehicleClassIds %}
@@ -59,8 +56,8 @@
         {% endfor %}
     </select>
 </div>
-<div class="filter" style="--filter-grow: 12;">
-    <label class="form-label" for="filterNotVehicleAcquisitionIds">{{ 'vehicle_acquisitions'|translateLocale|mbUcfirst }} ({{ filterNotVehicleAcquisitionIds|length }})</label>
+<div class="filter filter--paired filter--exclude">
+    <label class="form-label" for="filterNotVehicleAcquisitionIds">{{ 'to_be_removed'|translateLocale|mbUcfirst|colon }} {{ 'acquisitions'|translateLocale }} ({{ filterNotVehicleAcquisitionIds|length }})</label>
     <select id="filterNotVehicleAcquisitionIds" multiple data-multi-select>
         {% if filterNotVehicleAcquisitionIds is not empty %}
             {% for filterNotVehicleAcquisitionId in filterNotVehicleAcquisitionIds %}
@@ -70,8 +67,8 @@
         {% endif %}
     </select>
 </div>
-<div class="filter" style="--filter-grow: 15;">
-    <label class="form-label" for="filterNotStorageLocationIds">{{ 'storage_locations'|translateLocale|mbUcfirst }} ({{ filterNotStorageLocationIds|length }})</label>
+<div class="filter filter--paired filter--exclude">
+    <label class="form-label" for="filterNotStorageLocationIds">{{ 'to_be_removed'|translateLocale|mbUcfirst|colon }} {{ 'storage'|translateLocale }} ({{ filterNotStorageLocationIds|length }})</label>
     <select id="filterNotStorageLocationIds" multiple data-multi-select>
         {% if filterNotStorageLocationIds is not empty %}
             {% for filterNotStorageLocationId in filterNotStorageLocationIds %}
