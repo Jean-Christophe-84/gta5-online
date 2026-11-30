@@ -58,8 +58,10 @@
                 {% set vehicleClassNames = vehicle.vehicleClassNames|split('+') %}
             {% endif %}
         {% endif %}
+        {% set bicycleClassIds = vehicleClassLocales|reduce((ids, vehicleClassLocale) => vehicleClassLocale.vehicleClass.bicycle ? ids|merge([vehicleClassLocale.vehicleClass.id ~ '']) : ids, []) %}
+        {% set bicycle = vehicleClassIds|filter(vehicleClassId => vehicleClassId in bicycleClassIds) is not empty %}
         <label class="form-label" for="vehicleClassIds">{{ 'vehicle_classes'|translateLocale|mbUcfirst }}</label>
-        <select name="vehicleClassIds[]" id="vehicleClassIds" multiple data-multi-select>
+        <select name="vehicleClassIds[]" id="vehicleClassIds" multiple data-multi-select data-bicycle-class-ids="{{ bicycleClassIds|json_encode }}">
             {% if vehicleClassIds is not empty %}
                 {% for key, vehicleClassId in vehicleClassIds %}
                     <option value="{{ vehicleClassId }}" selected>{{ vehicleClassNames[key] ?? '' }}</option>
@@ -113,7 +115,7 @@
                         data-number-max-vehicles="{{ property.capacityVehicles }}"
                         data-number-vehicles-bicycles="{{ property.numberVehiclesBicycles }}" data-number-max-bicycles="{{ property.capacityBicycles }}"
                         data-search="{{ property.name }} {% for propertyTwo in property.propertyTwos %} {{ propertyTwo.name }}{% endfor %}"
-                    {% if vehicle and property.id == vehicle.propertyId %} selected{% endif %}>{{ property.name ~ ' (' ~ (constant('App\\Entity\\VehicleClass::BICYCLES_ID') ~ '' in vehicleClassIds ? (property.numberVehiclesBicycles ~ '/' ~ property.capacityBicycles) : (property.numberVehiclesNotBicycles ~ '/' ~ property.capacityVehicles)) ~ ')' }}</option>
+                    {% if vehicle and property.id == vehicle.propertyId %} selected{% endif %}>{{ property.name ~ ' (' ~ (bicycle ? (property.numberVehiclesBicycles ~ '/' ~ property.capacityBicycles) : (property.numberVehiclesNotBicycles ~ '/' ~ property.capacityVehicles)) ~ ')' }}</option>
                 {% if property.propertyTwos is not empty %}
                     {% for propertyTwo in property.propertyTwos %}
                         {% if propertyTwo.storageLocationIds %}
@@ -124,7 +126,7 @@
                                     data-number-vehicles-bicycles="{{ propertyTwo.numberVehiclesBicycles }}"
                                     data-number-max-bicycles="{{ propertyTwo.capacityBicycles }}"
                                     data-search="{{ propertyTwo.name }} {{ property.name }}"
-                                {% if vehicle and vehicle.propertyId == propertyTwo.id %} selected{% endif %}>{{ '--- ' ~ propertyTwo.name ~ ' (' ~ (constant('App\\Entity\\VehicleClass::BICYCLES_ID') ~ '' in vehicleClassIds ? (propertyTwo.numberVehiclesBicycles ~ '/' ~ propertyTwo.capacityBicycles) : (propertyTwo.numberVehiclesNotBicycles ~ '/' ~ propertyTwo.capacityVehicles)) ~ ')' }}</option>
+                                {% if vehicle and vehicle.propertyId == propertyTwo.id %} selected{% endif %}>{{ '--- ' ~ propertyTwo.name ~ ' (' ~ (bicycle ? (propertyTwo.numberVehiclesBicycles ~ '/' ~ propertyTwo.capacityBicycles) : (propertyTwo.numberVehiclesNotBicycles ~ '/' ~ propertyTwo.capacityVehicles)) ~ ')' }}</option>
                         {% endif %}
                     {% endfor %}
                 {% endif %}
@@ -143,7 +145,7 @@
                         data-number-max-vehicles="{{ wantedProperty.capacityVehicles }}"
                         data-number-vehicles-bicycles="{{ wantedProperty.numberVehiclesBicycles }}"
                         data-number-max-bicycles="{{ wantedProperty.capacityBicycles }}"
-                    {% if vehicle and wantedProperty.id == vehicle.wantedPropertyId %} selected{% endif %}>{{ wantedProperty.name ~ ' (' ~ (constant('App\\Entity\\VehicleClass::BICYCLES_ID') ~ '' in vehicleClassIds ? (wantedProperty.numberVehiclesBicycles ~ '/' ~ wantedProperty.capacityBicycles) : (wantedProperty.numberVehiclesNotBicycles ~ '/' ~ wantedProperty.capacityVehicles)) ~ ')' }}</option>
+                    {% if vehicle and wantedProperty.id == vehicle.wantedPropertyId %} selected{% endif %}>{{ wantedProperty.name ~ ' (' ~ (bicycle ? (wantedProperty.numberVehiclesBicycles ~ '/' ~ wantedProperty.capacityBicycles) : (wantedProperty.numberVehiclesNotBicycles ~ '/' ~ wantedProperty.capacityVehicles)) ~ ')' }}</option>
                 {% if wantedProperty.propertyTwos is not empty %}
                     {% for wantedPropertyTwo in wantedProperty.propertyTwos %}
                         {% if wantedPropertyTwo.storageLocationIds %}
@@ -153,7 +155,7 @@
                                     data-number-max-vehicles="{{ wantedPropertyTwo.capacityVehicles }}"
                                     data-number-vehicles-bicycles="{{ wantedPropertyTwo.numberVehiclesBicycles }}"
                                     data-number-max-bicycles="{{ wantedPropertyTwo.capacityBicycles }}"
-                                {% if vehicle and vehicle.wantedPropertyId == wantedPropertyTwo.id %} selected{% endif %}>{{ '--- ' ~ wantedPropertyTwo.name ~ ' (' ~ (constant('App\\Entity\\VehicleClass::BICYCLES_ID') ~ '' in vehicleClassIds ? (wantedPropertyTwo.numberVehiclesBicycles ~ '/' ~ wantedPropertyTwo.capacityBicycles) : (wantedPropertyTwo.numberVehiclesNotBicycles ~ '/' ~ wantedPropertyTwo.capacityVehicles)) ~ ')' }}</option>
+                                {% if vehicle and vehicle.wantedPropertyId == wantedPropertyTwo.id %} selected{% endif %}>{{ '--- ' ~ wantedPropertyTwo.name ~ ' (' ~ (bicycle ? (wantedPropertyTwo.numberVehiclesBicycles ~ '/' ~ wantedPropertyTwo.capacityBicycles) : (wantedPropertyTwo.numberVehiclesNotBicycles ~ '/' ~ wantedPropertyTwo.capacityVehicles)) ~ ')' }}</option>
                         {% endif %}
                     {% endfor %}
                 {% endif %}

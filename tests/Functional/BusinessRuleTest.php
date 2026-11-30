@@ -2,10 +2,47 @@
 
 namespace App\Tests\Functional;
 
+use Doctrine\DBAL\Exception as DoctrineDBALException;
+
 class BusinessRuleTest extends AppWebTestCase
 {
     const int BUNKER_OWNED_ID     = 166;
     const int BUNKER_NOT_OWNED_ID = 159;
+
+    /**
+     * Un véhicule d'une classe cochée « vélo » occupe une place de vélo de la propriété, sinon une place de véhicule
+     *
+     * @throws DoctrineDBALException
+     */
+    public function testBicycleClassUsesTheBicycleCapacity(): void
+    {
+        $this->loginAs(1, 'ROLE_ADMIN');
+
+        $response = $this->post('/vehicle-class/form', ['bicycle' => 1, 'name' => 'Classe vélo de test', 'vehicleClassId' => ''], '/vehicle-classes');
+
+        $this->assertTrue($response['success'], $response['message'] ?? '');
+
+        $vehicleClassId = (int)$this->fetchOne('SELECT vehicle_class_id FROM vehicle_class_locale WHERE name = ?', ['Classe vélo de test']);
+
+        $this->assertSame(1, (int)$this->fetchOne('SELECT bicycle FROM vehicle_class WHERE id = ?', [$vehicleClassId]));
+
+        $this->connection->insert('property', ['capacity_bicycles' => 3, 'capacity_vehicles' => 5, 'name' => 'Garage à vélos de test', 'price' => 100]);
+        $propertyId = (int)$this->connection->lastInsertId();
+        $this->connection->insert('property_user', ['owned' => 1, 'property_id' => $propertyId, 'user_id' => self::USER_ID]);
+        $this->connection->insert('vehicle', ['name' => 'Vélo de test']);
+        $vehicleId = (int)$this->connection->lastInsertId();
+        $this->connection->insert('vehicle_vehicle_class', ['position' => 1, 'vehicle_class_id' => $vehicleClassId, 'vehicle_id' => $vehicleId]);
+        $this->connection->insert('vehicle_user', ['owned' => 1, 'property_id' => $propertyId, 'user_id' => self::USER_ID, 'vehicle_id' => $vehicleId]);
+
+        $this->client->request('GET', '/vehicle/get', ['vehicleId' => $vehicleId]);
+
+        $this->assertStringContainsString('Garage à vélos de test (1/3)', json_decode($this->client->getResponse()->getContent(), true)['template']);
+
+        $this->connection->update('vehicle_class', ['bicycle' => 0], ['id' => $vehicleClassId]);
+        $this->client->request('GET', '/vehicle/get', ['vehicleId' => $vehicleId]);
+
+        $this->assertStringContainsString('Garage à vélos de test (1/5)', json_decode($this->client->getResponse()->getContent(), true)['template']);
+    }
 
     public function testPropertyCannotExceedBusinessMaximum(): void
     {

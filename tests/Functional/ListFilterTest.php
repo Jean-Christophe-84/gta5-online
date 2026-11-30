@@ -25,6 +25,7 @@ class ListFilterTest extends AppWebTestCase
         '/title-updates'          => '/title-update/filter',
         '/users'                  => '/user/filter',
         '/vehicle-acquisitions'   => '/vehicle-acquisition/filter',
+        '/vehicle-classes'        => '/vehicle-class/filter',
         '/vehicle-manufacturers'  => '/vehicle-manufacturer/filter',
         '/vehicles'               => '/vehicle/filter',
         '/weapon-acquisitions'    => '/weapon-acquisition/filter',

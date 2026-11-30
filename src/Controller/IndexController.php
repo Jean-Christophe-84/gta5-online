@@ -19,6 +19,7 @@ use App\Helper\StorageLocationHelper;
 use App\Helper\TitleUpdateHelper;
 use App\Helper\UserHelper;
 use App\Helper\VehicleAcquisitionHelper;
+use App\Helper\VehicleClassHelper;
 use App\Helper\VehicleHelper;
 use App\Helper\VehicleManufacturerHelper;
 use App\Helper\WeaponAcquisitionHelper;
@@ -45,7 +46,8 @@ class IndexController extends AbstractController
         LoginSuccessHelper       $loginSuccessHelper, ModificationLocationHelper $modificationLocationHelper,
         PropertyHelper           $propertyHelper, PropertyAcquisitionHelper $propertyAcquisitionHelper, PropertyTypeHelper $propertyTypeHelper,
         StorageLocationHelper    $storageLocationHelper, TitleUpdateHelper $titleUpdateHelper, UserHelper $userHelper,
-        VehicleAcquisitionHelper $vehicleAcquisitionHelper, VehicleHelper $vehicleHelper, VehicleManufacturerHelper $vehicleManufacturerHelper,
+        VehicleAcquisitionHelper $vehicleAcquisitionHelper, VehicleClassHelper $vehicleClassHelper, VehicleHelper $vehicleHelper,
+        VehicleManufacturerHelper $vehicleManufacturerHelper,
         WeaponHelper             $weaponHelper, WeaponAcquisitionHelper $weaponAcquisitionHelper, WeaponManufacturerHelper $weaponManufacturerHelper
     ): Response {
         return $this->render(
@@ -71,6 +73,7 @@ class IndexController extends AbstractController
                 'totalTitleUpdates'          => $this->isGranted('TITLE_UPDATE_VIEW') ? $titleUpdateHelper->getTotalNames(true) : null,
                 'totalUsers'                 => $this->isGranted('ROLE_ADMIN') ? $userHelper->getTotalNames(true) : null,
                 'totalVehicleAcquisitions'   => $this->isGranted('VEHICLE_ACQUISITION_VIEW') ? $vehicleAcquisitionHelper->getTotalNames(true) : null,
+                'totalVehicleClasses'        => $this->isGranted('VEHICLE_CLASS_VIEW') ? $vehicleClassHelper->getTotalNames(true) : null,
                 'totalVehicleManufacturers'  => $this->isGranted('VEHICLE_MANUFACTURER_VIEW') ? $vehicleManufacturerHelper->getTotalNames(true) : null,
                 'totalVehicles'              => $this->isGranted('VEHICLE_VIEW') ? $vehicleHelper->getTotalNames(true) : null,
                 'totalWeaponAcquisitions'    => $this->isGranted('WEAPON_ACQUISITION_VIEW') ? $weaponAcquisitionHelper->getTotalNames(true) : null,

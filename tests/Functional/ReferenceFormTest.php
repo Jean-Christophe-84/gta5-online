@@ -25,6 +25,7 @@ class ReferenceFormTest extends AppWebTestCase
         yield 'vehicle_acquisition' => [
             'vehicle-acquisition', 'vehicle-acquisitions', 'vehicle_acquisition', true, ['acquirable' => 1, 'available' => 1, 'promotion' => 0]
         ];
+        yield 'vehicle_class' => ['vehicle-class', 'vehicle-classes', 'vehicle_class', true, ['bicycle' => 0]];
         yield 'vehicle_manufacturer' => ['vehicle-manufacturer', 'vehicle-manufacturers', 'vehicle_manufacturer', false, ['realName' => '']];
         yield 'weapon_acquisition' => ['weapon-acquisition', 'weapon-acquisitions', 'weapon_acquisition', true, ['promotion' => 0]];
         yield 'weapon_manufacturer' => ['weapon-manufacturer', 'weapon-manufacturers', 'weapon_manufacturer', false, []];

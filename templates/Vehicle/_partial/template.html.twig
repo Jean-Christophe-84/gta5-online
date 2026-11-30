@@ -163,7 +163,7 @@
                                         {% set authorized = true %}
                                     {% endif %}
                                     {% if authorized %}
-                                        {% if constant('App\\Entity\\VehicleClass::BICYCLES_ID') ~ '' in vehicleClassIds %}
+                                        {% if vehicle.bicycle %}
                                             <option value="{{ property.id }}" data-number-vehicles="{{ property.numberVehiclesBicycles }}"
                                                     data-number-max-vehicles="{{ property.capacityBicycles }}"
                                                     data-search="{{ property.name }}{% for propertyTwo in property.propertyTwos %} {{ propertyTwo.name }}{% endfor %}"
@@ -182,7 +182,7 @@
                                             {% if propertyTwo.propertyTypeId
                                                 and (not propertyTwo.propertyTypeId or propertyTwo.propertyTypeId in authorizedPropertyTypeIds)
                                             %}
-                                                {% if constant('App\\Entity\\VehicleClass::BICYCLES_ID') ~ '' in vehicleClassIds %}
+                                                {% if vehicle.bicycle %}
                                                     <option value="{{ propertyTwo.id }}" data-number-vehicles="{{ propertyTwo.numberVehiclesBicycles }}"
                                                             data-number-max-vehicles="{{ propertyTwo.capacityBicycles }}"
                                                             data-search="{{ propertyTwo.name }} {{ property.name }}"
@@ -225,7 +225,7 @@
                                         {% set authorized = true %}
                                     {% endif %}
                                     {% if authorized %}
-                                        {% if constant('App\\Entity\\VehicleClass::BICYCLES_ID') ~ '' in vehicleClassIds %}
+                                        {% if vehicle.bicycle %}
                                             <option value="{{ wantedProperty.id }}" data-number-vehicles="{{ wantedProperty.numberVehiclesBicycles }}"
                                                     data-number-max-vehicles="{{ wantedProperty.capacityBicycles }}"
                                                     data-search="{{ wantedProperty.name }}{% for wantedPropertyTwo in wantedProperty.propertyTwos %} {{ wantedPropertyTwo.name }}{% endfor %}"
@@ -244,7 +244,7 @@
                                             {% if wantedPropertyTwo.propertyTypeId
                                                 and (not wantedPropertyTwo.propertyTypeId or wantedPropertyTwo.propertyTypeId in authorizedPropertyTypeIds)
                                             %}
-                                                {% if constant('App\\Entity\\VehicleClass::BICYCLES_ID') ~ '' in vehicleClassIds %}
+                                                {% if vehicle.bicycle %}
                                                     <option value="{{ wantedPropertyTwo.id }}"
                                                             data-number-vehicles="{{ wantedPropertyTwo.numberVehiclesBicycles }}"
                                                             data-number-max-vehicles="{{ wantedPropertyTwo.capacityBicycles }}"

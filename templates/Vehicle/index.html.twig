@@ -651,6 +651,7 @@
 
         function checkVehicleModal() {
             let vehicleClassIds    = document.querySelector('#vehicleModal').querySelector('#vehicleClassIds');
+            let bicycleClassIds    = JSON.parse(vehicleClassIds.getAttribute('data-bicycle-class-ids') ?? '[]');
             let owned              = document.querySelector('#vehicleModal').querySelector('#owned');
             let propertyId         = document.querySelector('#vehicleModal').querySelector('#propertyId');
             let wantedPropertyId   = document.querySelector('#vehicleModal').querySelector('#wantedPropertyId');
@@ -675,7 +676,7 @@
                             let dataNumberVehicles       = option.getAttribute("data-number-vehicles-not-bicycles") ?? 0;
                             let dataNumberMaxVehicles    = option.getAttribute("data-number-max-vehicles") ?? 0;
 
-                            if ((vehicleClassIds.tomselect.items).includes("9")) {
+                            if (vehicleClassIds.tomselect.items.some(vehicleClassId => bicycleClassIds.includes(vehicleClassId))) {
                                 dataNumberVehicles    = option.getAttribute("data-number-vehicles-bicycles") ?? 0;
                                 dataNumberMaxVehicles = option.getAttribute("data-number-max-bicycles") ?? 0;
                             }
@@ -717,7 +718,7 @@
                         let dataNumberVehicles       = option.getAttribute("data-number-vehicles-not-bicycles") ?? 0;
                         let dataNumberMaxVehicles    = option.getAttribute("data-number-max-vehicles") ?? 0;
 
-                        if ((vehicleClassIds.tomselect.items).includes("9")) {
+                        if (vehicleClassIds.tomselect.items.some(vehicleClassId => bicycleClassIds.includes(vehicleClassId))) {
                             dataNumberVehicles    = option.getAttribute("data-number-vehicles-bicycles") ?? 0;
                             dataNumberMaxVehicles = option.getAttribute("data-number-max-bicycles") ?? 0;
                         }

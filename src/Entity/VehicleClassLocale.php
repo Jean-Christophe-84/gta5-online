@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Entity\Traits\InfoUpdateTrait;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
@@ -24,6 +25,8 @@ class VehicleClassLocale
 
     #[ORM\Column(length: 256, nullable: false)]
     private string $name;
+
+    use InfoUpdateTrait;
 
     public function getVehicleClass(): ?VehicleClass
     {

@@ -3,7 +3,6 @@
 namespace App\Helper;
 
 use App\Entity\Property;
-use App\Entity\VehicleClass;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -686,8 +685,9 @@ readonly class PropertyHelper
                                                     AND NOT EXISTS (
                                                         SELECT 1
                                                         FROM vehicle_vehicle_class stored_vehicle_class
+                                                        INNER JOIN vehicle_class stored_class ON stored_class.id = stored_vehicle_class.vehicle_class_id
                                                         WHERE stored_vehicle_class.vehicle_id = stored_vehicle_user.vehicle_id
-                                                        AND stored_vehicle_class.vehicle_class_id = " . VehicleClass::BICYCLES_ID . "
+                                                        AND stored_class.bicycle = 1
                                                     )
                                                 ),
                                                 0
@@ -709,8 +709,9 @@ readonly class PropertyHelper
                                                     AND EXISTS (
                                                         SELECT 1
                                                         FROM vehicle_vehicle_class stored_vehicle_class
+                                                        INNER JOIN vehicle_class stored_class ON stored_class.id = stored_vehicle_class.vehicle_class_id
                                                         WHERE stored_vehicle_class.vehicle_id = stored_vehicle_user.vehicle_id
-                                                        AND stored_vehicle_class.vehicle_class_id = " . VehicleClass::BICYCLES_ID . "
+                                                        AND stored_class.bicycle = 1
                                                     )
                                                 ),
                                                 0
@@ -1064,8 +1065,8 @@ readonly class PropertyHelper
     {
         $query = "
             SELECT property.id, property.name, property.property_type_id AS propertyTypeId, business.id AS businessId, business_locale.name AS businessName,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles, property_user.owned,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, property_user.owned,
                    property_user.wanted, property_type.id AS propertyTypeId, property_type_locale.name AS propertyTypeName,
                    property_area.id AS propertyAreaId, property_area.name AS propertyAreaName, property_location.id AS propertyLocationId,
                    property_location.name AS propertyLocationName, title_update.id AS titleUpdateId, title_update.name AS titleUpdateName, property.price,
@@ -1160,10 +1161,9 @@ readonly class PropertyHelper
         $properties = $this->entityManager->getConnection()->executeQuery(
             $query,
             [
-                'bicycleClassId' => VehicleClass::BICYCLES_ID,
-                'localeId'       => $this->security->getUser()->getLocale()->id,
-                'propertyIds'    => array_map(intval(...), $propertyIds),
-                'userId'         => $this->security->getUser()->id
+                'localeId'    => $this->security->getUser()->getLocale()->id,
+                'propertyIds' => array_map(intval(...), $propertyIds),
+                'userId'      => $this->security->getUser()->id
             ],
             ['propertyIds' => ArrayParameterType::INTEGER]
         )->fetchAllAssociative();
@@ -1214,8 +1214,8 @@ readonly class PropertyHelper
     {
         $query = "
             SELECT property.id, property.name, property.property_type_id AS propertyTypeId, business_locale.name AS businessName,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles, property_user.owned,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, property_user.owned,
                    property_user.wanted, property_type.id AS propertyTypeId, property_type_locale.name AS propertyTypeName,
                    property_area.id AS propertyAreaId, property_area.name AS propertyAreaName, property_location.id AS propertyLocationId,
                    property_location.name AS propertyLocationName, title_update.id AS titleUpdateId, title_update.name AS titleUpdateName, property.price,
@@ -1280,7 +1280,6 @@ readonly class PropertyHelper
 
         $statement = $this->entityManager->getConnection()->prepare($query);
         $statement->bindValue('userId', $this->security->getUser()->id);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
         $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
         $statement->bindValue('propertyId', $propertyId);
 

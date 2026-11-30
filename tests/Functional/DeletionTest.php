@@ -20,6 +20,7 @@ class DeletionTest extends AppWebTestCase
         'title_update'          => ['/title-updates', '/title-update/get', 'titleUpdateId'],
         'vehicle'               => ['/vehicles', '/vehicle/get', 'vehicleId'],
         'vehicle_acquisition'   => ['/vehicle-acquisitions', '/vehicle-acquisition/get', 'vehicleAcquisitionId'],
+        'vehicle_class'         => ['/vehicle-classes', '/vehicle-class/get', 'vehicleClassId'],
         'vehicle_manufacturer'  => ['/vehicle-manufacturers', '/vehicle-manufacturer/get', 'vehicleManufacturerId'],
         'weapon'                => ['/weapons', '/weapon/get', 'weaponId'],
         'weapon_acquisition'    => ['/weapon-acquisitions', '/weapon-acquisition/get', 'weaponAcquisitionId'],

@@ -132,7 +132,7 @@ success_bounty_target_form: >-
     the target "{name}" has been {type, select,
         add    {added}
         update {updated}
-        other  {edited}
+        other  {modified}
     } via the form
 success_bounty_target_list: the target "{name}" has been updated on the list
 tip_reward_dead: if the target is brought in dead, the reward is divided by {divisor}
@@ -436,6 +436,7 @@ permission_bundle_storage_location: storage locations
 permission_bundle_title_update: title updates
 permission_bundle_vehicle: vehicles
 permission_bundle_vehicle_acquisition: vehicle acquisitions
+permission_bundle_vehicle_class: vehicle classes
 permission_bundle_vehicle_manufacturer: vehicle manufacturers
 permission_bundle_weapon: weapons
 permission_bundle_weapon_acquisition: weapon acquisitions
@@ -1307,6 +1308,28 @@ success_vehicle_acquisition_form: >-
         other  {modified}
     } via the form
 vehicle_acquisitions: vehicle acquisitions
+
+#################
+# VEHICLE CLASS #
+#################
+add_a_vehicle_class: add a vehicle class
+bicycle: bicycle
+delete_the_vehicle_class: delete the vehicle class
+edit_the_vehicle_class: edit the vehicle class
+error_vehicle_class_delete: an error occurred while deleting the vehicle class "{name}"
+error_vehicle_class_form: >-
+    an error occurred while {type, select,
+        add    {adding}
+        update {updating}
+        other  {modifying}
+    } the vehicle class "{name}" via the form
+success_vehicle_class_delete: the vehicle class "{name}" has been successfully deleted
+success_vehicle_class_form: >-
+    the vehicle class "{name}" has been successfully {type, select,
+        add    {added}
+        update {updated}
+        other  {modified}
+    } via the form
 
 ########################
 # VEHICLE MANUFACTURER #

@@ -3,7 +3,6 @@
 namespace App\Helper;
 
 use App\Entity\Vehicle;
-use App\Entity\VehicleClass;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -131,8 +130,8 @@ readonly class VehicleHelper
     public function getFilterEvolutions(array $filter, int $evolution): array
     {
         $query = "
-            SELECT COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+            SELECT COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -176,7 +175,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'Evolution');
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'Evolution');
 
@@ -190,8 +188,8 @@ readonly class VehicleHelper
     {
         $query = "
             SELECT storage_location_locale.name, storage_location.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -221,7 +219,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'NotStorageLocationId') . " GROUP BY storage_location.id ORDER BY storage_location_locale.name";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'NotStorageLocationId');
 
@@ -235,8 +232,8 @@ readonly class VehicleHelper
     {
         $query = "
             SELECT vehicle_acquisition_locale.name, vehicle_acquisition.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -266,7 +263,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'NotVehicleAcquisitionId') . " GROUP BY vehicle_acquisition.id ORDER BY vehicle_acquisition_locale.name";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'NotVehicleAcquisitionId');
 
@@ -321,8 +317,8 @@ readonly class VehicleHelper
     public function getFilterOptimizeds(array $filter): array
     {
         $query = "
-            SELECT vehicle.optimized, COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+            SELECT vehicle.optimized, COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -351,7 +347,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'Optimized', true) . " GROUP BY vehicle.optimized ORDER BY vehicle.optimized";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'Optimized');
 
@@ -364,8 +359,8 @@ readonly class VehicleHelper
     public function getFilterOwneds(array $filter): array
     {
         $query = "
-            SELECT vehicle_user.owned, COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+            SELECT vehicle_user.owned, COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -394,7 +389,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'Owned', true) . " GROUP BY vehicle_user.owned ORDER BY vehicle_user.owned";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'Owned');
 
@@ -411,8 +405,8 @@ readonly class VehicleHelper
                    IF(property.id IN (SELECT DISTINCT(property_property.property_two_id) FROM property_property), CONCAT('--- ', property.name), property.name) AS name,
                    COALESCE(property.capacity_vehicles, 0) AS capacityVehicles, COALESCE(property.capacity_bicycles, 0) AS capacityBicycles,
                    property.property_type_id AS propertyTypeId,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles,
                    GROUP_CONCAT(DISTINCT property_two.id ORDER BY property_two.id ASC SEPARATOR '+') AS propertyTwoIds,
                    GROUP_CONCAT(DISTINCT property_type_storage_location.storage_location_id ORDER BY property_type_storage_location.storage_location_id ASC SEPARATOR ',') AS storageLocationIds
             FROM property
@@ -451,7 +445,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'PropertyId') . " GROUP BY property.id ORDER BY property.name";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'PropertyId');
 
@@ -481,8 +474,8 @@ readonly class VehicleHelper
     public function getFilterSeats(array $filter): array|int
     {
         $query = "
-            SELECT vehicle.seats, COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+            SELECT vehicle.seats, COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -512,7 +505,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'Seat') . " GROUP BY vehicle.seats ORDER BY vehicle.seats";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'Seat');
 
@@ -526,8 +518,8 @@ readonly class VehicleHelper
     {
         $query = "
             SELECT storage_location_locale.name, storage_location.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -557,7 +549,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'StorageLocationId') . " GROUP BY storage_location.id ORDER BY storage_location_locale.name";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'StorageLocationId');
 
@@ -571,8 +562,8 @@ readonly class VehicleHelper
     {
         $query = "
             SELECT title_update.name, title_update.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -602,7 +593,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'TitleUpdateId') . " GROUP BY title_update.id ORDER BY title_update.name";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'TitleUpdateId');
 
@@ -616,8 +606,8 @@ readonly class VehicleHelper
     {
         $query = "
             SELECT vehicle_acquisition_locale.name, vehicle_acquisition.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -647,7 +637,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'AcquisitionId') . " GROUP BY vehicle_acquisition.id ORDER BY vehicle_acquisition_locale.name";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'AcquisitionId');
 
@@ -703,8 +692,8 @@ readonly class VehicleHelper
     {
         $query = "
             SELECT vehicle_manufacturer.name, vehicle_manufacturer.real_name AS realName, vehicle_manufacturer.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -734,7 +723,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'VehicleManufacturerId') . " GROUP BY vehicle_manufacturer.id ORDER BY vehicle_manufacturer.name";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'VehicleManufacturerId');
 
@@ -747,8 +735,8 @@ readonly class VehicleHelper
     public function getFilterVehicleTwos(array $filter, int $vehicleTwo): array
     {
         $query = "
-            SELECT COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+            SELECT COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -792,7 +780,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'VehicleTwo');
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'VehicleTwo');
 
@@ -806,8 +793,8 @@ readonly class VehicleHelper
     {
         $query = "
             SELECT IF(vehicle_user.wanted_property_id IS NOT NULL, 1, 0) AS wantedProperty,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles
             FROM vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -836,7 +823,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'WantedProperty', true) . " GROUP BY wantedProperty ORDER BY wantedProperty";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'WantedProperty');
 
@@ -853,8 +839,8 @@ readonly class VehicleHelper
                    IF(property.id IN (SELECT DISTINCT(property_property.property_two_id) FROM property_property), CONCAT('--- ', property.name), property.name) AS name,
                    COALESCE(property.capacity_vehicles, 0) AS capacityVehicles, COALESCE(property.capacity_bicycles, 0) AS capacityBicycles,
                    property.property_type_id AS propertyTypeId,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles,
                    GROUP_CONCAT(DISTINCT property_two.id ORDER BY property_two.id ASC SEPARATOR '+') AS propertyTwoIds,
                    GROUP_CONCAT(DISTINCT property_type_storage_location.storage_location_id ORDER BY property_type_storage_location.storage_location_id ASC SEPARATOR ',') AS storageLocationIds
             FROM property
@@ -893,7 +879,6 @@ readonly class VehicleHelper
         $query .= $this->getQuery($filter, 'WantedPropertyId') . " GROUP BY property.id ORDER BY property.name";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
 
         $this->addValues($statement, $filter, 'WantedPropertyId');
 
@@ -1010,7 +995,8 @@ readonly class VehicleHelper
                        WHERE stored_vehicle_user.user_id = :userId AND stored_vehicle_user.owned = 1
                        AND NOT EXISTS (
                            SELECT 1 FROM vehicle_vehicle_class bicycle
-                           WHERE bicycle.vehicle_id = stored_vehicle_user.vehicle_id AND bicycle.vehicle_class_id = :bicycleClassId
+                           INNER JOIN vehicle_class bicycle_class ON bicycle_class.id = bicycle.vehicle_class_id
+                           WHERE bicycle.vehicle_id = stored_vehicle_user.vehicle_id AND bicycle_class.bicycle = 1
                        )
                    ) AS placesStored
             FROM property
@@ -1018,7 +1004,6 @@ readonly class VehicleHelper
         ";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
         $statement->bindValue('userId', $this->security->getUser()->id);
 
         return $statement->executeQuery()->fetchAssociative();
@@ -1032,8 +1017,8 @@ readonly class VehicleHelper
         $query = "
             SELECT property.id, property.name, COALESCE(property.capacity_vehicles, 0) AS capacityVehicles,
                    COALESCE(property.capacity_bicycles, 0) AS capacityBicycles, property.property_type_id AS propertyTypeId,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles,
                    GROUP_CONCAT(DISTINCT property_two.id ORDER BY property_two.id ASC SEPARATOR '+') AS propertyTwoIds,
                    GROUP_CONCAT(DISTINCT property_type_storage_location.storage_location_id ORDER BY property_type_storage_location.storage_location_id ASC SEPARATOR ',') AS storageLocationIds
             FROM property
@@ -1053,7 +1038,6 @@ readonly class VehicleHelper
         ";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
         $statement->bindValue('userId', $this->security->getUser()->id);
         $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
 
@@ -1112,6 +1096,7 @@ readonly class VehicleHelper
                    wanted_property.id AS wantedPropertyId, wanted_property.name AS wantedPropertyName,
                    GROUP_CONCAT(DISTINCT vehicle_one.id ORDER BY vehicle_vehicle.position ASC SEPARATOR '+') AS vehicleOneIds,
                    GROUP_CONCAT(DISTINCT vehicle_one.name ORDER BY vehicle_vehicle.position ASC SEPARATOR '+') AS vehicleOneNames,
+                   COALESCE(MAX(vehicle_class.bicycle), 0) AS bicycle,
                    GROUP_CONCAT(DISTINCT vehicle_class.id ORDER BY vehicle_vehicle_class.position ASC SEPARATOR '+') AS vehicleClassIds,
                    GROUP_CONCAT(DISTINCT vehicle_class_locale.name ORDER BY vehicle_vehicle_class.position ASC SEPARATOR '+') AS vehicleClassNames,
                    vehicle_drivetrain.id AS vehicleDrivetrainId, title_update.id AS titleUpdateId, vehicle.price, vehicle.discounted_price AS discountedPrice,
@@ -1295,6 +1280,7 @@ readonly class VehicleHelper
                 vehicle.evolution, vehicle.optimized, vehicle_manufacturer.name AS vehicleManufacturerName, title_update.name AS titleUpdateName,
                 vehicle_user.owned, property.id AS propertyId, property.id AS propertyId, property.name AS propertyName,
                 wanted_property.id AS wantedPropertyId, wanted_property.name AS wantedPropertyName, vehicle.seats,
+                COALESCE(MAX(vehicle_class.bicycle), 0) AS bicycle,
                 GROUP_CONCAT(DISTINCT vehicle_class.id ORDER BY vehicle_vehicle_class.position ASC SEPARATOR '+') AS vehicleClassIds,
                 GROUP_CONCAT(DISTINCT vehicle_class_locale.name ORDER BY vehicle_vehicle_class.position ASC SEPARATOR '+') AS vehicleClassNames,
                 vehicle_drivetrain_locale.name AS vehicleDrivetrainName, vehicle.price, vehicle.discounted_price AS discountedPrice,
@@ -1745,8 +1731,8 @@ readonly class VehicleHelper
         $query = "
             SELECT property.id, property.name, COALESCE(property.capacity_vehicles, 0) AS capacityVehicles,
                    COALESCE(property.capacity_bicycles, 0) AS capacityBicycles, property.property_type_id AS propertyTypeId,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id <> :bicycleClassId THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.id = :bicycleClassId THEN vehicle.id END) AS numberVehiclesBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
+                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles,
                    GROUP_CONCAT(DISTINCT property_two.id ORDER BY property_two.id ASC SEPARATOR '+') AS propertyTwoIds,
                    GROUP_CONCAT(DISTINCT property_type_storage_location.storage_location_id ORDER BY property_type_storage_location.storage_location_id ASC SEPARATOR ',') AS storageLocationIds
             FROM property
@@ -1766,7 +1752,6 @@ readonly class VehicleHelper
         ";
 
         $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('bicycleClassId', VehicleClass::BICYCLES_ID);
         $statement->bindValue('userId', $this->security->getUser()->id);
         $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
 
