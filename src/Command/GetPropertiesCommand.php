@@ -102,7 +102,7 @@ class GetPropertiesCommand extends Command
         $page = file_get_contents($url);
 
         $document = new DOMDocument();
-        @$document->loadHTML($page);
+        @$document->loadHTML('<?xml encoding="UTF-8">' . $page);
 
         $xpath = new DOMXPath($document);
 
@@ -133,9 +133,14 @@ class GetPropertiesCommand extends Command
 
         foreach ($localesDb as $localeDb) {
             if ($comment = $this->getComment($xpath, $localeDb)) {
-                $propertyLocale = new PropertyLocale();
-                $propertyLocale->setProperty($property);
-                $propertyLocale->setLocale($localeDb);
+                $propertyLocale = $this->entityManager->getRepository(PropertyLocale::class)->findOneBy(['property' => $property, 'locale' => $localeDb]);
+
+                if (!$propertyLocale instanceof PropertyLocale) {
+                    $propertyLocale = new PropertyLocale();
+                    $propertyLocale->setProperty($property);
+                    $propertyLocale->setLocale($localeDb);
+                }
+
                 $propertyLocale->setComment($comment);
 
                 $this->entityManager->persist($propertyLocale);

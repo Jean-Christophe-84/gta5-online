@@ -114,7 +114,7 @@ class GetWeaponsCommand extends Command
         $page = file_get_contents($url);
 
         $document = new DOMDocument();
-        @$document->loadHTML($page);
+        @$document->loadHTML('<?xml encoding="UTF-8">' . $page);
 
         $xpath = new DOMXPath($document);
 

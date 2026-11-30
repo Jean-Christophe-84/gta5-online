@@ -115,7 +115,7 @@ class GetVehiclesCommand extends Command
         $page = file_get_contents($url);
 
         $document = new DOMDocument();
-        @$document->loadHTML($page);
+        @$document->loadHTML('<?xml encoding="UTF-8">' . $page);
 
         $xpath = new DOMXPath($document);
 
@@ -157,9 +157,14 @@ class GetVehiclesCommand extends Command
                 $unlockVehicle = $this->getHowToUnlock($xpath, $localeDb);
 
                 if ($comment || $unlockVehicle) {
-                    $vehicleLocale = new VehicleLocale();
-                    $vehicleLocale->setVehicle($vehicle);
-                    $vehicleLocale->setLocale($localeDb);
+                    $vehicleLocale = $this->entityManager->getRepository(VehicleLocale::class)->findOneBy(['vehicle' => $vehicle, 'locale' => $localeDb]);
+
+                    if (!$vehicleLocale instanceof VehicleLocale) {
+                        $vehicleLocale = new VehicleLocale();
+                        $vehicleLocale->setVehicle($vehicle);
+                        $vehicleLocale->setLocale($localeDb);
+                    }
+
                     $vehicleLocale->setComment($comment);
                     $vehicleLocale->setUnlockVehicle($unlockVehicle);
 
