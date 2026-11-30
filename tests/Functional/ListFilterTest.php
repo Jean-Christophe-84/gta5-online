@@ -231,6 +231,8 @@ class ListFilterTest extends AppWebTestCase
         $this->assertNotEmpty($sortKeys, $page . ' : aucune colonne triable');
 
         foreach (array_unique($sortKeys) as $sortKey) {
+            $this->assertMatchesRegularExpression('/^[a-z0-9_]+-[a-z0-9_]+$/', $sortKey, $page . ' : clé de tri ignorée par getOrderBy()');
+
             foreach (['asc', 'desc'] as $direction) {
                 $this->client->request('GET', $route, ['orderNew' => 1, 'orders' => [$sortKey => $direction]]);
 

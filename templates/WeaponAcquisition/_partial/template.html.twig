@@ -1,10 +1,10 @@
 <table class="weaponAcquisitions">
     <thead>
         <tr>
-            <th role="button" data-sort-key="weapon-acquisition_locale-name" onclick="orderFilter(this, event);"
-                {% if filter['order']['weapon-acquisition_locale-name'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['weapon-acquisition_locale-name']|lower }}"{% endif %}>
+            <th role="button" data-sort-key="weapon_acquisition_locale-name" onclick="orderFilter(this, event);"
+                {% if filter['order']['weapon_acquisition_locale-name'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['weapon_acquisition_locale-name']|lower }}"{% endif %}>
                 <div class="cell"><label>{{ 'name'|translateLocale|mbUcfirst }}</label></div>
-                {{ include('_partial/arrows.html.twig', {sortKey: 'weapon-acquisition_locale-name'}) }}
+                {{ include('_partial/arrows.html.twig', {sortKey: 'weapon_acquisition_locale-name'}) }}
             </th>
         </tr>
     </thead>
