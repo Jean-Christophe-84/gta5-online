@@ -220,8 +220,8 @@ class FormController extends AbstractController
                             unset($propertyPropertyTwosDb[$propertyTwoId]);
                         } else {
                             $propertyProperty = new PropertyProperty();
+                            $propertyProperty->setPropertyOne($property);
                             $propertyProperty->setPropertyTwo($propertyTwo);
-                            $propertyProperty->setPropertyTwo($property);
                         }
 
                         $propertyProperty->setPosition($positionPropertyProperty);

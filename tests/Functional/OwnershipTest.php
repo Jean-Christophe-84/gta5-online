@@ -108,6 +108,31 @@ class OwnershipTest extends AppWebTestCase
         );
     }
 
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function testSubpropertyIsSavedByTheForm(): void
+    {
+        $this->loginAs(1, 'ROLE_ADMIN');
+
+        $this->connection->insert('property', ['name' => 'Sous-propriété de test', 'price' => 100]);
+        $propertyTwoId = (int)$this->connection->lastInsertId();
+
+        $fields   = $this->getModalFields('/property/get');
+        $response = $this->post(
+            '/property/form', ['name' => 'Propriété parente', 'price' => 1000, 'propertyId' => '', 'propertyTwoIds' => [$propertyTwoId]] + $fields, '/properties'
+        );
+
+        $this->assertTrue($response['success'], $response['message'] ?? '');
+        $this->assertSame(
+            $propertyTwoId,
+            (int)$this->fetchOne(
+                'SELECT property_property.property_two_id FROM property_property INNER JOIN property ON property.id = property_property.property_one_id WHERE property.name = ?',
+                ['Propriété parente']
+            )
+        );
+    }
+
     public function testUnknownItemIsRefusedCleanly(): void
     {
         $this->loginAs(1, 'ROLE_ADMIN');
