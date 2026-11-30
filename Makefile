@@ -33,6 +33,25 @@ composer-update: ## Update dependency for php, then bump composer.json constrain
 	ddev $(COMPOSER) update
 	ddev $(COMPOSER) bump
 
+composer-update-patch: ## Update dependency for php with patch versions only, then bump composer.json constraints
+	ddev $(COMPOSER) update --patch-only
+	ddev $(COMPOSER) bump
+
+composer-outdated: ## List outdated direct dependencies (! minor or patch, ~ major)
+	ddev $(COMPOSER) outdated --direct
+
+composer-outdated-minor: ## List direct dependencies that composer-update will upgrade
+	ddev $(COMPOSER) outdated --direct --minor-only
+
+composer-outdated-patch: ## List direct dependencies with a patch update only
+	ddev $(COMPOSER) outdated --direct --patch-only
+
+composer-outdated-major: ## List direct dependencies with a new major version (constraint to change by hand)
+	ddev $(COMPOSER) outdated --direct --major-only
+
+composer-outdated-strict: ## Fail if a direct dependency is outdated
+	ddev $(COMPOSER) outdated --direct --strict
+
 ## —— Symfony ———————————————————————————————————————————————————————————————
 sf: ## List all Symfony commands
 	ddev $(SYMFONY)
