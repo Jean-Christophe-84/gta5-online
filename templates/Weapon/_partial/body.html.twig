@@ -1,10 +1,11 @@
+<div class="modal-section">{{ 'section_identity'|translateLocale|mbUcfirst }}</div>
 <div class="group">
-    <div class="form-group" style="--filter-width: 20%;">
+    <div class="form-group" style="--filter-width: 33.333%;">
         <label class="form-label required" for="name">{{ 'name'|translateLocale|mbUcfirst }}</label>
         <input type="text" name="name" id="name"{% if weapon and weapon.name %} value="{{ weapon.name }}"{% endif %} class="form-input" />
         <div class="error" id="error_name">{{ 'please_enter_the_name'|translateLocale|mbUcfirst }} !</div>
     </div>
-    <div class="form-group" style="--filter-width: 20%;">
+    <div class="form-group" style="--filter-width: 33.333%;">
         <label class="form-label" for="weaponManufacturerId">{{ 'weapon_manufacturer'|translateLocale|mbUcfirst }}</label>
         <select name="weaponManufacturerId" id="weaponManufacturerId">
             <option value="">{{ 'select_a_weapon_manufacturer'|translateLocale|mbUcfirst }}</option>
@@ -14,40 +15,7 @@
             {% endfor %}
         </select>
     </div>
-    <div class="form-group" style="--filter-width: 10%;">
-        <label class="form-label" for="evolution">{{ 'evolution'|translateLocale|mbUcfirst }}</label>
-        <div class="checkbox-wrapper-2">
-            <input type="checkbox" name="evolution" id="evolution" value="1"{% if weapon and weapon.evolution %} checked{% endif %} class="stylized" />
-        </div>
-    </div>
-    <div class="form-group" style="--filter-width: 25%;">
-        {% set weaponOneIds = [] %}
-        {% set weaponOneNames = [] %}
-        {% if weapon %}
-            {% if weapon.weaponOneIds is not null %}
-                {% set weaponOneIds = weapon.weaponOneIds|split('+') %}
-            {% endif %}
-            {% if weapon.weaponOneNames is not null %}
-                {% set weaponOneNames = weapon.weaponOneNames|split('+') %}
-            {% endif %}
-        {% endif %}
-        <label class="form-label" for="weaponOneIds">{{ 'parents'|translateLocale|mbUcfirst }}</label>
-        <select name="weaponOneIds[]" id="weaponOneIds" multiple data-multi-select>
-            {% if weaponOneIds is not empty %}
-                {% for key, weaponOneId in weaponOneIds %}
-                    <option value="{{ weaponOneId }}" selected>{{ weaponOneNames[key] ?? '' }}</option>
-                {% endfor %}
-            {% endif %}
-            {% if weaponOneLocales is not empty %}
-                {% for weaponOneLocale in weaponOneLocales %}
-                    {% if weaponOneLocale.weapon.id not in weaponOneIds and (not weapon or weapon.id != weaponOneLocale.weapon.id) %}
-                        <option value="{{ weaponOneLocale.weapon.id }}">{{ weaponOneLocale.name }}</option>
-                    {% endif %}
-                {% endfor %}
-            {% endif %}
-        </select>
-    </div>
-    <div class="form-group" style="--filter-width: 25%;">
+    <div class="form-group" style="--filter-width: 33.333%;">
         {% set weaponClassIds = [] %}
         {% set weaponClassNames = [] %}
         {% if weapon %}
@@ -76,80 +44,77 @@
     </div>
 </div>
 <div class="group">
-    <div class="form-group" style="--filter-width: 15%;">
-        <label class="form-label" for="price">{{ 'price'|translateLocale|mbUcfirst }}</label>
-        <input type="number" min="0" step="1" name="price" id="price" value="{{ weapon ? weapon.price : '' }}" class="form-input" />
-    </div>
-    <div class="form-group" style="--filter-width: 15%;">
-        <label class="form-label" for="discountedPrice">{{ 'discounted_price'|translateLocale|mbUcfirst }}</label>
-        <input type="number" min="0" step="1" name="discountedPrice" id="discountedPrice" value="{{ weapon ? weapon.discountedPrice : '' }}"
-               class="form-input" />
-    </div>
-    <div class="form-group" style="--filter-width: 10%;">
-        <label class="form-label" for="discountedPercentage">{{ 'discounted_percentage'|translateLocale|mbUcfirst }}</label>
-        <input type="number" min="0" step="1" name="discountedPercentage" id="discountedPercentage" value="{{ weapon ? weapon.discountedPercentage : '' }}"
-               class="form-input" />
-    </div>
-    <div class="form-group" style="--filter-width: 10%;">
-        <label class="form-label" for="owned">{{ 'owned'|translateLocale|mbUcfirst }}</label>
-        <div class="checkbox-wrapper-2">
-            <input type="checkbox" name="owned" id="owned" value="1"{% if weapon and weapon.owned %} checked{% endif %} class="stylized" />
-        </div>
-    </div>
-    <div class="form-group" style="--filter-width: 30%;">
-        <label class="form-label" for="titleUpdateId">{{ 'title_update'|translateLocale|mbUcfirst }}</label>
-        <select name="titleUpdateId" id="titleUpdateId">
-            <option value="">{{ 'select_a_title_update'|translateLocale|mbUcfirst }}</option>
-            {% for titleUpdate in titleUpdates %}
-                <option value="{{ titleUpdate.id }}"
-                    {% if weapon and titleUpdate.id == weapon.titleUpdateId %} selected{% endif %}>{{ titleUpdate.name }}</option>
-            {% endfor %}
+    <div class="form-group" style="--filter-width: 45%;">
+        {% set weaponOneIds = [] %}
+        {% set weaponOneNames = [] %}
+        {% if weapon %}
+            {% if weapon.weaponOneIds is not null %}
+                {% set weaponOneIds = weapon.weaponOneIds|split('+') %}
+            {% endif %}
+            {% if weapon.weaponOneNames is not null %}
+                {% set weaponOneNames = weapon.weaponOneNames|split('+') %}
+            {% endif %}
+        {% endif %}
+        <label class="form-label" for="weaponOneIds">{{ 'parents'|translateLocale|mbUcfirst }}</label>
+        <select name="weaponOneIds[]" id="weaponOneIds" multiple data-multi-select>
+            {% if weaponOneIds is not empty %}
+                {% for key, weaponOneId in weaponOneIds %}
+                    <option value="{{ weaponOneId }}" selected>{{ weaponOneNames[key] ?? '' }}</option>
+                {% endfor %}
+            {% endif %}
+            {% if weaponOneLocales is not empty %}
+                {% for weaponOneLocale in weaponOneLocales %}
+                    {% if weaponOneLocale.weapon.id not in weaponOneIds and (not weapon or weapon.id != weaponOneLocale.weapon.id) %}
+                        <option value="{{ weaponOneLocale.weapon.id }}">{{ weaponOneLocale.name }}</option>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
         </select>
     </div>
-    <div class="form-group" style="--filter-width: 20%;">
-        <label class="form-label" for="unlockRank">{{ 'unlock_rank'|translateLocale|mbUcfirst }}</label>
-        <input type="number" min="1" step="1" name="unlockRank" id="unlockRank" value="{{ weapon ? weapon.unlockRank : '' }}" class="form-input" />
-    </div>
-</div>
-<div class="group">
-    <div class="form-group" style="--filter-width: 20%;">
-        <label class="form-label" for="damage">{{ 'damage'|translateLocale|mbUcfirst }}</label>
-        <input type="number" min="0" max="100" step="0.01" name="damage" id="damage" value="{{ weapon ? weapon.damage : '' }}" class="form-input" />
-    </div>
-    <div class="form-group" style="--filter-width: 20%;">
-        <label class="form-label" for="fireRate">{{ 'fire_rate'|translateLocale|mbUcfirst }}</label>
-        <input type="number" min="0" max="100" step="0.01" name="fireRate" id="fireRate" value="{{ weapon ? weapon.fireRate : '' }}" class="form-input" />
-    </div>
-    <div class="form-group" style="--filter-width: 20%;">
-        <label class="form-label" for="accuracy">{{ 'accuracy'|translateLocale|mbUcfirst }}</label>
-        <input type="number" min="0" max="100" step="0.01" name="accuracy" id="accuracy" value="{{ weapon ? weapon.accuracy : '' }}"
-               class="form-input" />
-    </div>
-    <div class="form-group" style="--filter-width: 20%;">
-        <label class="form-label" for="rangeWeapon">{{ 'range'|translateLocale|mbUcfirst }}</label>
-        <input type="number" min="0" max="100" step="0.01" name="rangeWeapon" id="rangeWeapon" value="{{ weapon ? weapon.rangeWeapon : '' }}"
-               class="form-input" />
-    </div>
-    <div class="form-group" style="--filter-width: 20%;">
-        <label class="form-label" for="clipSize">{{ 'magazine_capacity'|translateLocale|mbUcfirst }}</label>
-        <input type="number" min="0" max="100" step="0.01" name="clipSize" id="clipSize" value="{{ weapon ? weapon.clipSize : '' }}" class="form-input" />
-    </div>
-</div>
-<div class="group">
-    {% if is_granted('ROLE_ADMIN') %}
-        <div class="form-group" style="--filter-width: 50%;">
-            <label class="form-label" for="url">{{ 'url'|translateLocale|mbUcfirst }}</label>
-            <input type="text" name="url" id="url"{% if weapon and weapon.url %} value="{{ weapon.url }}"{% endif %} class="form-input" />
+    <div class="form-group" style="--filter-width: 10%;">
+        <label class="form-label" for="evolution">{{ 'evolution'|translateLocale|mbUcfirst }}</label>
+        <div class="checkbox-wrapper-2">
+            <input type="checkbox" name="evolution" id="evolution" value="1"{% if weapon and weapon.evolution %} checked{% endif %} class="stylized" />
         </div>
-    {% endif %}
-    <div class="form-group" style="--filter-width: 50%;">
+    </div>
+    <div class="form-group" style="--filter-width: 45%;">
         <label class="form-label" for="realLifeWeapon">{{ 'weapon_in_real_life'|translateLocale|mbUcfirst }}</label>
         <input type="text" name="realLifeWeapon" id="realLifeWeapon"
             {% if weapon and weapon.realLifeWeapon %} value="{{ weapon.realLifeWeapon }}"{% endif %} class="form-input" />
     </div>
 </div>
+<div class="modal-section">{{ 'section_statistics'|translateLocale|mbUcfirst }}</div>
 <div class="group">
-    <div class="form-group" style="--filter-width: 50%;">
+    <div class="form-group" style="--filter-width: 25%;">
+        <label class="form-label" for="damage">{{ 'damage'|translateLocale|mbUcfirst }}</label>
+        <input type="number" min="0" max="100" step="0.01" name="damage" id="damage" value="{{ weapon ? weapon.damage : '' }}" class="form-input" />
+    </div>
+    <div class="form-group" style="--filter-width: 25%;">
+        <label class="form-label" for="fireRate">{{ 'fire_rate'|translateLocale|mbUcfirst }}</label>
+        <input type="number" min="0" max="100" step="0.01" name="fireRate" id="fireRate" value="{{ weapon ? weapon.fireRate : '' }}" class="form-input" />
+    </div>
+    <div class="form-group" style="--filter-width: 25%;">
+        <label class="form-label" for="accuracy">{{ 'accuracy'|translateLocale|mbUcfirst }}</label>
+        <input type="number" min="0" max="100" step="0.01" name="accuracy" id="accuracy" value="{{ weapon ? weapon.accuracy : '' }}"
+               class="form-input" />
+    </div>
+    <div class="form-group" style="--filter-width: 25%;">
+        <label class="form-label" for="rangeWeapon">{{ 'range'|translateLocale|mbUcfirst }}</label>
+        <input type="number" min="0" max="100" step="0.01" name="rangeWeapon" id="rangeWeapon" value="{{ weapon ? weapon.rangeWeapon : '' }}"
+               class="form-input" />
+    </div>
+</div>
+<div class="modal-section">{{ 'section_characteristics'|translateLocale|mbUcfirst }}</div>
+<div class="group">
+    <div class="form-group" style="--filter-width: 20%;">
+        <label class="form-label" for="clipSize">{{ 'magazine_capacity'|translateLocale|mbUcfirst }}</label>
+        <input type="number" min="0" max="100" step="0.01" name="clipSize" id="clipSize" value="{{ weapon ? weapon.clipSize : '' }}" class="form-input" />
+    </div>
+    <div class="form-group" style="--filter-width: 20%;">
+        <label class="form-label" for="unlockRank">{{ 'unlock_rank'|translateLocale|mbUcfirst }}</label>
+        <input type="number" min="1" step="1" name="unlockRank" id="unlockRank" value="{{ weapon ? weapon.unlockRank : '' }}" class="form-input" />
+    </div>
+    <div class="form-group" style="--filter-width: 30%;">
         {% set weaponAcquisitionIds = [] %}
         {% set weaponAcquisitionNames = [] %}
         {% if weapon %}
@@ -176,7 +141,7 @@
             {% endif %}
         </select>
     </div>
-    <div class="form-group" style="--filter-width: 50%;">
+    <div class="form-group" style="--filter-width: 30%;">
         {% set customizationIds = [] %}
         {% set customizationNames = [] %}
         {% if weapon %}
@@ -204,6 +169,48 @@
         </select>
     </div>
 </div>
+<div class="modal-section">{{ 'section_tracking'|translateLocale|mbUcfirst }}</div>
+<div class="group">
+    <div class="form-group" style="--filter-width: 25%;">
+        <label class="form-label" for="price">{{ 'price'|translateLocale|mbUcfirst }}</label>
+        <input type="number" min="0" step="1" name="price" id="price" value="{{ weapon ? weapon.price : '' }}" class="form-input" />
+    </div>
+    <div class="form-group" style="--filter-width: 25%;">
+        <label class="form-label" for="discountedPrice">{{ 'discounted_price'|translateLocale|mbUcfirst }}</label>
+        <input type="number" min="0" step="1" name="discountedPrice" id="discountedPrice" value="{{ weapon ? weapon.discountedPrice : '' }}"
+               class="form-input" />
+    </div>
+    <div class="form-group" style="--filter-width: 25%;">
+        <label class="form-label" for="discountedPercentage">{{ 'discounted_percentage'|translateLocale|mbUcfirst }}</label>
+        <input type="number" min="0" step="1" name="discountedPercentage" id="discountedPercentage" value="{{ weapon ? weapon.discountedPercentage : '' }}"
+               class="form-input" />
+    </div>
+    <div class="form-group" style="--filter-width: 25%;">
+        <label class="form-label" for="titleUpdateId">{{ 'title_update'|translateLocale|mbUcfirst }}</label>
+        <select name="titleUpdateId" id="titleUpdateId">
+            <option value="">{{ 'select_a_title_update'|translateLocale|mbUcfirst }}</option>
+            {% for titleUpdate in titleUpdates %}
+                <option value="{{ titleUpdate.id }}"
+                    {% if weapon and titleUpdate.id == weapon.titleUpdateId %} selected{% endif %}>{{ titleUpdate.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+<div class="group">
+    <div class="form-group" style="--filter-width: 20%;">
+        <label class="form-label" for="owned">{{ 'owned'|translateLocale|mbUcfirst }}</label>
+        <div class="checkbox-wrapper-2">
+            <input type="checkbox" name="owned" id="owned" value="1"{% if weapon and weapon.owned %} checked{% endif %} class="stylized" />
+        </div>
+    </div>
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="form-group" style="--filter-width: 80%;">
+            <label class="form-label" for="url">{{ 'url'|translateLocale|mbUcfirst }}</label>
+            <input type="text" name="url" id="url"{% if weapon and weapon.url %} value="{{ weapon.url }}"{% endif %} class="form-input" />
+        </div>
+    {% endif %}
+</div>
+<div class="modal-section">{{ 'section_notes'|translateLocale|mbUcfirst }}</div>
 <div class="group">
     <div class="form-group" style="--filter-width: 50%;">
         <label class="form-label" for="comment">{{ 'comment'|translateLocale|mbUcfirst }}</label>

@@ -90,6 +90,12 @@ real_name: vrai nom
 remove_all_filters: supprimer tous les filtres
 return_to_main_menu: retour au menu principal
 search: recherche
+section_characteristics: caractéristiques
+section_identity: identité
+section_location: localisation
+section_notes: notes
+section_statistics: statistiques (sur 100)
+section_tracking: suivi
 sort: trier
 storage: stockage
 subproperties: sous-propriétés

@@ -2299,7 +2299,22 @@ div.pagination nav ul li.disabled span:hover {
 
 .modal .group {
     display: inline-flex;
+    flex-wrap: wrap;
     width: 100%;
+}
+
+.modal .modal-section {
+    border-bottom: 1px solid var(--green);
+    color: var(--green-light);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    margin: 6px 20px 12px;
+    padding-bottom: 4px;
+    text-transform: uppercase;
+}
+
+.modal .modal-section:first-child {
+    margin-top: 0;
 }
 
 .modal .group .form-group {
@@ -3335,10 +3350,6 @@ div.tips {
         width: 30px;
     }
 
-    .modal .group {
-        flex-wrap: wrap;
-    }
-
     .modal .group .form-group {
         width: max(25%, var(--filter-width));
     }
@@ -3509,6 +3520,10 @@ div.tips {
     .modal .group .form-group {
         padding: 0 10px 14px;
         width: max(50%, var(--filter-width));
+    }
+
+    .modal .modal-section {
+        margin: 6px 10px 12px;
     }
 
     .content h1 {
