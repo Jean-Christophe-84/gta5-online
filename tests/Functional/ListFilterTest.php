@@ -322,6 +322,30 @@ class ListFilterTest extends AppWebTestCase
         $this->assertSame('recherche gardée', $crawler->filter('#filterSearch')->attr('value'), $page);
     }
 
+    /**
+     * Le bouton d'ajout hors du tableau porte la classe commune qui le met en forme
+     */
+    #[DataProvider('listProvider')]
+    public function testAddButtonHasTheCommonClass(string $page, string $route): void
+    {
+        $this->loginAs(1, 'ROLE_ADMIN');
+
+        $addButtons = $this->client->request('GET', $page)->filter('button[data-modal-open]')->reduce(fn(Crawler $button) => $button->closest('table') === null);
+
+        $this->assertCount($addButtons->count(), $addButtons->reduce(fn(Crawler $button) => $button->closest('div.add-button') !== null), $page . ' (' . $route . ')');
+    }
+
+    /**
+     * Le bouton des astuces n'apparaît que sur les pages qui en ont
+     */
+    public function testTipsAreHiddenWithoutTips(): void
+    {
+        $this->loginAs(1, 'ROLE_ADMIN');
+
+        $this->assertCount(1, $this->client->request('GET', '/vehicles')->filter('#tips'), 'Astuces des véhicules');
+        $this->assertSame('', trim(static::getContainer()->get('twig')->render('_partial/tips.html.twig', ['tips' => []])));
+    }
+
     private function getSortRanks(): array
     {
         $template = json_decode($this->client->getResponse()->getContent(), true)['template'];

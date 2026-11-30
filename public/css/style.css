@@ -1166,74 +1166,17 @@ div.content div.return a#stopCommandPromotion.is-visible {
     display: inline !important;
 }
 
-div.content div.addBountyTarget,
-div.content div.addBusiness,
-div.content div.addBusinessGood,
-div.content div.addCustomization,
-div.content div.addDeliveryMethod,
-div.content div.addGroupGta,
-div.content div.addModificationLocation,
-div.content div.addProperty,
-div.content div.addPropertyAcquisition,
-div.content div.addPropertyType,
-div.content div.addStorageLocation,
-div.content div.addTitleUpdate,
-div.content div.addUser,
-div.content div.addVehicle,
-div.content div.addVehicleAcquisition,
-div.content div.addVehicleClass,
-div.content div.addVehicleManufacturer,
-div.content div.addWeapon,
-div.content div.addWeaponAcquisition,
-div.content div.addWeaponManufacturer {
+div.content div.add-button {
     margin: 5px 0 0;
     position: absolute;
     right: 5px;
 }
 
-div.content div.addBountyTarget button,
-div.content div.addBusiness button,
-div.content div.addBusinessGood button,
-div.content div.addCustomization button,
-div.content div.addDeliveryMethod button,
-div.content div.addGroupGta button,
-div.content div.addModificationLocation button,
-div.content div.addProperty button,
-div.content div.addPropertyAcquisition button,
-div.content div.addPropertyType button,
-div.content div.addStorageLocation button,
-div.content div.addTitleUpdate button,
-div.content div.addUser button,
-div.content div.addVehicle button,
-div.content div.addVehicleAcquisition button,
-div.content div.addVehicleClass button,
-div.content div.addVehicleManufacturer button,
-div.content div.addWeapon button,
-div.content div.addWeaponAcquisition button,
-div.content div.addWeaponManufacturer button {
+div.content div.add-button button {
     padding: 0.1875rem 0.375rem;
 }
 
-div.content div.addBountyTarget button svg,
-div.content div.addBusiness button svg,
-div.content div.addBusinessGood button svg,
-div.content div.addCustomization button svg,
-div.content div.addDeliveryMethod button svg,
-div.content div.addGroupGta button svg,
-div.content div.addModificationLocation button svg,
-div.content div.addProperty button svg,
-div.content div.addPropertyAcquisition button svg,
-div.content div.addPropertyType button svg,
-div.content div.addStorageLocation button svg,
-div.content div.addTitleUpdate button svg,
-div.content div.addUser button svg,
-div.content div.addVehicle button svg,
-div.content div.addVehicleAcquisition button svg,
-div.content div.addVehicleClass button svg,
-div.content div.addVehicleManufacturer button svg,
-div.content div.addWeapon button svg,
-div.content div.addWeaponAcquisition button svg,
-div.content div.addWeaponManufacturer button svg {
+div.content div.add-button button svg {
     height: 16px;
     position: relative;
     top: 2px;

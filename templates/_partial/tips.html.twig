@@ -1,3 +1,4 @@
+{% if tips is not empty %}
 <div class="tips" id="tips">
     <button type="button" class="tips__toggle" aria-expanded="false" aria-controls="tipsPanel" aria-label="{{ 'tips'|translateLocale|mbUcfirst }}">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" class="tips__icon">
@@ -43,3 +44,4 @@
         });
     })();
 </script>
+{% endif %}
