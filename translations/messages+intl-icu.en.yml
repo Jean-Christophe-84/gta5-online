@@ -486,6 +486,8 @@ buyer_s_requests: buyer's requests
 cargo: cargo
 cargo_zone: cargo zone
 cash: cash
+cayo_perico_map: Cayo Perico interactive map
+cayo_perico_map_description: treasure chests and other points of interest on the island
 choice_between_level_1_and_level_2: choice between level 1 and level 2
 choose: choose
 choose_the_approach: choose the approach

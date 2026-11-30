@@ -486,6 +486,8 @@ buyer_s_requests: requêtes de l'acheteur
 cargo: cargaisons
 cargo_zone: zone de chargement
 cash: argent
+cayo_perico_map: carte interactive de Cayo Perico
+cayo_perico_map_description: coffres au trésor et autres points d'intérêt de l'île
 choice_between_level_1_and_level_2: choix entre niveau 1 et niveau 2
 choose: choisir
 choose_the_approach: choisir l'approche

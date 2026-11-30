@@ -98,6 +98,18 @@ class HeistCayoPericoTest extends AppWebTestCase
         );
     }
 
+    public function testMapLinkOpensInANewTab(): void
+    {
+        $this->loginAs(1, 'ROLE_ADMIN');
+
+        $link = $this->client->request('GET', '/heist/cayo-perico')->filter('a#cayoPericoMap');
+
+        $this->assertCount(1, $link);
+        $this->assertSame('https://gtaweb.eu/gtao-map/cp/-/treasure-chests', $link->attr('href'));
+        $this->assertSame('_blank', $link->attr('target'));
+        $this->assertSame('noopener noreferrer', $link->attr('rel'));
+    }
+
     /**
      * @throws DoctrineDBALException
      */

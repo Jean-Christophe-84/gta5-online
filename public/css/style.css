@@ -995,8 +995,18 @@ table .ts-input {
     white-space: nowrap;
 }
 
+.content .menu-links.menu-links--external .menu-link a div.link span.link-description {
+    font-size: 14px;
+    font-weight: 400;
+    opacity: 0.85;
+}
+
 .content .menu-links.menu-links--external .menu-link a:hover div.link span.link-domain {
     color: rgba(255, 255, 255, 0.85);
+}
+
+.content .menu-links.menu-links--single .menu-link {
+    width: min(100%, 520px);
 }
 
 .content .menu-links.menu-links--external .menu-link a div.link span.external-badge {
