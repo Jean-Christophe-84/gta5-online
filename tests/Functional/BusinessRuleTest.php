@@ -112,6 +112,38 @@ class BusinessRuleTest extends AppWebTestCase
         $this->assertSame(0, (int)$this->fetchOne('SELECT owned FROM property_user WHERE user_id = 1 AND property_id = ?', [$propertyTwoId]));
     }
 
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function testPropertyTypeKeepsItsStorageLocations(): void
+    {
+        [$keptId, $removedId, $addedId] = array_map('intval', $this->connection->fetchFirstColumn('SELECT id FROM storage_location ORDER BY id LIMIT 3'));
+
+        $this->loginAs(1, 'ROLE_ADMIN');
+
+        $parameters = ['name' => 'Type de stockage de test', 'propertyTypeId' => ''];
+        $response   = $this->post('/property-type/form', $parameters + ['storageLocationIds' => [$keptId, $removedId]], '/property-types');
+
+        $this->assertTrue($response['success'], $response['message'] ?? '');
+
+        $propertyTypeId = (int)$this->fetchOne('SELECT property_type_id FROM property_type_locale WHERE name = ?', ['Type de stockage de test']);
+        $response       = $this->post(
+            '/property-type/form', ['propertyTypeId' => $propertyTypeId, 'storageLocationIds' => [$keptId, $addedId]] + $parameters, '/property-types'
+        );
+
+        $this->assertTrue($response['success'], $response['message'] ?? '');
+        $this->assertSame(
+            [$keptId, $addedId],
+            array_map(
+                'intval',
+                $this->connection->fetchFirstColumn(
+                    'SELECT storage_location_id FROM property_type_storage_location WHERE property_type_id = ? ORDER BY storage_location_id', [$propertyTypeId]
+                )
+            ),
+            'Un lieu de stockage resté coché est gardé, un lieu décoché est retiré'
+        );
+    }
+
     public function testWeaponEvolutionReleasesItsBase(): void
     {
         [$baseId, $evolutionId] = $this->createEvolutionPair('weapon');

@@ -80,16 +80,11 @@ class FormController extends AbstractController
                 $entityManager->getRepository(PropertyTypeStorageLocation::class)->findBy(['propertyType' => $propertyType]), 'StorageLocation'
             );
 
-            // Storage locations
             foreach ($request->request->all('storageLocationIds') as $storageLocationId) {
-                if (($storageLocation = $entityManager->getRepository(StorageLocation::class)->find($storageLocationId)) instanceof StorageLocation) {
-                    if (!isset($propertyTypeStorageLocationDb[$storageLocationId])) {
-                        $propertyTypeStorageLocation = new PropertyTypeStorageLocation();
-                        $propertyTypeStorageLocation->setPropertyType($propertyType);
-                        $propertyTypeStorageLocation->setStorageLocation($storageLocation);
-
-                        $entityManager->persist($propertyTypeStorageLocation);
-                    }
+                if (isset($propertyTypeStorageLocationDb[$storageLocationId])) {
+                    unset($propertyTypeStorageLocationDb[$storageLocationId]);
+                } elseif (($storageLocation = $entityManager->getRepository(StorageLocation::class)->find($storageLocationId)) instanceof StorageLocation) {
+                    $entityManager->persist(new PropertyTypeStorageLocation()->setPropertyType($propertyType)->setStorageLocation($storageLocation));
                 }
             }
 
