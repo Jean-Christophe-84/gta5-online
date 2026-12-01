@@ -17,6 +17,7 @@ use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyHelper;
 use App\Service\ErrorResponder;
+use App\Service\LinkSynchronizer;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -37,7 +38,7 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        PropertyHelper      $propertyHelper, Request $request
+        LinkSynchronizer    $linkSynchronizer, PropertyHelper $propertyHelper, Request $request
     ): Response {
         $type = $request->request->get('propertyId') !== "" ? 'update' : 'add';
 
@@ -172,70 +173,18 @@ class FormController extends AbstractController
             $entityManager->persist($property);
             $entityManager->flush();
 
-            $propertyPropertyAcquisitionsDb = $configurationHelper->indexByEntityId(
-                $entityManager->getRepository(PropertyPropertyAcquisition::class)->findBy(['property' => $property]), 'PropertyAcquisition'
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(PropertyPropertyAcquisition::class)->findBy(['property' => $property]), 'PropertyAcquisition',
+                PropertyAcquisition::class, $request->request->all('propertyAcquisitionIds'),
+                fn(PropertyAcquisition $propertyAcquisition) => new PropertyPropertyAcquisition()->setProperty($property)->setPropertyAcquisition(
+                    $propertyAcquisition
+                )
             );
-            $propertyPropertyTwosDb         = $configurationHelper->indexByEntityId(
-                $entityManager->getRepository(PropertyProperty::class)->findBy(['propertyOne' => $property]), 'PropertyTwo'
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(PropertyProperty::class)->findBy(['propertyOne' => $property]), 'PropertyTwo', Property::class,
+                $request->request->all('propertyTwoIds'),
+                fn(Property $propertyTwo) => new PropertyProperty()->setPropertyOne($property)->setPropertyTwo($propertyTwo)
             );
-
-            // PropertyAcquisitions
-            if (!empty($request->request->all('propertyAcquisitionIds'))) {
-                $positionPropertyPropertyAcquisition = 1;
-
-                foreach ($request->request->all('propertyAcquisitionIds') as $propertyAcquisitionId) {
-                    $propertyAcquisition = $entityManager->getRepository(PropertyAcquisition::class)->find($propertyAcquisitionId);
-
-                    if ($propertyAcquisition instanceof PropertyAcquisition) {
-                        if (isset($propertyPropertyAcquisitionsDb[$propertyAcquisitionId])) {
-                            $propertyPropertyAcquisition = $propertyPropertyAcquisitionsDb[$propertyAcquisitionId];
-                            unset($propertyPropertyAcquisitionsDb[$propertyAcquisitionId]);
-                        } else {
-                            $propertyPropertyAcquisition = new PropertyPropertyAcquisition();
-                            $propertyPropertyAcquisition->setProperty($property);
-                            $propertyPropertyAcquisition->setPropertyAcquisition($propertyAcquisition);
-                        }
-
-                        $propertyPropertyAcquisition->setPosition($positionPropertyPropertyAcquisition);
-
-                        $entityManager->persist($propertyPropertyAcquisition);
-
-                        $positionPropertyPropertyAcquisition++;
-                    }
-                }
-            }
-
-            foreach ($propertyPropertyAcquisitionsDb as $propertyPropertyAcquisitionToRemove) {
-                $entityManager->remove($propertyPropertyAcquisitionToRemove);
-            }
-
-            // Property twos
-            if (!empty($request->request->all('propertyTwoIds'))) {
-                $positionPropertyProperty = 1;
-
-                foreach ($request->request->all('propertyTwoIds') as $propertyTwoId) {
-                    if (($propertyTwo = $entityManager->getRepository(Property::class)->find($propertyTwoId)) instanceof Property) {
-                        if (isset($propertyPropertyTwosDb[$propertyTwoId])) {
-                            $propertyProperty = $propertyPropertyTwosDb[$propertyTwoId];
-                            unset($propertyPropertyTwosDb[$propertyTwoId]);
-                        } else {
-                            $propertyProperty = new PropertyProperty();
-                            $propertyProperty->setPropertyOne($property);
-                            $propertyProperty->setPropertyTwo($propertyTwo);
-                        }
-
-                        $propertyProperty->setPosition($positionPropertyProperty);
-
-                        $entityManager->persist($propertyProperty);
-
-                        $positionPropertyProperty++;
-                    }
-                }
-            }
-
-            foreach ($propertyPropertyTwosDb as $propertyPropertyTwoToRemove) {
-                $entityManager->remove($propertyPropertyTwoToRemove);
-            }
 
             $entityManager->flush();
 

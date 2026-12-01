@@ -126,29 +126,6 @@ readonly class GtaBaseImporter
     }
 
     /**
-     * Range les liens dans l'ordre de la fiche, en gardant ceux qui existent déjà et en retirant les autres
-     *
-     * @param array $linksDb liens existants indexés par l'identifiant de l'élément lié
-     */
-    public function syncLinks(array $linksDb, array $targets, callable $create): void
-    {
-        $position = 1;
-
-        foreach ($targets as $target) {
-            $link = $linksDb[$target->id] ?? $create($target);
-            unset($linksDb[$target->id]);
-
-            $link->setPosition($position++);
-
-            $this->entityManager->persist($link);
-        }
-
-        foreach ($linksDb as $linkToRemove) {
-            $this->entityManager->remove($linkToRemove);
-        }
-    }
-
-    /**
      * Texte anglais de la fiche dans la langue voulue (les notes gtabase.com commencent parfois par "*")
      *
      * @throws DeepLException

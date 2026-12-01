@@ -24,6 +24,7 @@ use App\Entity\VehicleVehicleClass;
 use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleHelper;
 use App\Service\ErrorResponder;
+use App\Service\LinkSynchronizer;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -43,8 +44,8 @@ class FormController extends AbstractController
     #[Route(path: '/vehicle/form', name: 'form_vehicle', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        VehicleHelper       $vehicleHelper
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        LinkSynchronizer    $linkSynchronizer, Request $request, VehicleHelper $vehicleHelper
     ): Response {
         $type = $request->request->get('vehicleId') !== "" ? 'update' : 'add';
 
@@ -184,196 +185,37 @@ class FormController extends AbstractController
             $entityManager->persist($vehicle);
             $entityManager->flush();
 
-            $vehicleVehicleOnesDb           =
-                $configurationHelper->indexByEntityId($entityManager->getRepository(VehicleVehicle::class)->findBy(['vehicleTwo' => $vehicle]), 'VehicleOne');
-            $vehicleVehicleClassesDb        = $configurationHelper->indexByEntityId(
-                $entityManager->getRepository(VehicleVehicleClass::class)->findBy(['vehicle' => $vehicle]), 'VehicleClass'
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(VehicleVehicle::class)->findBy(['vehicleTwo' => $vehicle]), 'VehicleOne', Vehicle::class,
+                $request->request->all('vehicleOneIds'), fn(Vehicle $vehicleOne) => new VehicleVehicle()->setVehicleOne($vehicleOne)->setVehicleTwo($vehicle)
             );
-            $vehicleVehicleAcquisitionsDb   =
-                $configurationHelper->indexByEntityId(
-                    $entityManager->getRepository(VehicleVehicleAcquisition::class)->findBy(['vehicle' => $vehicle]), 'VehicleAcquisition'
-                );
-            $vehicleStorageLocationsDb      = $configurationHelper->indexByEntityId(
-                $entityManager->getRepository(VehicleStorageLocation::class)->findBy(['vehicle' => $vehicle]), 'StorageLocation'
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(VehicleVehicleClass::class)->findBy(['vehicle' => $vehicle]), 'VehicleClass', VehicleClass::class,
+                $request->request->all('vehicleClassIds'),
+                fn(VehicleClass $vehicleClass) => new VehicleVehicleClass()->setVehicle($vehicle)->setVehicleClass($vehicleClass)
             );
-            $vehicleDeliveryMethodsDb       = $configurationHelper->indexByEntityId(
-                $entityManager->getRepository(VehicleDeliveryMethod::class)->findBy(['vehicle' => $vehicle]), 'DeliveryMethod'
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(VehicleVehicleAcquisition::class)->findBy(['vehicle' => $vehicle]), 'VehicleAcquisition',
+                VehicleAcquisition::class, $request->request->all('vehicleAcquisitionIds'),
+                fn(VehicleAcquisition $vehicleAcquisition) => new VehicleVehicleAcquisition()->setVehicle($vehicle)->setVehicleAcquisition($vehicleAcquisition)
             );
-            $vehicleModificationLocationsDb = $configurationHelper->indexByEntityId(
-                $entityManager->getRepository(VehicleModificationLocation::class)->findBy(['vehicle' => $vehicle]), 'ModificationLocation'
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(VehicleStorageLocation::class)->findBy(['vehicle' => $vehicle]), 'StorageLocation', StorageLocation::class,
+                $request->request->all('storageLocationIds'),
+                fn(StorageLocation $storageLocation) => new VehicleStorageLocation()->setVehicle($vehicle)->setStorageLocation($storageLocation)
             );
-
-            // Vehicle twos
-            if (!empty($request->request->all('vehicleOneIds'))) {
-                $positionVehicleVehicle = 1;
-
-                foreach ($request->request->all('vehicleOneIds') as $vehicleOneId) {
-                    if (($vehicleOne = $entityManager->getRepository(Vehicle::class)->find($vehicleOneId)) instanceof Vehicle) {
-                        if (isset($vehicleVehicleOnesDb[$vehicleOneId])) {
-                            $vehicleVehicle = $vehicleVehicleOnesDb[$vehicleOneId];
-                            unset($vehicleVehicleOnesDb[$vehicleOneId]);
-                        } else {
-                            $vehicleVehicle = new VehicleVehicle();
-                            $vehicleVehicle->setVehicleOne($vehicleOne);
-                            $vehicleVehicle->setVehicleTwo($vehicle);
-                        }
-
-                        $vehicleVehicle->setPosition($positionVehicleVehicle);
-
-                        $entityManager->persist($vehicleVehicle);
-
-                        $positionVehicleVehicle++;
-                    }
-                }
-            }
-
-            foreach ($vehicleVehicleOnesDb as $vehicleVehicleOneToRemove) {
-                $entityManager->remove($vehicleVehicleOneToRemove);
-            }
-
-            // Vehicle classes
-            if (!empty($request->request->all('vehicleClassIds'))) {
-                $positionVehicleVehicleClass = 1;
-
-                foreach ($request->request->all('vehicleClassIds') as $vehicleClassId) {
-                    if (($vehicleClass = $entityManager->getRepository(VehicleClass::class)->find($vehicleClassId)) instanceof VehicleClass) {
-                        if (isset($vehicleVehicleClassesDb[$vehicleClassId])) {
-                            $vehicleVehicleClass = $vehicleVehicleClassesDb[$vehicleClassId];
-                            unset($vehicleVehicleClassesDb[$vehicleClassId]);
-                        } else {
-                            $vehicleVehicleClass = new VehicleVehicleClass();
-                            $vehicleVehicleClass->setVehicle($vehicle);
-                            $vehicleVehicleClass->setVehicleClass($vehicleClass);
-                        }
-
-                        $vehicleVehicleClass->setPosition($positionVehicleVehicleClass);
-
-                        $entityManager->persist($vehicleVehicleClass);
-
-                        $positionVehicleVehicleClass++;
-                    }
-                }
-            }
-
-            foreach ($vehicleVehicleClassesDb as $vehicleVehicleClassToRemove) {
-                $entityManager->remove($vehicleVehicleClassToRemove);
-            }
-
-            // Vehicle Acquisitions
-            if (!empty($request->request->all('vehicleAcquisitionIds'))) {
-                $positionVehicleVehicleAcquisition = 1;
-
-                foreach ($request->request->all('vehicleAcquisitionIds') as $vehicleAcquisitionId) {
-                    $vehicleAcquisition = $entityManager->getRepository(VehicleAcquisition::class)->find($vehicleAcquisitionId);
-
-                    if ($vehicleAcquisition instanceof VehicleAcquisition) {
-                        if (isset($vehicleVehicleAcquisitionsDb[$vehicleAcquisitionId])) {
-                            $vehicleVehicleAcquisition = $vehicleVehicleAcquisitionsDb[$vehicleAcquisitionId];
-                            unset($vehicleVehicleAcquisitionsDb[$vehicleAcquisitionId]);
-                        } else {
-                            $vehicleVehicleAcquisition = new VehicleVehicleAcquisition();
-                            $vehicleVehicleAcquisition->setVehicle($vehicle);
-                            $vehicleVehicleAcquisition->setVehicleAcquisition($vehicleAcquisition);
-                        }
-
-                        $vehicleVehicleAcquisition->setPosition($positionVehicleVehicleAcquisition);
-
-                        $entityManager->persist($vehicleVehicleAcquisition);
-
-                        $positionVehicleVehicleAcquisition++;
-                    }
-                }
-            }
-
-            foreach ($vehicleVehicleAcquisitionsDb as $vehicleVehicleAcquisitionToRemove) {
-                $entityManager->remove($vehicleVehicleAcquisitionToRemove);
-            }
-
-            // Storage locations
-            if (!empty($request->request->all('storageLocationIds'))) {
-                $positionVehicleStorageLocation = 1;
-
-                foreach ($request->request->all('storageLocationIds') as $storageLocationId) {
-                    if (($storageLocation = $entityManager->getRepository(StorageLocation::class)->find($storageLocationId)) instanceof StorageLocation) {
-                        if (isset($vehicleStorageLocationsDb[$storageLocationId])) {
-                            $vehicleStorageLocation = $vehicleStorageLocationsDb[$storageLocationId];
-                            unset($vehicleStorageLocationsDb[$storageLocationId]);
-                        } else {
-                            $vehicleStorageLocation = new VehicleStorageLocation();
-                            $vehicleStorageLocation->setVehicle($vehicle);
-                            $vehicleStorageLocation->setStorageLocation($storageLocation);
-                        }
-
-                        $vehicleStorageLocation->setPosition($positionVehicleStorageLocation);
-
-                        $entityManager->persist($vehicleStorageLocation);
-
-                        $positionVehicleStorageLocation++;
-                    }
-                }
-            }
-
-            foreach ($vehicleStorageLocationsDb as $vehicleStorageLocationToRemove) {
-                $entityManager->remove($vehicleStorageLocationToRemove);
-            }
-
-            // Delivery methods
-            if (!empty($request->request->all('deliveryMethodIds'))) {
-                $positionVehicleDeliveryMethod = 1;
-
-                foreach ($request->request->all('deliveryMethodIds') as $deliveryMethodId) {
-                    if (($deliveryMethod = $entityManager->getRepository(DeliveryMethod::class)->find($deliveryMethodId)) instanceof DeliveryMethod) {
-                        if (isset($vehicleDeliveryMethodsDb[$deliveryMethodId])) {
-                            $vehicleDeliveryMethod = $vehicleDeliveryMethodsDb[$deliveryMethodId];
-                            unset($vehicleDeliveryMethodsDb[$deliveryMethodId]);
-                        } else {
-                            $vehicleDeliveryMethod = new VehicleDeliveryMethod();
-                            $vehicleDeliveryMethod->setVehicle($vehicle);
-                            $vehicleDeliveryMethod->setDeliveryMethod($deliveryMethod);
-                        }
-
-                        $vehicleDeliveryMethod->setPosition($positionVehicleDeliveryMethod);
-
-                        $entityManager->persist($vehicleDeliveryMethod);
-
-                        $positionVehicleDeliveryMethod++;
-                    }
-                }
-            }
-
-            foreach ($vehicleDeliveryMethodsDb as $vehicleDeliveryMethodToRemove) {
-                $entityManager->remove($vehicleDeliveryMethodToRemove);
-            }
-
-            // Modification locations
-            if (!empty($request->request->all('modificationLocationIds'))) {
-                $positionVehicleModificationLocation = 1;
-
-                foreach ($request->request->all('modificationLocationIds') as $modificationLocationId) {
-                    $modificationLocation = $entityManager->getRepository(ModificationLocation::class)->find($modificationLocationId);
-
-                    if ($modificationLocation instanceof ModificationLocation) {
-                        if (isset($vehicleModificationLocationsDb[$modificationLocationId])) {
-                            $vehicleModificationLocation = $vehicleModificationLocationsDb[$modificationLocationId];
-                            unset($vehicleModificationLocationsDb[$modificationLocationId]);
-                        } else {
-                            $vehicleModificationLocation = new VehicleModificationLocation();
-                            $vehicleModificationLocation->setVehicle($vehicle);
-                            $vehicleModificationLocation->setModificationLocation($modificationLocation);
-                        }
-
-                        $vehicleModificationLocation->setPosition($positionVehicleModificationLocation);
-
-                        $entityManager->persist($vehicleModificationLocation);
-
-                        $positionVehicleModificationLocation++;
-                    }
-                }
-            }
-
-            foreach ($vehicleModificationLocationsDb as $vehicleModificationLocationToRemove) {
-                $entityManager->remove($vehicleModificationLocationToRemove);
-            }
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(VehicleDeliveryMethod::class)->findBy(['vehicle' => $vehicle]), 'DeliveryMethod', DeliveryMethod::class,
+                $request->request->all('deliveryMethodIds'),
+                fn(DeliveryMethod $deliveryMethod) => new VehicleDeliveryMethod()->setVehicle($vehicle)->setDeliveryMethod($deliveryMethod)
+            );
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(VehicleModificationLocation::class)->findBy(['vehicle' => $vehicle]), 'ModificationLocation',
+                ModificationLocation::class, $request->request->all('modificationLocationIds'),
+                fn(ModificationLocation $modificationLocation) => new VehicleModificationLocation()->setVehicle($vehicle)->setModificationLocation(
+                    $modificationLocation
+                )
+            );
 
             $entityManager->flush();
 

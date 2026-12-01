@@ -11,10 +11,10 @@ use App\Entity\PropertyLocale;
 use App\Entity\PropertyLocation;
 use App\Entity\PropertyPropertyAcquisition;
 use App\Entity\PropertyType;
-use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyHelper;
 use App\Service\GtaBaseImporter;
 use App\Service\GtaBaseReader;
+use App\Service\LinkSynchronizer;
 use DeepL\DeepLException;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -34,8 +34,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 class GetPropertiesCommand extends Command
 {
     public function __construct(
-        private readonly ConfigurationHelper $configurationHelper, private readonly EntityManagerInterface $entityManager,
-        private readonly GtaBaseImporter     $gtaBaseImporter, private readonly GtaBaseReader $gtaBaseReader, private readonly PropertyHelper $propertyHelper
+        private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
+        private readonly GtaBaseReader          $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly PropertyHelper $propertyHelper
     ) {
         parent::__construct(AsCommand::class);
     }
@@ -137,13 +137,11 @@ class GetPropertiesCommand extends Command
 
         // Une fiche sans mode d'obtention laisse ceux saisis à la main, et l'import ne retire jamais les modes de promotion
         if ($propertyAcquisitionNames !== []) {
-            $this->gtaBaseImporter->syncLinks(
+            $this->linkSynchronizer->sync(
                 array_filter(
-                    $this->configurationHelper->indexByEntityId(
-                        $this->entityManager->getRepository(PropertyPropertyAcquisition::class)->findBy(['property' => $property]), 'PropertyAcquisition'
-                    ),
+                    $this->entityManager->getRepository(PropertyPropertyAcquisition::class)->findBy(['property' => $property]),
                     fn(PropertyPropertyAcquisition $propertyPropertyAcquisition) => !$propertyPropertyAcquisition->getPropertyAcquisition()->isPromotion()
-                ),
+                ), 'PropertyAcquisition',
                 array_map(
                     fn(string $acquisitionName) => $this->gtaBaseImporter->getLocalized(PropertyAcquisition::class, $acquisitionName, $localesDb),
                     $propertyAcquisitionNames

@@ -14,10 +14,10 @@ use App\Entity\WeaponManufacturer;
 use App\Entity\WeaponWeapon;
 use App\Entity\WeaponWeaponAcquisition;
 use App\Entity\WeaponWeaponClass;
-use App\Helper\ConfigurationHelper;
 use App\Helper\WeaponHelper;
 use App\Service\GtaBaseImporter;
 use App\Service\GtaBaseReader;
+use App\Service\LinkSynchronizer;
 use DeepL\DeepLException;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,7 +27,6 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(
@@ -40,17 +39,10 @@ class GetWeaponsCommand extends Command
     const string CAN_BE_MODIFIED = 'Can be modified';
 
     public function __construct(
-        private readonly ConfigurationHelper $configurationHelper, private readonly EntityManagerInterface $entityManager,
-        private readonly GtaBaseImporter     $gtaBaseImporter, private readonly GtaBaseReader $gtaBaseReader, private readonly WeaponHelper $weaponHelper
+        private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
+        private readonly GtaBaseReader          $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly WeaponHelper $weaponHelper
     ) {
         parent::__construct(AsCommand::class);
-    }
-
-    protected function configure(): void
-    {
-        $this
-            ->addOption("offset", "o", InputOption::VALUE_OPTIONAL, "offset")
-            ->addOption("limit", "l", InputOption::VALUE_OPTIONAL, "limit");
     }
 
     /**
@@ -156,41 +148,35 @@ class GetWeaponsCommand extends Command
 
         $weaponRepository = $this->entityManager->getRepository(WeaponWeapon::class);
 
-        $this->gtaBaseImporter->syncLinks(
-            $this->configurationHelper->indexByEntityId($weaponRepository->findBy(['weaponTwo' => $weapon]), 'WeaponOne'),
+        $this->linkSynchronizer->sync(
+            $weaponRepository->findBy(['weaponTwo' => $weapon]), 'WeaponOne',
             $this->getWeapons($this->gtaBaseReader->getRelatedNames($xpath, 'converted-from')),
             fn(Weapon $weaponOne) => new WeaponWeapon()->setWeaponOne($weaponOne)->setWeaponTwo($weapon)
         );
-        $this->gtaBaseImporter->syncLinks(
-            $this->configurationHelper->indexByEntityId($weaponRepository->findBy(['weaponOne' => $weapon]), 'WeaponTwo'),
+        $this->linkSynchronizer->sync(
+            $weaponRepository->findBy(['weaponOne' => $weapon]), 'WeaponTwo',
             $this->getWeapons($this->gtaBaseReader->getRelatedNames($xpath, 'variant-conversion')),
             fn(Weapon $weaponTwo) => new WeaponWeapon()->setWeaponOne($weapon)->setWeaponTwo($weaponTwo)
         );
-        $this->gtaBaseImporter->syncLinks(
-            $this->configurationHelper->indexByEntityId(
-                $this->entityManager->getRepository(WeaponCustomization::class)->findBy(['weapon' => $weapon]), 'Customization'
-            ),
+        $this->linkSynchronizer->sync(
+            $this->entityManager->getRepository(WeaponCustomization::class)->findBy(['weapon' => $weapon]), 'Customization',
             $this->getCustomizations($xpath, $localesDb),
             fn(Customization $customization) => new WeaponCustomization()->setWeapon($weapon)->setCustomization($customization)
         );
         // Les modes d'obtention de promotion sont saisis à la main : l'import ne les retire pas
-        $this->gtaBaseImporter->syncLinks(
+        $this->linkSynchronizer->sync(
             array_filter(
-                $this->configurationHelper->indexByEntityId(
-                    $this->entityManager->getRepository(WeaponWeaponAcquisition::class)->findBy(['weapon' => $weapon]), 'WeaponAcquisition'
-                ),
+                $this->entityManager->getRepository(WeaponWeaponAcquisition::class)->findBy(['weapon' => $weapon]),
                 fn(WeaponWeaponAcquisition $weaponWeaponAcquisition) => !$weaponWeaponAcquisition->getWeaponAcquisition()->isPromotion()
-            ),
+            ), 'WeaponAcquisition',
             array_map(
                 fn(string $acquisitionName) => $this->gtaBaseImporter->getLocalized(WeaponAcquisition::class, $acquisitionName, $localesDb),
                 $this->gtaBaseReader->getFieldLinkTitles($xpath, 'purchase', 'Acquisition Method: ')
             ),
             fn(WeaponAcquisition $weaponAcquisition) => new WeaponWeaponAcquisition()->setWeapon($weapon)->setWeaponAcquisition($weaponAcquisition)
         );
-        $this->gtaBaseImporter->syncLinks(
-            $this->configurationHelper->indexByEntityId(
-                $this->entityManager->getRepository(WeaponWeaponClass::class)->findBy(['weapon' => $weapon]), 'WeaponClass'
-            ),
+        $this->linkSynchronizer->sync(
+            $this->entityManager->getRepository(WeaponWeaponClass::class)->findBy(['weapon' => $weapon]), 'WeaponClass',
             array_map(
                 fn(string $className) => $this->gtaBaseImporter->getLocalized(
                     WeaponClass::class, $className, $localesDb,

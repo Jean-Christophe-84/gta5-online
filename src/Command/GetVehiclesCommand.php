@@ -19,10 +19,10 @@ use App\Entity\VehicleStorageLocation;
 use App\Entity\VehicleVehicle;
 use App\Entity\VehicleVehicleAcquisition;
 use App\Entity\VehicleVehicleClass;
-use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleHelper;
 use App\Service\GtaBaseImporter;
 use App\Service\GtaBaseReader;
+use App\Service\LinkSynchronizer;
 use DeepL\DeepLException;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -44,8 +44,8 @@ class GetVehiclesCommand extends Command
     const float KILOMETERS_PER_MILE = 1.609344;
 
     public function __construct(
-        private readonly ConfigurationHelper $configurationHelper, private readonly EntityManagerInterface $entityManager,
-        private readonly GtaBaseImporter     $gtaBaseImporter, private readonly GtaBaseReader $gtaBaseReader, private readonly VehicleHelper $vehicleHelper
+        private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
+        private readonly GtaBaseReader          $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly VehicleHelper $vehicleHelper
     ) {
         parent::__construct(AsCommand::class);
     }
@@ -164,52 +164,42 @@ class GetVehiclesCommand extends Command
 
         $vehicleRepository = $this->entityManager->getRepository(VehicleVehicle::class);
 
-        $this->gtaBaseImporter->syncLinks(
-            $this->configurationHelper->indexByEntityId($vehicleRepository->findBy(['vehicleTwo' => $vehicle]), 'VehicleOne'),
+        $this->linkSynchronizer->sync(
+            $vehicleRepository->findBy(['vehicleTwo' => $vehicle]), 'VehicleOne',
             $this->getVehicles($this->gtaBaseReader->getRelatedNames($xpath, 'converted-from')),
             fn(Vehicle $vehicleOne) => new VehicleVehicle()->setVehicleOne($vehicleOne)->setVehicleTwo($vehicle)
         );
-        $this->gtaBaseImporter->syncLinks(
-            $this->configurationHelper->indexByEntityId($vehicleRepository->findBy(['vehicleOne' => $vehicle]), 'VehicleTwo'),
+        $this->linkSynchronizer->sync(
+            $vehicleRepository->findBy(['vehicleOne' => $vehicle]), 'VehicleTwo',
             $this->getVehicles($this->gtaBaseReader->getRelatedNames($xpath, 'variant-conversion')),
             fn(Vehicle $vehicleTwo) => new VehicleVehicle()->setVehicleOne($vehicle)->setVehicleTwo($vehicleTwo)
         );
         // Les modes d'obtention de promotion sont saisis à la main : l'import ne les retire pas
-        $this->gtaBaseImporter->syncLinks(
+        $this->linkSynchronizer->sync(
             array_filter(
-                $this->configurationHelper->indexByEntityId(
-                    $this->entityManager->getRepository(VehicleVehicleAcquisition::class)->findBy(['vehicle' => $vehicle]), 'VehicleAcquisition'
-                ),
+                $this->entityManager->getRepository(VehicleVehicleAcquisition::class)->findBy(['vehicle' => $vehicle]),
                 fn(VehicleVehicleAcquisition $vehicleVehicleAcquisition) => !$vehicleVehicleAcquisition->getVehicleAcquisition()->isPromotion()
-            ),
+            ), 'VehicleAcquisition',
             $this->getLocalizedList($xpath, 'purchase', 'Acquisition Method: ', VehicleAcquisition::class, $localesDb),
             fn(VehicleAcquisition $vehicleAcquisition) => new VehicleVehicleAcquisition()->setVehicle($vehicle)->setVehicleAcquisition($vehicleAcquisition)
         );
-        $this->gtaBaseImporter->syncLinks(
-            $this->configurationHelper->indexByEntityId(
-                $this->entityManager->getRepository(VehicleDeliveryMethod::class)->findBy(['vehicle' => $vehicle]), 'DeliveryMethod'
-            ),
+        $this->linkSynchronizer->sync(
+            $this->entityManager->getRepository(VehicleDeliveryMethod::class)->findBy(['vehicle' => $vehicle]), 'DeliveryMethod',
             $this->getLocalizedList($xpath, 'request-delivery', 'Delivery Method: ', DeliveryMethod::class, $localesDb),
             fn(DeliveryMethod $deliveryMethod) => new VehicleDeliveryMethod()->setVehicle($vehicle)->setDeliveryMethod($deliveryMethod)
         );
-        $this->gtaBaseImporter->syncLinks(
-            $this->configurationHelper->indexByEntityId(
-                $this->entityManager->getRepository(VehicleModificationLocation::class)->findBy(['vehicle' => $vehicle]), 'ModificationLocation'
-            ),
+        $this->linkSynchronizer->sync(
+            $this->entityManager->getRepository(VehicleModificationLocation::class)->findBy(['vehicle' => $vehicle]), 'ModificationLocation',
             $this->getLocalizedList($xpath, 'modifications', 'Modifications: ', ModificationLocation::class, $localesDb),
             fn(ModificationLocation $modificationLocation) => new VehicleModificationLocation()->setVehicle($vehicle)->setModificationLocation($modificationLocation)
         );
-        $this->gtaBaseImporter->syncLinks(
-            $this->configurationHelper->indexByEntityId(
-                $this->entityManager->getRepository(VehicleStorageLocation::class)->findBy(['vehicle' => $vehicle]), 'StorageLocation'
-            ),
+        $this->linkSynchronizer->sync(
+            $this->entityManager->getRepository(VehicleStorageLocation::class)->findBy(['vehicle' => $vehicle]), 'StorageLocation',
             $this->getLocalizedList($xpath, 'storage', 'Storage Location: ', StorageLocation::class, $localesDb),
             fn(StorageLocation $storageLocation) => new VehicleStorageLocation()->setVehicle($vehicle)->setStorageLocation($storageLocation)
         );
-        $this->gtaBaseImporter->syncLinks(
-            $this->configurationHelper->indexByEntityId(
-                $this->entityManager->getRepository(VehicleVehicleClass::class)->findBy(['vehicle' => $vehicle]), 'VehicleClass'
-            ),
+        $this->linkSynchronizer->sync(
+            $this->entityManager->getRepository(VehicleVehicleClass::class)->findBy(['vehicle' => $vehicle]), 'VehicleClass',
             $this->getLocalizedList($xpath, 'vehicle-class', 'Vehicle Class: ', VehicleClass::class, $localesDb),
             fn(VehicleClass $vehicleClass) => new VehicleVehicleClass()->setVehicle($vehicle)->setVehicleClass($vehicleClass)
         );

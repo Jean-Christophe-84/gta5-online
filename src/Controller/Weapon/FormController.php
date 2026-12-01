@@ -18,6 +18,7 @@ use App\Entity\WeaponWeaponClass;
 use App\Helper\ConfigurationHelper;
 use App\Helper\WeaponHelper;
 use App\Service\ErrorResponder;
+use App\Service\LinkSynchronizer;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -37,8 +38,8 @@ class FormController extends AbstractController
     #[Route(path: '/weapon/form', name: 'form_weapon', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        WeaponHelper        $weaponHelper
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        LinkSynchronizer    $linkSynchronizer, Request $request, WeaponHelper $weaponHelper
     ): Response {
         $type = $request->request->get('weaponId') !== "" ? 'update' : 'add';
 
@@ -126,130 +127,24 @@ class FormController extends AbstractController
             $entityManager->persist($weapon);
             $entityManager->flush();
 
-            $weaponWeaponOnesDb         =
-                $configurationHelper->indexByEntityId($entityManager->getRepository(WeaponWeapon::class)->findBy(['weaponTwo' => $weapon]), 'WeaponOne');
-            $weaponWeaponClassesDb      =
-                $configurationHelper->indexByEntityId($entityManager->getRepository(WeaponWeaponClass::class)->findBy(['weapon' => $weapon]), 'WeaponClass');
-            $weaponWeaponAcquisitionsDb = $configurationHelper->indexByEntityId(
-                $entityManager->getRepository(WeaponWeaponAcquisition::class)->findBy(['weapon' => $weapon]), 'WeaponAcquisition'
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(WeaponWeapon::class)->findBy(['weaponTwo' => $weapon]), 'WeaponOne', Weapon::class,
+                $request->request->all('weaponOneIds'), fn(Weapon $weaponOne) => new WeaponWeapon()->setWeaponOne($weaponOne)->setWeaponTwo($weapon)
             );
-            $weaponCustomizationsDb     = $configurationHelper->indexByEntityId(
-                $entityManager->getRepository(WeaponCustomization::class)->findBy(['weapon' => $weapon]), 'Customization'
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(WeaponWeaponClass::class)->findBy(['weapon' => $weapon]), 'WeaponClass', WeaponClass::class,
+                $request->request->all('weaponClassIds'), fn(WeaponClass $weaponClass) => new WeaponWeaponClass()->setWeapon($weapon)->setWeaponClass($weaponClass)
             );
-
-            // Weapon twos
-            if (!empty($request->request->all('weaponOneIds'))) {
-                $positionWeaponWeapon = 1;
-
-                foreach ($request->request->all('weaponOneIds') as $weaponOneId) {
-                    if (($weaponOne = $entityManager->getRepository(Weapon::class)->find($weaponOneId)) instanceof Weapon) {
-                        if (isset($weaponWeaponOnesDb[$weaponOneId])) {
-                            $weaponWeapon = $weaponWeaponOnesDb[$weaponOneId];
-                            unset($weaponWeaponOnesDb[$weaponOneId]);
-                        } else {
-                            $weaponWeapon = new WeaponWeapon();
-                            $weaponWeapon->setWeaponOne($weaponOne);
-                            $weaponWeapon->setWeaponTwo($weapon);
-                        }
-
-                        $weaponWeapon->setPosition($positionWeaponWeapon);
-
-                        $entityManager->persist($weaponWeapon);
-
-                        $positionWeaponWeapon++;
-                    }
-                }
-            }
-
-            foreach ($weaponWeaponOnesDb as $weaponWeaponOneToRemove) {
-                $entityManager->remove($weaponWeaponOneToRemove);
-            }
-
-            // Weapon classes
-            if (!empty($request->request->all('weaponClassIds'))) {
-                $positionWeaponWeaponClass = 1;
-
-                foreach ($request->request->all('weaponClassIds') as $weaponClassId) {
-                    if (($weaponClass = $entityManager->getRepository(WeaponClass::class)->find($weaponClassId)) instanceof WeaponClass) {
-                        if (isset($weaponWeaponClassesDb[$weaponClassId])) {
-                            $weaponWeaponClass = $weaponWeaponClassesDb[$weaponClassId];
-                            unset($weaponWeaponClassesDb[$weaponClassId]);
-                        } else {
-                            $weaponWeaponClass = new WeaponWeaponClass();
-                            $weaponWeaponClass->setWeapon($weapon);
-                            $weaponWeaponClass->setWeaponClass($weaponClass);
-                        }
-
-                        $weaponWeaponClass->setPosition($positionWeaponWeaponClass);
-
-                        $entityManager->persist($weaponWeaponClass);
-
-                        $positionWeaponWeaponClass++;
-                    }
-                }
-            }
-
-            foreach ($weaponWeaponClassesDb as $weaponWeaponClassToRemove) {
-                $entityManager->remove($weaponWeaponClassToRemove);
-            }
-
-            // Weapon Acquisitions
-            if (!empty($request->request->all('weaponAcquisitionIds'))) {
-                $positionWeaponWeaponAcquisition = 1;
-
-                foreach ($request->request->all('weaponAcquisitionIds') as $weaponAcquisitionId) {
-                    $weaponAcquisition = $entityManager->getRepository(WeaponAcquisition::class)->find($weaponAcquisitionId);
-
-                    if ($weaponAcquisition instanceof WeaponAcquisition) {
-                        if (isset($weaponWeaponAcquisitionsDb[$weaponAcquisitionId])) {
-                            $weaponWeaponAcquisition = $weaponWeaponAcquisitionsDb[$weaponAcquisitionId];
-                            unset($weaponWeaponAcquisitionsDb[$weaponAcquisitionId]);
-                        } else {
-                            $weaponWeaponAcquisition = new WeaponWeaponAcquisition();
-                            $weaponWeaponAcquisition->setWeapon($weapon);
-                            $weaponWeaponAcquisition->setWeaponAcquisition($weaponAcquisition);
-                        }
-
-                        $weaponWeaponAcquisition->setPosition($positionWeaponWeaponAcquisition);
-
-                        $entityManager->persist($weaponWeaponAcquisition);
-
-                        $positionWeaponWeaponAcquisition++;
-                    }
-                }
-            }
-
-            foreach ($weaponWeaponAcquisitionsDb as $weaponWeaponAcquisitionToRemove) {
-                $entityManager->remove($weaponWeaponAcquisitionToRemove);
-            }
-
-            // Customizations
-            if (!empty($request->request->all('customizationIds'))) {
-                $positionWeaponCustomization = 1;
-
-                foreach ($request->request->all('customizationIds') as $customizationId) {
-                    if (($customization = $entityManager->getRepository(Customization::class)->find($customizationId)) instanceof Customization) {
-                        if (isset($weaponCustomizationsDb[$customizationId])) {
-                            $weaponCustomization = $weaponCustomizationsDb[$customizationId];
-                            unset($weaponCustomizationsDb[$customizationId]);
-                        } else {
-                            $weaponCustomization = new WeaponCustomization();
-                            $weaponCustomization->setWeapon($weapon);
-                            $weaponCustomization->setCustomization($customization);
-                        }
-
-                        $weaponCustomization->setPosition($positionWeaponCustomization);
-
-                        $entityManager->persist($weaponCustomization);
-
-                        $positionWeaponCustomization++;
-                    }
-                }
-            }
-
-            foreach ($weaponCustomizationsDb as $weaponCustomizationToRemove) {
-                $entityManager->remove($weaponCustomizationToRemove);
-            }
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(WeaponWeaponAcquisition::class)->findBy(['weapon' => $weapon]), 'WeaponAcquisition',
+                WeaponAcquisition::class, $request->request->all('weaponAcquisitionIds'),
+                fn(WeaponAcquisition $weaponAcquisition) => new WeaponWeaponAcquisition()->setWeapon($weapon)->setWeaponAcquisition($weaponAcquisition)
+            );
+            $linkSynchronizer->syncIds(
+                $entityManager->getRepository(WeaponCustomization::class)->findBy(['weapon' => $weapon]), 'Customization', Customization::class,
+                $request->request->all('customizationIds'),
+                fn(Customization $customization) => new WeaponCustomization()->setWeapon($weapon)->setCustomization($customization)
+            );
 
             $entityManager->flush();
 
