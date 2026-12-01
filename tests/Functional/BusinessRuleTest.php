@@ -6,9 +6,6 @@ use Doctrine\DBAL\Exception as DoctrineDBALException;
 
 class BusinessRuleTest extends AppWebTestCase
 {
-    const int BUNKER_OWNED_ID     = 166;
-    const int BUNKER_NOT_OWNED_ID = 159;
-
     /**
      * Un véhicule d'une classe cochée « vélo » occupe une place de vélo de la propriété, sinon une place de véhicule
      *
@@ -53,48 +50,29 @@ class BusinessRuleTest extends AppWebTestCase
     public function testPropertyCannotExceedBusinessMaximum(): void
     {
         $this->loginAs(1, 'ROLE_ADMIN');
-        $this->connection->executeStatement(
-            'UPDATE property_user SET owned = 0, wanted = 0 WHERE user_id = 1 AND property_id IN (
-                SELECT id FROM property WHERE business_id = (SELECT business_id FROM property WHERE id = :propertyId)
-            )',
-            ['propertyId' => self::BUNKER_OWNED_ID]
-        );
-        $this->setOwned('property_user', 'property_id', [self::BUNKER_OWNED_ID => true]);
 
-        $response = $this->post('/property/update', ['propertyId' => self::BUNKER_NOT_OWNED_ID, 'owned' => 1, 'wanted' => 0], '/properties');
+        $businessId = $this->createBusiness(1);
+        $ownedId    = $this->createProperty('Propriété d\'entreprise obtenue', $businessId, true);
+        $otherId    = $this->createProperty('Propriété d\'entreprise de trop', $businessId);
+
+        $response = $this->post('/property/update', ['propertyId' => $otherId, 'owned' => 1, 'wanted' => 0], '/properties');
 
         $this->assertFalse($response['success']);
-        $this->assertSame(0, (int)$this->fetchOne('SELECT owned FROM property_user WHERE user_id = 1 AND property_id = ?', [self::BUNKER_NOT_OWNED_ID]));
+        $this->assertSame(0, (int)$this->fetchOne('SELECT owned FROM property_user WHERE user_id = 1 AND property_id = ?', [$otherId]));
 
-        $response = $this->post('/property/update', ['propertyId' => self::BUNKER_OWNED_ID, 'owned' => 1, 'wanted' => 1], '/properties');
+        $response = $this->post('/property/update', ['propertyId' => $ownedId, 'owned' => 1, 'wanted' => 1], '/properties');
 
         $this->assertTrue($response['success']);
     }
 
     public function testPropertyTwoIgnoresBusinessMaximum(): void
     {
-        [$propertyTwoId, $businessId, $maximumNumber] = array_map(intval(...), $this->connection->fetchNumeric(
-            'SELECT property.id, property.business_id, business.maximum_number
-            FROM property
-            INNER JOIN business ON business.id = property.business_id
-            WHERE property.id IN (SELECT property_two_id FROM property_property)
-            ORDER BY property.id
-            LIMIT 1'
-        ));
-        $propertyIds = $this->connection->fetchFirstColumn(
-            'SELECT id FROM property WHERE business_id = :businessId AND id NOT IN (SELECT property_two_id FROM property_property) ORDER BY id LIMIT ' . $maximumNumber,
-            ['businessId' => $businessId]
-        );
-
         $this->loginAs(1, 'ROLE_ADMIN');
-        $this->connection->executeStatement(
-            'UPDATE property_user SET owned = 0, wanted = 0 WHERE user_id = 1 AND property_id IN (SELECT id FROM property WHERE business_id = :businessId)',
-            ['businessId' => $businessId]
-        );
-        $this->setOwned('property_user', 'property_id', array_fill_keys(array_map(intval(...), $propertyIds), true));
-        $this->setOwned('property_user', 'property_id', [
-            (int)$this->fetchOne('SELECT MIN(property_one_id) FROM property_property WHERE property_two_id = ?', [$propertyTwoId]) => true
-        ]);
+
+        $businessId    = $this->createBusiness(1);
+        $parentId      = $this->createProperty('Propriété parente d\'entreprise', $businessId, true);
+        $propertyTwoId = $this->createProperty('Sous-propriété d\'entreprise', $businessId);
+        $this->connection->insert('property_property', ['position' => 1, 'property_one_id' => $parentId, 'property_two_id' => $propertyTwoId]);
 
         $response = $this->post('/property/update', ['propertyId' => $propertyTwoId, 'owned' => 1, 'wanted' => 1], '/properties');
 
@@ -104,23 +82,15 @@ class BusinessRuleTest extends AppWebTestCase
 
     public function testPropertyTwoRequiresAnOwnedParentProperty(): void
     {
-        [$propertyTwoId, $parentId, $otherParentId] = array_map(intval(...), $this->connection->fetchNumeric(
-            'SELECT property_two_id, MIN(property_one_id), MAX(property_one_id)
-            FROM property_property
-            GROUP BY property_two_id
-            HAVING COUNT(*) > 1
-            ORDER BY property_two_id
-            LIMIT 1'
-        ));
-
         $this->loginAs(1, 'ROLE_ADMIN');
-        $this->connection->executeStatement(
-            'UPDATE property_user SET owned = 0 WHERE user_id = 1 AND property_id IN (
-                SELECT property_one_id FROM property_property WHERE property_two_id = :propertyId
-            )',
-            ['propertyId' => $propertyTwoId]
-        );
-        $this->setOwned('property_user', 'property_id', [$propertyTwoId => false]);
+
+        $parentId      = $this->createProperty('Première propriété parente');
+        $otherParentId = $this->createProperty('Seconde propriété parente');
+        $propertyTwoId = $this->createProperty('Sous-propriété partagée');
+
+        foreach ([$parentId, $otherParentId] as $position => $propertyOneId) {
+            $this->connection->insert('property_property', ['position' => $position + 1, 'property_one_id' => $propertyOneId, 'property_two_id' => $propertyTwoId]);
+        }
 
         $response = $this->post('/property/update', ['propertyId' => $propertyTwoId, 'owned' => 1, 'wanted' => 0], '/properties');
 
@@ -144,7 +114,7 @@ class BusinessRuleTest extends AppWebTestCase
 
     public function testWeaponEvolutionReleasesItsBase(): void
     {
-        [$baseId, $evolutionId] = $this->getEvolutionPair('weapon');
+        [$baseId, $evolutionId] = $this->createEvolutionPair('weapon');
 
         $this->loginAs(1, 'ROLE_ADMIN');
         $this->setOwned('weapon_user', 'weapon_id', [$baseId => true, $evolutionId => false]);
@@ -162,7 +132,7 @@ class BusinessRuleTest extends AppWebTestCase
 
     public function testVehicleEvolutionReleasesItsBase(): void
     {
-        [$baseId, $evolutionId] = $this->getEvolutionPair('vehicle');
+        [$baseId, $evolutionId] = $this->createEvolutionPair('vehicle');
 
         $this->loginAs(1, 'ROLE_ADMIN');
         $this->setOwned('vehicle_user', 'vehicle_id', [$baseId => true, $evolutionId => false]);
@@ -196,15 +166,58 @@ class BusinessRuleTest extends AppWebTestCase
         $this->assertSame($properties, $this->getSummaryTotal('/properties'));
     }
 
-    private function getEvolutionPair(string $entity): array
+    private function createBusiness(int $maximumNumber): int
     {
-        return array_map(intval(...), $this->connection->fetchNumeric(
-            'SELECT ' . $entity . '_one_id, ' . $entity . '_two_id
-            FROM ' . $entity . '_' . $entity . '
-            INNER JOIN ' . $entity . ' ON ' . $entity . '.id = ' . $entity . '_two_id AND ' . $entity . '.evolution = 1
-            ORDER BY ' . $entity . '_two_id
-            LIMIT 1'
-        ));
+        $this->connection->insert('property_type', []);
+
+        $this->connection->insert('business', [
+            'maximum_number'   => $maximumNumber,
+            'property_type_id' => (int)$this->connection->lastInsertId(),
+            'title_update_id'  => $this->fetchOne('SELECT MIN(id) FROM title_update')
+        ]);
+
+        return (int)$this->connection->lastInsertId();
+    }
+
+    /**
+     * Crée un élément de base et son évolution liés, chacun avec sa ligne pour l'utilisateur 1
+     */
+    private function createEvolutionPair(string $entity): array
+    {
+        $ids = [];
+
+        foreach (['Base de test', 'Évolution de test'] as $evolution => $name) {
+            if ($entity === 'vehicle') {
+                $this->connection->insert('vehicle', ['evolution' => $evolution, 'name' => $name . ' ' . uniqid()]);
+                $ids[] = (int)$this->connection->lastInsertId();
+            } else {
+                $this->connection->insert('weapon', ['evolution' => $evolution]);
+                $ids[] = (int)$this->connection->lastInsertId();
+
+                foreach ([1, 2] as $localeId) {
+                    $this->connection->insert('weapon_locale', ['locale_id' => $localeId, 'name' => $name, 'weapon_id' => end($ids)]);
+                }
+            }
+
+            $this->connection->insert($entity . '_user', ['owned' => 0, 'user_id' => self::USER_ID, $entity . '_id' => end($ids)]);
+        }
+
+        $this->connection->insert($entity . '_' . $entity, ['position' => 1, $entity . '_one_id' => $ids[0], $entity . '_two_id' => $ids[1]]);
+
+        return $ids;
+    }
+
+    /**
+     * Propriété de test avec sa ligne pour l'utilisateur 1 (créée d'habitude à l'ouverture de la liste)
+     */
+    private function createProperty(string $name, ?int $businessId = null, bool $owned = false): int
+    {
+        $this->connection->insert('property', ['business_id' => $businessId, 'name' => $name, 'price' => 1000]);
+        $propertyId = (int)$this->connection->lastInsertId();
+
+        $this->connection->insert('property_user', ['owned' => (int)$owned, 'property_id' => $propertyId, 'user_id' => self::USER_ID, 'wanted' => 0]);
+
+        return $propertyId;
     }
 
     private function getSummaryTotal(string $page): int
