@@ -89,13 +89,13 @@ class GetPropertiesCommand extends Command
         $xpath = $this->gtaBaseReader->load(file_get_contents($url));
         $name  = $this->gtaBaseReader->getName($xpath);
 
-        if (!$property = $this->entityManager->getRepository(Property::class)->findOneBy(['name' => $name])) {
+        if (!($property = $this->entityManager->getRepository(Property::class)->findOneBy(['name' => $name])) instanceof Property) {
             $property = new Property();
             $property->setName($name);
         }
 
         // Les fiches de guide n'ont pas de type : celui saisi à la main est alors gardé
-        if ($propertyType = $this->getPropertyType($xpath, $localesDb)) {
+        if (($propertyType = $this->getPropertyType($xpath, $localesDb)) instanceof PropertyType) {
             $property->setPropertyType($propertyType);
         }
 
@@ -164,7 +164,7 @@ class GetPropertiesCommand extends Command
     {
         $name = $this->gtaBaseReader->getFieldValue($xpath, 'location');
 
-        if ($name === null || $propertyArea === null) {
+        if ($name === null || !$propertyArea instanceof PropertyArea) {
             return null;
         }
 

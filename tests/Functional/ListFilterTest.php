@@ -330,9 +330,9 @@ class ListFilterTest extends AppWebTestCase
     {
         $this->loginAs(1, 'ROLE_ADMIN');
 
-        $addButtons = $this->client->request('GET', $page)->filter('button[data-modal-open]')->reduce(fn(Crawler $button) => $button->closest('table') === null);
+        $addButtons = $this->client->request('GET', $page)->filter('button[data-modal-open]')->reduce(fn(Crawler $button) => !$button->closest('table') instanceof Crawler);
 
-        $this->assertCount($addButtons->count(), $addButtons->reduce(fn(Crawler $button) => $button->closest('div.add-button') !== null), $page . ' (' . $route . ')');
+        $this->assertCount($addButtons->count(), $addButtons->reduce(fn(Crawler $button) => $button->closest('div.add-button') instanceof Crawler), $page . ' (' . $route . ')');
     }
 
     /**

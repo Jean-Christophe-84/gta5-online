@@ -7,6 +7,7 @@ namespace App\EventListener;
 use App\Helper\ConfigurationHelper;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordCredentials;
@@ -30,7 +31,7 @@ readonly class TurnstileListener
     {
         $request = $this->requestStack->getCurrentRequest();
 
-        if (!$request || $request->attributes->get('_route') !== 'login' || !$event->getPassport()->hasBadge(PasswordCredentials::class)) {
+        if (!$request instanceof Request || $request->attributes->get('_route') !== 'login' || !$event->getPassport()->hasBadge(PasswordCredentials::class)) {
             return;
         }
 

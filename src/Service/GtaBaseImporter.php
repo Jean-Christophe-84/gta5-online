@@ -95,7 +95,7 @@ readonly class GtaBaseImporter
             return null;
         }
 
-        if (!$titleUpdate = $this->entityManager->getRepository(TitleUpdate::class)->findOneBy(['name' => $name])) {
+        if (!($titleUpdate = $this->entityManager->getRepository(TitleUpdate::class)->findOneBy(['name' => $name])) instanceof TitleUpdate) {
             throw new Exception('Unable to find the title update "' . $name . '" for: ' . $itemName);
         }
 

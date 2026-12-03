@@ -128,7 +128,7 @@ class BusinessRuleTest extends AppWebTestCase
      */
     public function testPropertyTypeKeepsItsStorageLocations(): void
     {
-        [$keptId, $removedId, $addedId] = array_map('intval', $this->connection->fetchFirstColumn('SELECT id FROM storage_location ORDER BY id LIMIT 3'));
+        [$keptId, $removedId, $addedId] = array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM storage_location ORDER BY id LIMIT 3'));
 
         $this->loginAs(1, 'ROLE_ADMIN');
 
@@ -146,7 +146,7 @@ class BusinessRuleTest extends AppWebTestCase
         $this->assertSame(
             [$keptId, $addedId],
             array_map(
-                'intval',
+                intval(...),
                 $this->connection->fetchFirstColumn(
                     'SELECT storage_location_id FROM property_type_storage_location WHERE property_type_id = ? ORDER BY storage_location_id', [$propertyTypeId]
                 )

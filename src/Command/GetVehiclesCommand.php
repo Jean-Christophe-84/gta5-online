@@ -101,14 +101,14 @@ class GetVehiclesCommand extends Command
         $vehicle = $this->entityManager->getRepository(Vehicle::class)->findOneBy(['name' => $name]);
 
         if (!$this->gtaBaseReader->isGtaOnline($xpath)) {
-            if ($vehicle) {
+            if ($vehicle instanceof Vehicle) {
                 throw new Exception('The following vehicle does not exist in GTA 5 Online: ' . $name . ' (' . $vehicle->id . ')');
             }
 
             return;
         }
 
-        if (!$vehicle) {
+        if (!$vehicle instanceof Vehicle) {
             $vehicle = new Vehicle();
             $vehicle->setName($name);
         }

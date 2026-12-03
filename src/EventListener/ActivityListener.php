@@ -33,7 +33,7 @@ readonly class ActivityListener
         $user = $this->security->getUser();
 
         if (!$event->isMainRequest() || !$user instanceof User
-            || ($user->getLastActivity() && $user->getLastActivity() > new DateTime('- ' . self::REFRESH_DELAY . ' seconds'))
+            || ($user->getLastActivity() instanceof DateTime && $user->getLastActivity() > new DateTime('- ' . self::REFRESH_DELAY . ' seconds'))
         ) {
             return;
         }

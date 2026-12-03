@@ -87,7 +87,7 @@ readonly class UserHelper
      */
     public function checkCode(User $user, string $code): bool
     {
-        if ($user->getVerifyCode() === '' || !$user->getVerifyCodeExpiresAt() || $user->getVerifyCodeExpiresAt() < new DateTime()) {
+        if ($user->getVerifyCode() === '' || !$user->getVerifyCodeExpiresAt() instanceof DateTime || $user->getVerifyCodeExpiresAt() < new DateTime()) {
             return false;
         }
 
