@@ -47,6 +47,10 @@ class FormController extends AbstractController
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
+        if ($message = $configurationHelper->getPromotionMessage($request, WeaponAcquisition::class, 'weaponAcquisitionIds')) {
+            return new JsonResponse(['message' => $message, 'success' => false]);
+        }
+
         try {
             if ($request->request->get('weaponManufacturerId')) {
                 $weaponManufacturer = $entityManager->getRepository(WeaponManufacturer::class)->find($request->request->get('weaponManufacturerId'));

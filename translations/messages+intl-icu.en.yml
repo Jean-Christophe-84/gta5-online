@@ -1201,12 +1201,14 @@ success_user_form: >-
     } via the form
 the_account_exists_but_it_was_not_verified: the account exists but it was not verified
 the_anti_robot_check_failed: the anti-robot check failed, please try again
+the_discounted_percentage_requires_the_promotion: a discounted percentage is only possible with the on-sale acquisition method
 the_fields_cannot_exceed_characters: the fields cannot exceed {count} characters
 the_last_administrator_cannot_delete_his_account: the last administrator cannot delete their account
 the_passwords_are_not_identical: the passwords are not identical
 the_password_is_incorrect: the password is incorrect
 the_password_must_contain_at_least: the password must contain at least {count} characters, including an uppercase letter, a lowercase letter, a digit and a special character
 the_password_must_not_contain_your_personal_information: the password must not contain your last name, first name, username or mail
+the_promotion_requires_the_discounted_percentage: the on-sale acquisition method requires a discounted percentage
 the_team: the team
 this_account_is_disabled: this account is disabled
 this_action_is_irreversible: this action is irreversible

@@ -51,6 +51,10 @@ class FormController extends AbstractController
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
+        if ($message = $configurationHelper->getPromotionMessage($request, PropertyAcquisition::class, 'propertyAcquisitionIds')) {
+            return new JsonResponse(['message' => $message, 'success' => false]);
+        }
+
         $business = $propertyHelper->getBusinessMaximums()[(int)$request->request->get('businessId')] ?? null;
 
         if ($business && $request->request->get('propertyTypeId') && (int)$business['propertyTypeId'] !== (int)$request->request->get('propertyTypeId')) {

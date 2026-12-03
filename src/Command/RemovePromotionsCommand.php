@@ -3,10 +3,13 @@
 namespace App\Command;
 
 use App\Entity\Configuration;
+use App\Entity\Property;
 use App\Entity\PropertyAcquisition;
 use App\Entity\PropertyPropertyAcquisition;
+use App\Entity\Vehicle;
 use App\Entity\VehicleAcquisition;
 use App\Entity\VehicleVehicleAcquisition;
+use App\Entity\Weapon;
 use App\Entity\WeaponAcquisition;
 use App\Entity\WeaponWeaponAcquisition;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,9 +28,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 class RemovePromotionsCommand extends Command
 {
     const array TYPES = [
-        'properties' => [PropertyAcquisition::class, 'propertyAcquisition', PropertyPropertyAcquisition::class, 'property'],
-        'vehicles'   => [VehicleAcquisition::class, 'vehicleAcquisition', VehicleVehicleAcquisition::class, 'vehicle'],
-        'weapons'    => [WeaponAcquisition::class, 'weaponAcquisition', WeaponWeaponAcquisition::class, 'weapon'],
+        'properties' => [PropertyAcquisition::class, 'propertyAcquisition', PropertyPropertyAcquisition::class, 'property', Property::class],
+        'vehicles'   => [VehicleAcquisition::class, 'vehicleAcquisition', VehicleVehicleAcquisition::class, 'vehicle', Vehicle::class],
+        'weapons'    => [WeaponAcquisition::class, 'weaponAcquisition', WeaponWeaponAcquisition::class, 'weapon', Weapon::class],
     ];
 
     public function __construct(private readonly EntityManagerInterface $entityManager)
@@ -96,6 +99,16 @@ class RemovePromotionsCommand extends Command
         }
 
         $progressBar->finish();
+
+        foreach (self::TYPES as [, , , , $ownerClass]) {
+            $this->entityManager->createQueryBuilder()
+                ->update($ownerClass, 'owner')
+                ->set('owner.discountedPercentage', ':discountedPercentage')
+                ->where('owner.discountedPercentage IS NOT NULL')
+                ->setParameter('discountedPercentage', null)
+                ->getQuery()
+                ->execute();
+        }
 
         $configuration->setPercentagePromotions(0);
 

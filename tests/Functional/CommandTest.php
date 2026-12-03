@@ -26,6 +26,9 @@ class CommandTest extends AppWebTestCase
         $this->connection->insert('vehicle_vehicle_acquisition', ['position' => 1, 'vehicle_acquisition_id' => $promotionId, 'vehicle_id' => $vehicleId]);
         $this->connection->insert('vehicle_vehicle_acquisition', ['position' => 2, 'vehicle_acquisition_id' => $acquisitionId, 'vehicle_id' => $vehicleId]);
         $this->connection->executeStatement('UPDATE vehicle SET discounted_percentage = 30 WHERE id = ?', [$vehicleId]);
+        $propertyId = (int)$this->fetchOne('SELECT MIN(id) FROM property');
+        $this->connection->executeStatement('DELETE FROM property_property_acquisition WHERE property_id = ?', [$propertyId]);
+        $this->connection->executeStatement('UPDATE property SET discounted_percentage = 40 WHERE id = ?', [$propertyId]);
 
         $this->assertSame(Command::SUCCESS, $this->runCommand('promotions:remove'));
 
@@ -37,6 +40,10 @@ class CommandTest extends AppWebTestCase
             )
         );
         $this->assertNull($this->fetchOne('SELECT discounted_percentage FROM vehicle WHERE id = ?', [$vehicleId]));
+        $this->assertNull($this->fetchOne('SELECT discounted_percentage FROM property WHERE id = ?', [$propertyId]), 'Pourcentage retiré même sans le mode en promo');
+        $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM property WHERE discounted_percentage IS NOT NULL'));
+        $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM vehicle WHERE discounted_percentage IS NOT NULL'));
+        $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM weapon WHERE discounted_percentage IS NOT NULL'));
         $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM vehicle_vehicle_acquisition WHERE vehicle_acquisition_id = ?', [$promotionId]));
         $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM weapon_weapon_acquisition INNER JOIN weapon_acquisition ON weapon_acquisition.id = weapon_weapon_acquisition.weapon_acquisition_id WHERE weapon_acquisition.promotion = 1'));
         $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM property_property_acquisition INNER JOIN property_acquisition ON property_acquisition.id = property_property_acquisition.property_acquisition_id WHERE property_acquisition.promotion = 1'));

@@ -55,6 +55,10 @@ class FormController extends AbstractController
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
+        if ($message = $configurationHelper->getPromotionMessage($request, VehicleAcquisition::class, 'vehicleAcquisitionIds')) {
+            return new JsonResponse(['message' => $message, 'success' => false]);
+        }
+
         try {
             if ($request->request->get('vehicleManufacturerId')) {
                 $vehicleManufacturer = $entityManager->getRepository(VehicleManufacturer::class)->find($request->request->get('vehicleManufacturerId'));

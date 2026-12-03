@@ -3,9 +3,20 @@
 namespace App\Tests\Functional;
 
 use Doctrine\DBAL\Exception as DoctrineDBALException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class BusinessRuleTest extends AppWebTestCase
 {
+    public static function promotionProvider(): iterable
+    {
+        yield 'property' => ['property', 'properties', ['price' => 150000], 'SELECT discounted_percentage FROM property WHERE name = ?'];
+        yield 'vehicle' => ['vehicle', 'vehicles', ['price' => 500000], 'SELECT discounted_percentage FROM vehicle WHERE name = ?'];
+        yield 'weapon' => [
+            'weapon', 'weapons', ['price' => 25000],
+            'SELECT weapon.discounted_percentage FROM weapon INNER JOIN weapon_locale ON weapon_locale.weapon_id = weapon.id WHERE weapon_locale.name = ?'
+        ];
+    }
+
     /**
      * Un véhicule d'une classe cochée « vélo » occupe une place de vélo de la propriété, sinon une place de véhicule
      *
@@ -142,6 +153,42 @@ class BusinessRuleTest extends AppWebTestCase
             ),
             'Un lieu de stockage resté coché est gardé, un lieu décoché est retiré'
         );
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    #[DataProvider('promotionProvider')]
+    public function testPromotionRequiresTheDiscountedPercentageAndConversely(string $entity, string $page, array $parameters, string $query): void
+    {
+        $promotionId   = (int)$this->fetchOne('SELECT MIN(id) FROM ' . $entity . '_acquisition WHERE promotion = 1');
+        $acquisitionId = (int)$this->fetchOne('SELECT MIN(id) FROM ' . $entity . '_acquisition WHERE promotion = 0');
+        $name          = 'Promo de test ' . $entity;
+
+        $this->loginAs(1, 'ROLE_ADMIN');
+
+        $fields = ['name' => $name, $entity . 'Id' => '', 'titleUpdateId' => $this->fetchOne('SELECT MIN(id) FROM title_update')] + $parameters
+            + $this->getModalFields('/' . $entity . '/get');
+
+        $response = $this->post(
+            '/' . $entity . '/form', [$entity . 'AcquisitionIds' => [$acquisitionId], 'discountedPercentage' => 30] + $fields, '/' . $page
+        );
+
+        $this->assertFalse($response['success'], 'Un pourcentage réduit exige le mode d\'obtention en promo');
+
+        $response = $this->post(
+            '/' . $entity . '/form', [$entity . 'AcquisitionIds' => [$acquisitionId, $promotionId], 'discountedPercentage' => ''] + $fields, '/' . $page
+        );
+
+        $this->assertFalse($response['success'], 'Le mode d\'obtention en promo exige un pourcentage réduit');
+        $this->assertFalse($this->fetchOne($query, [$name]));
+
+        $response = $this->post(
+            '/' . $entity . '/form', [$entity . 'AcquisitionIds' => [$acquisitionId, $promotionId], 'discountedPercentage' => 30] + $fields, '/' . $page
+        );
+
+        $this->assertTrue($response['success'], $response['message'] ?? '');
+        $this->assertSame(30, (int)$this->fetchOne($query, [$name]));
     }
 
     public function testWeaponEvolutionReleasesItsBase(): void

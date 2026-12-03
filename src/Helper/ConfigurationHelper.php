@@ -164,6 +164,25 @@ readonly class ConfigurationHelper
         return null;
     }
 
+    public function getPromotionMessage(Request $request, string $acquisitionClass, string $field): ?string
+    {
+        $acquisitionIds = array_filter($request->request->all($field));
+        $promotion      = $acquisitionIds !== [] && $this->entityManager->getRepository($acquisitionClass)->count(
+                ['id' => $acquisitionIds, 'promotion' => true]
+            ) > 0;
+        $discounted     = (bool)$request->request->get('discountedPercentage');
+
+        if ($discounted && !$promotion) {
+            return ucfirst($this->getTranslateLocale('the_discounted_percentage_requires_the_promotion'));
+        }
+
+        if ($promotion && !$discounted) {
+            return ucfirst($this->getTranslateLocale('the_promotion_requires_the_discounted_percentage'));
+        }
+
+        return null;
+    }
+
     /**
      * Seules les colonnes d'une table présente dans la requête sont triées : une clé inventée ou périmée est ignorée au lieu de casser la liste
      *

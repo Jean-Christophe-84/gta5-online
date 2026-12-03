@@ -1201,12 +1201,14 @@ success_user_form: >-
     } via le formulaire
 the_account_exists_but_it_was_not_verified: le compte existe mais il n'a pas été vérifié
 the_anti_robot_check_failed: la vérification anti-robot a échoué, merci de réessayer
+the_discounted_percentage_requires_the_promotion: un pourcentage réduit n'est possible qu'avec le mode d'obtention en promo
 the_fields_cannot_exceed_characters: les champs ne peuvent pas dépasser {count} caractères
 the_last_administrator_cannot_delete_his_account: le dernier administrateur ne peut pas supprimer son compte
 the_passwords_are_not_identical: les mots de passe ne sont pas identiques
 the_password_is_incorrect: le mot de passe est incorrect
 the_password_must_contain_at_least: le mot de passe doit contenir au moins {count} caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial
 the_password_must_not_contain_your_personal_information: le mot de passe ne doit contenir ni votre nom, ni votre prénom, ni votre pseudo, ni votre mail
+the_promotion_requires_the_discounted_percentage: le mode d'obtention en promo nécessite un pourcentage réduit
 the_team: l'équipe
 this_account_is_disabled: ce compte est désactivé
 this_action_is_irreversible: cette action est irréversible
