@@ -6,6 +6,7 @@ use App\Entity\VehicleManufacturer;
 use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleManufacturerHelper;
 use App\Service\ErrorResponder;
+use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -13,7 +14,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -25,9 +25,9 @@ class FormController extends AbstractController
     #[Route(path: '/vehicle-manufacturer/form', name: 'form_vehicle-manufacturer', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper       $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        VehicleManufacturerHelper $vehicleManufacturerHelper
-    ): Response {
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        ReferenceListResponder $referenceListResponder, Request $request, VehicleManufacturerHelper $vehicleManufacturerHelper
+    ): JsonResponse {
         $type = $request->request->get('vehicleManufacturerId') !== "" ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['name' => 'please_enter_the_name'])) {
@@ -37,18 +37,14 @@ class FormController extends AbstractController
         try {
             if ($type === 'update') {
                 if (!$this->isGranted(VehicleManufacturer::PERMISSION_VEHICLE_MANUFACTURER_EDIT)) {
-                    return new JsonResponse(
-                        ['message' => ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')), 'success' => false]
-                    );
+                    return $referenceListResponder->forbidden();
                 }
 
                 $vehicleManufacturer =
                     $entityManager->getRepository(VehicleManufacturer::class)->find($request->request->get('vehicleManufacturerId'));
             } else {
                 if (!$this->isGranted(VehicleManufacturer::PERMISSION_VEHICLE_MANUFACTURER_ADD)) {
-                    return new JsonResponse(
-                        ['message' => ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')), 'success' => false]
-                    );
+                    return $referenceListResponder->forbidden();
                 }
 
                 $vehicleManufacturer = new VehicleManufacturer();
@@ -59,27 +55,8 @@ class FormController extends AbstractController
             $entityManager->persist($vehicleManufacturer);
             $entityManager->flush();
 
-            $filter = $vehicleManufacturerHelper->getFilter();
-
-            return new JsonResponse(
-                [
-                    'filter'               => $this->renderView('VehicleManufacturer/_partial/filter.html.twig', ['filter' => $filter]),
-                    'message'              => ucfirst(
-                        $configurationHelper->getTranslateLocale(
-                            'success_vehicle_manufacturer_form', ['name' => trim($request->request->get('name')), 'type' => $type]
-                        )
-                    ),
-                    'success'              => true,
-                    'template'             => $this->renderView(
-                        'VehicleManufacturer/_partial/template.html.twig',
-                        [
-                            'filter'               => $filter,
-                            'totalNames'           => $vehicleManufacturerHelper->getTotalNames(),
-                            'vehicleManufacturers' => $vehicleManufacturerHelper->getVehicleManufacturers($filter)
-                        ]
-                    ),
-                    'vehicleManufacturers' => $vehicleManufacturerHelper->getVehicleManufacturers($filter)
-                ]
+            return $referenceListResponder->saved(
+                $vehicleManufacturerHelper, 'success_vehicle_manufacturer_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
         } catch (Exception $exception) {
             $message = ucfirst(

@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\VehicleAcquisitionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: VehicleAcquisitionRepository::class)]
 #[ORM\Table(name: 'vehicle_acquisition')]
 class VehicleAcquisition
 {

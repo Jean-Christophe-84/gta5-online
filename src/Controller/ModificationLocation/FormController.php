@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\ModificationLocationHelper;
 use App\Service\ErrorResponder;
+use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -16,7 +17,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -28,9 +28,9 @@ class FormController extends AbstractController
     #[Route(path: '/modification-location/form', name: 'form_modification-location', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper        $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        ModificationLocationHelper $modificationLocationHelper, Request $request
-    ): Response {
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        ModificationLocationHelper $modificationLocationHelper, ReferenceListResponder $referenceListResponder, Request $request
+    ): JsonResponse {
         $type = $request->request->get('modificationLocationId') !== "" ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['name' => 'please_enter_the_name'])) {
@@ -43,17 +43,13 @@ class FormController extends AbstractController
 
             if ($type === 'update') {
                 if (!$this->isGranted(ModificationLocation::PERMISSION_MODIFICATION_LOCATION_EDIT)) {
-                    return new JsonResponse(
-                        ['message' => ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')), 'success' => false]
-                    );
+                    return $referenceListResponder->forbidden();
                 }
 
                 $modificationLocation = $entityManager->getRepository(ModificationLocation::class)->find($request->request->get('modificationLocationId'));
             } else {
                 if (!$this->isGranted(ModificationLocation::PERMISSION_MODIFICATION_LOCATION_ADD)) {
-                    return new JsonResponse(
-                        ['message' => ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')), 'success' => false]
-                    );
+                    return $referenceListResponder->forbidden();
                 }
 
                 $modificationLocation = new ModificationLocation();
@@ -76,28 +72,8 @@ class FormController extends AbstractController
             $entityManager->persist($modificationLocation);
             $entityManager->flush();
 
-            $filter         = $modificationLocationHelper->getFilter();
-            $modificationLocations = $modificationLocationHelper->getModificationLocations($filter);
-
-            return new JsonResponse(
-                [
-                    'filter'                => $this->renderView('ModificationLocation/_partial/filter.html.twig', ['filter' => $filter]),
-                    'message'               => ucfirst(
-                        $configurationHelper->getTranslateLocale(
-                            'success_modification_location_form', ['name' => trim($request->request->get('name')), 'type' => $type]
-                        )
-                    ),
-                    'modificationLocations' => $modificationLocations,
-                    'success'               => true,
-                    'template'              => $this->renderView(
-                        'ModificationLocation/_partial/template.html.twig',
-                        [
-                            'filter'                => $filter,
-                            'modificationLocations' => $modificationLocations,
-                            'totalNames'            => $modificationLocationHelper->getTotalNames()
-                        ]
-                    )
-                ]
+            return $referenceListResponder->saved(
+                $modificationLocationHelper, 'success_modification_location_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
         } catch (Exception $exception) {
             $message = ucfirst(

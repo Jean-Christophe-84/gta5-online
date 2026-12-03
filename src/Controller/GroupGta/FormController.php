@@ -4,11 +4,11 @@ namespace App\Controller\GroupGta;
 
 use App\Entity\GroupGta;
 use App\Entity\GroupGtaLocale;
-use App\Entity\Locale;
-use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\GroupGtaHelper;
+use App\Service\EntityLocaleResolver;
 use App\Service\ErrorResponder;
+use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -16,7 +16,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -28,9 +27,9 @@ class FormController extends AbstractController
     #[Route(path: '/group-gta/form', name: 'form_group-gta', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
     public function edit(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        GroupGtaHelper      $groupGtaHelper
-    ): Response {
+        ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
+        ErrorResponder      $errorResponder, GroupGtaHelper $groupGtaHelper, ReferenceListResponder $referenceListResponder, Request $request
+    ): JsonResponse {
         $type = $request->request->get('groupGtaId') !== "" ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage(
@@ -43,9 +42,6 @@ class FormController extends AbstractController
         }
 
         try {
-            /** @var User $user */
-            $user = $this->getUser();
-
             if ($type === 'update') {
                 $groupGta = $entityManager->getRepository(GroupGta::class)->find($request->request->get('groupGtaId'));
             } else {
@@ -62,15 +58,7 @@ class FormController extends AbstractController
                 return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('a_default_group_is_required')), 'success' => false]);
             }
 
-            $locale = $entityManager->getRepository(Locale::class)->find($user->getLocale()->id);
-
-            $groupGtaLocale = $entityManager->getRepository(GroupGtaLocale::class)->findOneBy(['groupGta' => $groupGta, 'locale' => $locale]);
-
-            if (!$groupGtaLocale instanceof GroupGtaLocale) {
-                $groupGtaLocale = new GroupGtaLocale();
-                $groupGtaLocale->setGroupGta($groupGta);
-                $groupGtaLocale->setLocale($locale);
-            }
+            $groupGtaLocale = $entityLocaleResolver->resolve($groupGta, GroupGtaLocale::class);
 
             $groupGtaLocale->setName(trim($request->request->get('name')));
             $groupGtaLocale->setDescription(trim($request->request->get('description')));
@@ -85,28 +73,8 @@ class FormController extends AbstractController
                 }
             });
 
-            $filter    = $groupGtaHelper->getFilter();
-            $groupGtas = $groupGtaHelper->getGroupGtas($filter);
-
-            return new JsonResponse(
-                [
-                    'filter'    => $this->renderView('GroupGta/_partial/filter.html.twig', ['filter' => $filter]),
-                    'groupGtas' => $groupGtas,
-                    'message'   => ucfirst(
-                        $configurationHelper->getTranslateLocale(
-                            'success_group_gta_form', ['name' => trim($request->request->get('name')), 'type' => $type]
-                        )
-                    ),
-                    'success'   => true,
-                    'template'  => $this->renderView(
-                        'GroupGta/_partial/template.html.twig',
-                        [
-                            'filter'     => $filter,
-                            'groupGtas'  => $groupGtas,
-                            'totalNames' => $groupGtaHelper->getTotalNames()
-                        ]
-                    )
-                ]
+            return $referenceListResponder->saved(
+                $groupGtaHelper, 'success_group_gta_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
         } catch (Exception $exception) {
             $message = ucfirst(

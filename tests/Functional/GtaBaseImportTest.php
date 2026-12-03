@@ -3,6 +3,7 @@
 namespace App\Tests\Functional;
 
 use App\Helper\ConfigurationHelper;
+use App\Service\OrderByBuilder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -213,8 +214,8 @@ class GtaBaseImportTest extends AppWebTestCase
         $container = static::getContainer();
 
         $container->set(ConfigurationHelper::class, new readonly class(
-            $container->get(EntityManagerInterface::class), $container->get(ParameterBagInterface::class), $container->get(RequestStack::class),
-            $container->get(Security::class), $container->get(TranslatorInterface::class)
+            $container->get(EntityManagerInterface::class), $container->get(OrderByBuilder::class), $container->get(ParameterBagInterface::class),
+            $container->get(RequestStack::class), $container->get(Security::class), $container->get(TranslatorInterface::class)
         ) extends ConfigurationHelper {
             public function translate($text, $source = null, $target = 'en'): string
             {

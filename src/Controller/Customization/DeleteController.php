@@ -1,73 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Customization;
 
 use App\Entity\Customization;
-use App\Helper\ConfigurationHelper;
 use App\Helper\CustomizationHelper;
-use App\Service\ErrorResponder;
+use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Twig\Error\LoaderError;
+use Twig\Error\RuntimeError;
+use Twig\Error\SyntaxError;
 
 class DeleteController extends AbstractController
 {
     /**
-     * @throws DoctrineDBALException
+     * @throws DoctrineDBALException|LoaderError|RuntimeError|SyntaxError
      */
     #[Route(path: '/customization/delete', name: 'delete_customization', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
-    public function delete(
-        ConfigurationHelper $configurationHelper, CustomizationHelper $customizationHelper, ErrorResponder $errorResponder, Request $request
-    ): Response {
-        if (!$this->isGranted(Customization::PERMISSION_CUSTOMIZATION_DELETE)) {
-            return new JsonResponse(
-                ['message' => ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')), 'success' => false]
-            );
-        }
-
-        $customizationId = (int)$request->request->get('customizationId');
-
-        if (!$customization = $customizationHelper->getCustomization($customizationId)) {
-            return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('a_technical_error_occurred')), 'success' => false]);
-        }
-
-        if (!empty($customizationHelper->getDeletion($customizationId)['blockers'])) {
-            return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('deletion_impossible')), 'success' => false]);
-        }
-
-        try {
-            $customizationHelper->delete($customizationId);
-
-            $filter         = $customizationHelper->getFilter();
-            $customizations = $customizationHelper->getCustomizations($filter);
-
-            return new JsonResponse(
-                [
-                    'customizations' => $customizations,
-                    'filter'         => $this->renderView('Customization/_partial/filter.html.twig', ['filter' => $filter]),
-                    'message'        => ucfirst($configurationHelper->getTranslateLocale('success_customization_delete', ['name' => $customization['name']])),
-                    'success'        => true,
-                    'template'       => $this->renderView(
-                        'Customization/_partial/template.html.twig',
-                        [
-                            'customizations' => $customizations,
-                            'filter'         => $filter,
-                            'totalNames'     => $customizationHelper->getTotalNames()
-                        ]
-                    )
-                ]
-            );
-        } catch (Exception $exception) {
-            $message = ucfirst($configurationHelper->getTranslateLocale('error_customization_delete', ['name' => $customization['name']]));
-
-            return $errorResponder->json($exception, $message);
-        }
+    public function delete(ReferenceListResponder $referenceListResponder, Request $request, CustomizationHelper $customizationHelper): JsonResponse
+    {
+        return $referenceListResponder->delete($customizationHelper, Customization::PERMISSION_CUSTOMIZATION_DELETE, $request);
     }
 }

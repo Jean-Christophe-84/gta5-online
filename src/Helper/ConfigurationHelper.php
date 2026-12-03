@@ -5,12 +5,14 @@ namespace App\Helper;
 use App\Entity\Locale;
 use App\Entity\User;
 use App\Enum\SpeedUnit;
+use App\Service\OrderByBuilder;
 use DeepL\DeepLClient;
 use DeepL\DeepLException;
 use DeepL\TooManyRequestsException;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
+use LogicException;
 use NumberFormatter;
 use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -28,8 +30,8 @@ readonly class ConfigurationHelper
     const int TURNSTILE_TIMEOUT  = 5;
 
     public function __construct(
-        private EntityManagerInterface $entityManager, private ParameterBagInterface $parameterBag, private RequestStack $requestStack,
-        private Security               $security, private TranslatorInterface $translator
+        private EntityManagerInterface $entityManager, private OrderByBuilder $orderByBuilder, private ParameterBagInterface $parameterBag,
+        private RequestStack           $requestStack, private Security $security, private TranslatorInterface $translator
     ) {
     }
 
@@ -164,6 +166,19 @@ readonly class ConfigurationHelper
         return null;
     }
 
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function getOrderBy(string $query, array $orders, array $expressions = []): string
+    {
+        return $this->orderByBuilder->build($query, $orders, $expressions);
+    }
+
+    public function getPerPage(): int
+    {
+        return (int)$this->parameterBag->get('per_page');
+    }
+
     public function getPromotionMessage(Request $request, string $acquisitionClass, string $field): ?string
     {
         $acquisitionIds = array_filter($request->request->all($field));
@@ -181,45 +196,6 @@ readonly class ConfigurationHelper
         }
 
         return null;
-    }
-
-    /**
-     * Seules les colonnes d'une table présente dans la requête sont triées : une clé inventée ou périmée est ignorée au lieu de casser la liste
-     *
-     * @throws DoctrineDBALException
-     */
-    public function getOrderBy(string $query, array $orders, array $expressions = []): string
-    {
-        static $columns = null;
-
-        $columns ??= array_flip($this->entityManager->getConnection()->fetchFirstColumn(
-            "SELECT CONCAT(TABLE_NAME, '.', COLUMN_NAME) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
-        ));
-
-        $orderBy = [];
-
-        foreach ($orders as $column => $direction) {
-            if (!is_string($column) || !preg_match('/^[a-z0-9_]+-[a-z0-9_]+$/', $column) || !in_array($direction, ['ASC', 'DESC'], true)) {
-                continue;
-            }
-
-            if (isset($expressions[$column])) {
-                $orderBy[] = $expressions[$column] . ' ' . $direction;
-
-                continue;
-            }
-
-            $sqlColumn = str_replace('-', '.', $column);
-            $table     = strstr($sqlColumn, '.', true);
-
-            if (!preg_match('/\b' . $table . '\b/', $query) || (!isset($columns[$sqlColumn]) && !str_contains($query, $sqlColumn))) {
-                continue;
-            }
-
-            $orderBy[] = $sqlColumn . ' ' . $direction;
-        }
-
-        return $orderBy === [] ? '' : ' ORDER BY ' . implode(', ', $orderBy);
     }
 
     public function getSpeedUnit(): SpeedUnit
@@ -249,6 +225,17 @@ readonly class ConfigurationHelper
         }
 
         return $this->translator->trans($string, $parameters, null, $locale ?? $this->getDefaultLocale());
+    }
+
+    public function getUser(): User
+    {
+        $user = $this->security->getUser();
+
+        if (!$user instanceof User) {
+            throw new LogicException('Aucun utilisateur connecté.');
+        }
+
+        return $user;
     }
 
     public function indexByEntityId(array $entities, string $name): array

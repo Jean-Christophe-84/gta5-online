@@ -10,9 +10,6 @@ readonly class LinkSynchronizer
     {
     }
 
-    /**
-     * @param string $targetName « VehicleClass » pour getVehicleClass()
-     */
     public function sync(array $links, string $targetName, array $targets, callable $create): void
     {
         $linksByTargetId = [];
