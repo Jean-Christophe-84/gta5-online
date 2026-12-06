@@ -792,6 +792,40 @@ table .ts-input {
     overflow: hidden;
 }
 
+.visually-hidden {
+    border: 0 !important;
+    clip: rect(0, 0, 0, 0) !important;
+    height: 1px !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    position: absolute !important;
+    white-space: nowrap !important;
+    width: 1px !important;
+}
+
+.brand-logo {
+    display: block;
+    height: auto;
+    margin: 0 auto;
+}
+
+.brand-logo--error {
+    margin-bottom: 0.5rem;
+    width: 46px;
+}
+
+.brand-logo--home {
+    filter: drop-shadow(0 0 18px rgba(var(--green-rgb), 0.8));
+    margin-top: 1rem;
+    width: 98px;
+}
+
+.brand-logo--login {
+    margin-bottom: 0.75rem;
+    width: 59px;
+}
+
 .content h1 {
     background: linear-gradient(90deg, var(--green-light) 0%, var(--green) 100%);
     -webkit-background-clip: text;
@@ -3505,6 +3539,10 @@ div.tips {
 }
 
 @media (max-width: 575px) {
+    .brand-logo--home {
+        width: 72px;
+    }
+
     .guide #loots table.is-unfolded > tbody > tr.secondary_loot_kortz_center_heist > td {
         grid-column: span 2;
     }

@@ -8,6 +8,7 @@
 {% block body %}
     <div class="error-page content">
         <div class="element">
+            <img src="{{ asset('assets/images/logo.svg') }}" alt="" class="brand-logo brand-logo--error" width="46" height="56"/>
             <p class="error-code">{{ status_code }}</p>
             <p class="error-stars" aria-label="{{ "wanted_level"|translateLocale|mbUcfirst|colon }} {{ stars }}/5">
                 {% for i in 1..5 %}<span class="{{ i <= stars ? 'on' : 'off' }}" aria-hidden="true">★</span>{% endfor %}
