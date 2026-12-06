@@ -48,8 +48,6 @@ readonly class UserHelper
     }
 
     /**
-     * Efface les données personnelles du compte, sans supprimer sa ligne : created_by et updated_by de tout le site y font référence
-     *
      * @throws DoctrineDBALException
      */
     public function anonymize(User $user): void
@@ -81,10 +79,6 @@ readonly class UserHelper
         $this->entityManager->refresh($user);
     }
 
-    /**
-     * Vérifie le code d'un lien : au bout de MAX_ATTEMPTS erreurs, le code est invalidé et il faut redemander un lien.
-     * Un code correct reste valable : l'appelant l'invalide une fois l'action réussie (un mot de passe refusé peut être corrigé avec le même lien)
-     */
     public function checkCode(User $user, string $code): bool
     {
         if ($user->getVerifyCode() === '' || !$user->getVerifyCodeExpiresAt() instanceof DateTime || $user->getVerifyCodeExpiresAt() < new DateTime()) {
@@ -238,13 +232,6 @@ readonly class UserHelper
     }
 
     /**
-     * Règles d'un nouveau mot de passe (mêmes règles que isValidPassword() côté JS) : longueur, une majuscule, une minuscule, un chiffre et un caractère spécial
-     * (ni lettre, ni chiffre, ni espace). Il ne doit pas non plus contenir le nom, le prénom, le pseudo ou le début du mail (avant le @) : chaque mot
-     * d'au moins PERSONAL_DATA_MIN_LENGTH caractères est cherché sans tenir compte des accents ni de la casse
-     *
-     * @throws DoctrineDBALException
-     */
-    /**
      * @throws DoctrineDBALException
      */
     public function getInactiveUsersToAnonymize(): array
@@ -355,9 +342,6 @@ readonly class UserHelper
     /**
      * @throws DoctrineDBALException
      */
-    /**
-     * @throws DoctrineDBALException
-     */
     public function getUnverifiedUsers(): array
     {
         return $this->findUsers('verify_mail = 0 AND created_at < :limit', ['limit' => $this->getDate(self::UNVERIFIED_LIMIT)]);
@@ -401,7 +385,6 @@ readonly class UserHelper
 
         $parameters = [];
 
-        // La recherche est indépendante des autres filtres : sans elle, le groupe, l'état et le rôle s'appliquent
         if ($values === []) {
             $conditions = [];
 
@@ -497,8 +480,6 @@ readonly class UserHelper
     }
 
     /**
-     * Prévient le titulaire d'un mail qu'une inscription a été tentée avec : l'inscription répond pareil que le mail soit libre ou non
-     *
      * @throws DoctrineDBALException|TransportExceptionInterface
      */
     public function sendAccountAlreadyExists(User $user): void
@@ -511,8 +492,6 @@ readonly class UserHelper
     }
 
     /**
-     * Génère un nouveau code (seul son hash est stocké) puis envoie le lien par mail
-     *
      * @throws DoctrineDBALException|TransportExceptionInterface
      */
     public function sendLink(User $user, string $type): void
@@ -535,8 +514,6 @@ readonly class UserHelper
     }
 
     /**
-     * Prévient le titulaire d'un compte inactif de son anonymisation prochaine
-     *
      * @throws DoctrineDBALException|TransportExceptionInterface
      */
     public function sendInactivityWarning(User $user): void
@@ -548,9 +525,6 @@ readonly class UserHelper
     }
 
     /**
-     * Prévient le titulaire du compte que son mot de passe a changé : s'il n'en est pas à l'origine, il peut réagir. Pas de limite d'envoi,
-     * chaque changement doit être signalé
-     *
      * @throws DoctrineDBALException|TransportExceptionInterface
      */
     public function sendPasswordChanged(User $user): void
@@ -559,8 +533,6 @@ readonly class UserHelper
     }
 
     /**
-     * Les comptes des administrateurs sont exclus : leur anonymisation automatique pourrait fermer l'accès à l'administration
-     *
      * @throws DoctrineDBALException
      */
     private function findUsers(string $condition, array $parameters): array
@@ -581,19 +553,12 @@ readonly class UserHelper
         return new DateTime('- ' . $duration)->format('Y-m-d H:i:s');
     }
 
-    /**
-     * URL des liens des mails : toujours l'adresse du site (URL_SITE), jamais l'hôte envoyé par le navigateur,
-     * sinon une requête forgée avec un autre en-tête Host enverrait un lien valide vers un site tiers
-     */
     private function getSiteUrl(string $route, array $parameters = []): string
     {
         return rtrim($this->parameterBag->get('url_site'), '/') . $this->urlGenerator->generate($route, $parameters);
     }
 
     /**
-     * Le mail est écrit dans la langue du destinataire, pas dans celle de la personne qui le déclenche (un administrateur par exemple).
-     * Il ne dépend pas de la requête (langue passée au template) : il peut partir après la réponse
-     *
      * @throws DoctrineDBALException|TransportExceptionInterface
      */
     private function sendMail(User $user, string $template, string $subject, array $mailContext): void
@@ -612,8 +577,6 @@ readonly class UserHelper
     }
 
     /**
-     * Une page au-delà de la dernière (après un filtre ou une suppression) revient à la première
-     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

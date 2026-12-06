@@ -22,5 +22,4 @@ $command  = sprintf(
 passthru($command . ' -e ' . escapeshellarg('DROP DATABASE IF EXISTS `' . $dbName . '`; CREATE DATABASE `' . $dbName . '`') . ' 2>/dev/null');
 passthru($command . ' ' . escapeshellarg($dbName) . ' < ' . escapeshellarg(__DIR__ . '/../backup/gta5_online.sql') . ' 2>/dev/null');
 
-// Le throttling de connexion persiste dans le cache : on repart de zéro pour ne pas cumuler les échecs des lancements précédents
 passthru('php ' . escapeshellarg(__DIR__ . '/../bin/console') . ' cache:pool:clear cache.rate_limiter --env=test --quiet');

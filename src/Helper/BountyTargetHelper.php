@@ -18,8 +18,6 @@ readonly class BountyTargetHelper
     }
 
     /**
-     * Supprime l'élément avec ses données propres : à n'appeler que si getDeletion() ne renvoie aucun blocage
-     *
      * @throws DoctrineDBALException
      */
     public function delete(int $bountyTargetId): void
@@ -125,8 +123,6 @@ readonly class BountyTargetHelper
     }
 
     /**
-     * Éléments liés qui bloquent la suppression, et ce qu'elle retirera aux utilisateurs
-     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $bountyTargetId): array
@@ -177,9 +173,6 @@ readonly class BountyTargetHelper
         return $this->configurationHelper->formatNumber($this->getBountyTargets($this->getFilter($defaultFilter), 'count'));
     }
 
-    /**
-     * Prime (vivante) d'une cible : elle ne dépend que du drapeau most_wanted. Les constantes sont des entiers, insérés tels quels dans la requête
-     */
     private function getPriceExpression(bool $max): string
     {
         if ($max) {
@@ -190,8 +183,6 @@ readonly class BountyTargetHelper
     }
 
     /**
-     * Une page au-delà de la dernière (après un filtre ou une suppression) revient à la première
-     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

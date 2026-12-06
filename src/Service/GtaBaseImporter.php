@@ -10,9 +10,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
-/**
- * Écritures communes aux imports gtabase.com. Les listes de référence sont retrouvées par leur nom anglais, ou créées
- */
 readonly class GtaBaseImporter
 {
     public function __construct(
@@ -21,8 +18,6 @@ readonly class GtaBaseImporter
     }
 
     /**
-     * Liste traduite (<Entité> + <Entité>Locale) : le nom anglais est repris tel quel, les autres langues passent par DeepL
-     *
      * @param Locale[] $localesDb
      *
      * @throws DeepLException
@@ -62,9 +57,6 @@ readonly class GtaBaseImporter
         return $entity;
     }
 
-    /**
-     * Liste à nom unique, non traduite (fabricants, zones...)
-     */
     public function getNamed(string $entityClass, string $name, ?callable $configure = null): object
     {
         if ($entity = $this->entityManager->getRepository($entityClass)->findOneBy(['name' => $name])) {
@@ -85,8 +77,6 @@ readonly class GtaBaseImporter
     }
 
     /**
-     * Une mise à jour de titre ne peut pas être créée par l'import : sa date de sortie n'est pas sur la fiche
-     *
      * @throws Exception
      */
     public function getTitleUpdate(?string $name, string $itemName): ?TitleUpdate
@@ -102,9 +92,6 @@ readonly class GtaBaseImporter
         return $titleUpdate;
     }
 
-    /**
-     * Image de la fiche, téléchargée une seule fois dans public/uploads/<dossier>
-     */
     public function saveImage(?string $url, string $directory, int $id): ?string
     {
         if (!$url) {
@@ -126,8 +113,6 @@ readonly class GtaBaseImporter
     }
 
     /**
-     * Texte anglais de la fiche dans la langue voulue (les notes gtabase.com commencent parfois par "*")
-     *
      * @throws DeepLException
      */
     public function translate(?string $text, Locale $localeDb): ?string

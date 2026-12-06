@@ -10,9 +10,6 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 
-/**
- * Modale de suppression : le formulaire d'édition en lecture seule, précédé de ce qui bloque la suppression ou de ce qu'elle entraîne
- */
 readonly class DeletionResponder
 {
     public function __construct(private Environment $twig)

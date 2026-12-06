@@ -6,12 +6,8 @@ use Doctrine\DBAL\Exception as DoctrineDBALException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Routing\RouterInterface;
 
-/**
- * Appelle toutes les routes de l'application : une route ajoutée est couverte automatiquement
- */
 class RouteTest extends AppWebTestCase
 {
-    // Lancent un processus externe, déconnectent ou modifient le compte connecté : jamais appelées à vide
     const string EXCLUDED_POST_ROUTES = '/^(delete_account_user|launch_command_.+|logout|stop_command_.+|switch_locale)$/';
 
     const string MASKED_EXCEPTION = '/(à la ligne|at line) \d+ (du fichier|of file)/';
@@ -78,9 +74,6 @@ class RouteTest extends AppWebTestCase
         }
     }
 
-    /**
-     * Un POST vide doit toujours répondre proprement (champ manquant, élément introuvable...)
-     */
     #[DataProvider('routeProvider')]
     public function testAdminPostWithoutParameters(string $name, bool $postOnly): void
     {
@@ -128,7 +121,6 @@ class RouteTest extends AppWebTestCase
 
         $this->assertLessThan(500, $response->getStatusCode(), $name . ' : ' . mb_substr(strip_tags($content), 0, 500));
 
-        // Une requête invalide (400) détaille volontairement l'erreur à l'administrateur : seul un succès apparent ne doit rien masquer
         if ($response->getStatusCode() >= 400) {
             return;
         }
@@ -150,8 +142,6 @@ class RouteTest extends AppWebTestCase
     }
 
     /**
-     * get_vehicle-acquisition → vehicleAcquisitionId=<premier id de vehicle_acquisition>
-     *
      * @throws DoctrineDBALException
      */
     private function getIdParameter(string $name): string

@@ -23,8 +23,6 @@ readonly class UserChecker implements UserCheckerInterface
     }
 
     /**
-     * Après la vérification du mot de passe : avant, le message révélerait qu'un compte existe pour ce mail
-     *
      * @throws DoctrineDBALException
      */
     public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void

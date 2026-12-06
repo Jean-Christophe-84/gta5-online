@@ -15,12 +15,6 @@ use Doctrine\DBAL\Driver\Statement;
 use SensitiveParameter;
 use Symfony\Component\DependencyInjection\Attribute\When;
 
-/**
- * Note toute modification des données sur la connexion Doctrine, par l'ORM comme en SQL brut : BackupListener sauvegarde alors la base
- * en fin de requête ou de commande. Seule une écriture exécutée sans erreur et qui a modifié au moins une ligne compte. Le DDL n'en fait pas
- * partie, pour que le CREATE DATABASE de make reset ne sauvegarde jamais une base vide. Chargé seulement en dev et en test : jamais de
- * sauvegarde en production.
- */
 #[AsMiddleware]
 #[When(env: 'dev')]
 #[When(env: 'test')]
@@ -100,9 +94,6 @@ readonly class BackupMiddleware implements Middleware
         };
     }
 
-    /**
-     * Une écriture qui a modifié au moins une ligne (TRUNCATE en annonce toujours 0)
-     */
     public static function hasChanged(string $sql, int|string $count): bool
     {
         return self::isWrite($sql) && ((int)$count > 0 || preg_match(self::TRUNCATE, $sql));

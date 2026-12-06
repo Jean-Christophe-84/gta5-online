@@ -27,9 +27,6 @@ class ErrorPageTest extends AppWebTestCase
         $this->assertResponseStatusCodeSame(404);
     }
 
-    /**
-     * La page d'erreur de production (désactivée en debug) s'affiche pour chaque code, sans détail technique pour un visiteur
-     */
     public function testErrorTemplateIsRenderedForEveryStatus(): void
     {
         $session = new Session(new MockArraySessionStorage());

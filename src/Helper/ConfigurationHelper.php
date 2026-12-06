@@ -65,8 +65,6 @@ readonly class ConfigurationHelper
     }
 
     /**
-     * Supprime un élément avec ses données propres (traductions, liaisons, coches des utilisateurs) : tout ou rien
-     *
      * @throws DoctrineDBALException
      */
     public function deleteRows(array $queries, int $id): void
@@ -129,8 +127,6 @@ readonly class ConfigurationHelper
     }
 
     /**
-     * Ce qui empêche de supprimer un élément : [type => requête renvoyant le nom de chaque élément lié (paramètres :id et :localeId)]
-     *
      * @throws DoctrineDBALException
      */
     public function getDeletionBlockers(array $queries, int $id): array
@@ -214,8 +210,6 @@ readonly class ConfigurationHelper
     }
 
     /**
-     * Sans langue précisée : langue de l'utilisateur connecté ou de la session (un mail passe celle de son destinataire)
-     *
      * @throws DoctrineDBALException
      */
     public function getTranslateLocale(string|TranslatableInterface $string, array $parameters = [], ?string $locale = null): string

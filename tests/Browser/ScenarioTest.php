@@ -160,9 +160,6 @@ class ScenarioTest extends BrowserTestCase
         $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal .modal-footer [data-modal-close]'))->click();
     }
 
-    /**
-     * Frappe réelle puis sortie du champ (Tab), ce qui déclenche l'événement change
-     */
     private function typeAndLeave(Client $client, string $selector, string $value): void
     {
         $client->executeScript("document.querySelector(" . json_encode($selector) . ").scrollIntoView({block: 'center'});");

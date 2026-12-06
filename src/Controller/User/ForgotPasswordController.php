@@ -19,8 +19,6 @@ use Symfony\Component\Routing\Attribute\Route;
 class ForgotPasswordController extends AbstractController
 {
     /**
-     * Même réponse que le mail corresponde à un compte ou non, pour ne pas révéler les comptes existants
-     *
      * @throws DoctrineDBALException
      */
     #[Route(path: '/user/forgot-password', name: 'forgot_password_user', methods: ['POST'])]

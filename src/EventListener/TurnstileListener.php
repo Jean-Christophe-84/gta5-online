@@ -13,10 +13,6 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationExc
 use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordCredentials;
 use Symfony\Component\Security\Http\Event\CheckPassportEvent;
 
-/**
- * Turnstile sur le formulaire de connexion : après le throttling (priorité 2080), avant le chargement de l'utilisateur et le mot de passe,
- * pour que la réponse ne dépende jamais de l'existence du compte. L'échec passe par LoginFailureEvent (journalisé et compté par le throttling)
- */
 #[AsEventListener(event: CheckPassportEvent::class, method: 'onCheckPassport', priority: 2048)]
 readonly class TurnstileListener
 {

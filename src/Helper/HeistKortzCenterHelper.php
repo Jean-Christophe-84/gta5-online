@@ -148,8 +148,6 @@ readonly class HeistKortzCenterHelper
     }
 
     /**
-     * Valeur acceptée pour un butin secondaire : le nom choisi doit appartenir à ce butin
-     *
      * @throws DoctrineDBALException
      */
     public function isValidSecondaryLootValue(string $type, ?string $value, int $secondaryLootId): bool
@@ -165,8 +163,6 @@ readonly class HeistKortzCenterHelper
     }
 
     /**
-     * Valeur acceptée pour un choix du braquage (null = choix vidé)
-     *
      * @throws DoctrineDBALException
      */
     public function isValidValue(string $place, ?string $value): bool

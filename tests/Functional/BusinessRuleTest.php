@@ -18,8 +18,6 @@ class BusinessRuleTest extends AppWebTestCase
     }
 
     /**
-     * Un véhicule d'une classe cochée « vélo » occupe une place de vélo de la propriété, sinon une place de véhicule
-     *
      * @throws DoctrineDBALException
      */
     public function testBicycleClassUsesTheBicycleCapacity(): void
@@ -258,9 +256,6 @@ class BusinessRuleTest extends AppWebTestCase
         return (int)$this->connection->lastInsertId();
     }
 
-    /**
-     * Crée un élément de base et son évolution liés, chacun avec sa ligne pour l'utilisateur 1
-     */
     private function createEvolutionPair(string $entity): array
     {
         $ids = [];
@@ -286,9 +281,6 @@ class BusinessRuleTest extends AppWebTestCase
         return $ids;
     }
 
-    /**
-     * Propriété de test avec sa ligne pour l'utilisateur 1 (créée d'habitude à l'ouverture de la liste)
-     */
     private function createProperty(string $name, ?int $businessId = null, bool $owned = false): int
     {
         $this->connection->insert('property', ['business_id' => $businessId, 'name' => $name, 'price' => 1000]);

@@ -13,15 +13,10 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-/**
- * Date de dernière activité de l'utilisateur connecté, à chaque requête (pages et appels AJAX) :
- * en SQL direct (ne touche ni updated_at ni updated_by) et après la réponse (aucune attente pour l'utilisateur),
- * sans déclencher à elle seule de sauvegarde de la base
- */
 #[AsEventListener(event: KernelEvents::CONTROLLER)]
 readonly class ActivityListener
 {
-    const int REFRESH_DELAY = 60; // Secondes minimum entre deux écritures
+    const int REFRESH_DELAY = 60;
 
     public function __construct(
         private AfterResponse $afterResponse, private BackupListener $backupListener, private EntityManagerInterface $entityManager, private Security $security

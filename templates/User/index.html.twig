@@ -371,7 +371,7 @@
             const year    = today.getFullYear();
             const month   = today.getMonth();
             const day     = today.getDate();
-            const weekday = (today.getDay() + 6) % 7; // Lundi = 0
+            const weekday = (today.getDay() + 6) % 7;
             const periods = {
                 today       : [new Date(year, month, day), new Date(year, month, day)],
                 yesterday   : [new Date(year, month, day - 1), new Date(year, month, day - 1)],

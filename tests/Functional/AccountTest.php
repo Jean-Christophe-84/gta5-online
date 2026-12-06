@@ -35,7 +35,6 @@ class AccountTest extends AppWebTestCase
         $this->assertNotNull($user['created_at']);
         $this->assertNotNull($user['updated_at']);
 
-        // Seul le hash est stocké : le code du lien n'est pas en base
         $this->assertNotSame($user['verify_code'], $this->getLinkCode());
     }
 
@@ -50,7 +49,6 @@ class AccountTest extends AppWebTestCase
         $this->assertSame($first, $second);
         $this->assertSame(1, (int)$this->fetchOne('SELECT COUNT(*) FROM user WHERE mail = ?', ['duplicate@example.com']));
 
-        // Seul le titulaire du mail apprend qu'il a déjà un compte
         $this->assertEmailCount(1);
         $this->assertStringContainsString('/login', $this->getMailerMessage()->getHtmlBody());
         $this->assertStringNotContainsString('/user/verify-mail/', $this->getMailerMessage()->getHtmlBody());
@@ -73,12 +71,10 @@ class AccountTest extends AppWebTestCase
 
     public function testRegisterRefusesPasswordsContainingPersonalInformation(): void
     {
-        // Nom, prénom (sans tenir compte des accents ni de la casse), pseudo, début du mail
         foreach (['Secret-1-NOM', 'PRENOM-secret-1', 'Pseudo-Secret-1', 'Julie.Martin-1', 'Secret-Martin-1'] as $password) {
             $this->assertFalse($this->register('julie.martin@example.com', $password)['success'], $password);
         }
 
-        // Le domaine du mail n'est pas une donnée personnelle
         $this->assertTrue($this->register('julie.martin@example.com', 'Example-Secret-1')['success']);
     }
 
@@ -97,9 +93,6 @@ class AccountTest extends AppWebTestCase
         $this->assertSame('Validate your GTA 5 Online account', $email->getSubject());
     }
 
-    /**
-     * Un en-tête Host forgé ne doit pas envoyer un lien valide vers un autre site
-     */
     public function testMailLinksAlwaysUseTheSiteUrl(): void
     {
         $this->client->setServerParameter('HTTP_HOST', 'evil.example');
@@ -230,7 +223,6 @@ class AccountTest extends AppWebTestCase
         );
         $this->assertFalse($mismatch['success']);
 
-        // Un mot de passe refusé avec un code valide laisse le lien utilisable
         $personal = $this->post(
             '/user/reset-password', ['userId' => $userId, 'code' => $code, 'password' => 'Pseudo-Secret-1', 'passwordConfirmation' => 'Pseudo-Secret-1'], '/login'
         );
@@ -251,8 +243,6 @@ class AccountTest extends AppWebTestCase
     }
 
     /**
-     * Sans code valide, la réponse ne dit pas si le mot de passe contient les données personnelles du compte
-     *
      * @throws DoctrineDBALException
      */
     public function testResetPasswordWithAnInvalidCodeDoesNotRevealPersonalInformation(): void
@@ -288,7 +278,6 @@ class AccountTest extends AppWebTestCase
         $userId = (int)$this->fetchOne('SELECT id FROM user WHERE mail = ?', ['admin-password@example.com']);
         $hash   = $this->fetchOne('SELECT password FROM user WHERE id = ?', [$userId]);
 
-        // Sans mot de passe, la modification garde l'ancien et ne prévient pas
         $this->assertTrue($this->post('/user/form', [...$fields, 'password' => '', 'userId' => $userId], '/users')['success']);
         $this->assertSame($hash, $this->fetchOne('SELECT password FROM user WHERE id = ?', [$userId]));
         $this->assertEmailCount(0);
@@ -445,9 +434,6 @@ class AccountTest extends AppWebTestCase
         );
     }
 
-    /**
-     * Code du lien envoyé par la dernière requête
-     */
     private function getLinkCode(): string
     {
         /** @var Email $email */

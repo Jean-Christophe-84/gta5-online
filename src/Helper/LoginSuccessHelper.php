@@ -77,8 +77,6 @@ readonly class LoginSuccessHelper
     }
 
     /**
-     * Une page au-delà de la dernière (après un filtre ou une suppression) revient à la première
-     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

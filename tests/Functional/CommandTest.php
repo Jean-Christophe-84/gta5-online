@@ -8,9 +8,6 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * Commandes planifiées sans accès externe (les imports gtabase.com ne sont pas lancés)
- */
 class CommandTest extends AppWebTestCase
 {
     /**

@@ -288,8 +288,6 @@
             });
         }
 
-        // Un clic ferme les infobulles (capture : avant l'ouverture d'une modale ou le rechargement d'une liste) ; l'élément cliqué garde le focus,
-        // qui rouvrirait son infobulle : elle reste désactivée jusqu'à ce que la souris le quitte. Une infobulle ouverte au clic est laissée à tippy
         document.addEventListener('click', (event) => {
             const clickInstance = event.target.closest('.tips-badge')?._tippy;
 
@@ -317,7 +315,6 @@
                 const block = document.querySelector(selector);
 
                 if (block && html !== undefined) {
-                    // Les éléments remplacés emportent leurs infobulles : affichées, elles ne recevraient plus jamais l'ordre de se fermer
                     block.querySelectorAll('*').forEach(element => element._tippy?.destroy());
                     block.innerHTML = html;
                 }
@@ -352,7 +349,6 @@
             const focusedElement = document.getElementById(loaderFocusedElementId);
             const openedModal    = document.querySelector('.modal.is-open');
 
-            // Pas de focus rendu à un élément caché par une modale (ex. le bouton qui l'a ouverte : son infobulle se rouvrirait par-dessus)
             if (!focusedElement || (openedModal && !openedModal.contains(focusedElement))) {
                 return;
             }
@@ -372,7 +368,6 @@
             loaderFocusedElementSelectionEnd   = null;
         }
 
-        // Mêmes règles que UserHelper::getPasswordMessage() (hors données personnelles, vérifiées par le serveur)
         function isValidPassword(password) {
             return [...password].length >= {{ constant('App\\Helper\\UserHelper::PASSWORD_MIN_LENGTH') }} && /\p{Lu}/u.test(password) && /\p{Ll}/u.test(password)
                    && /\p{Nd}/u.test(password) && /[^\p{L}\p{N}\s]/u.test(password);
@@ -413,7 +408,6 @@
             }
         }
 
-        // Texte venant de la base (noms, commentaires...) à insérer dans du HTML : jamais tel quel
         function escapeHtml(text) {
             const element = document.createElement('div');
 
@@ -422,7 +416,6 @@
             return element.innerHTML;
         }
 
-        // Les messages contiennent des noms saisis : affichés comme du texte, le détail technique éventuel dans un <pre>
         function showAlert(success, message, details = null) {
             const shown  = document.getElementById(success ? 'alert-success' : 'alert-danger');
             const hidden = document.getElementById(success ? 'alert-danger' : 'alert-success');

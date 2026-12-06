@@ -14,9 +14,6 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/**
- * Imports gtabase.com lancés sur des fiches locales (tests/Fixtures/gtabase), DeepL remplacé par un préfixe "[fr] "
- */
 class GtaBaseImportTest extends AppWebTestCase
 {
     private const string FIXTURES = __DIR__ . '/../Fixtures/gtabase/';
@@ -206,7 +203,6 @@ class GtaBaseImportTest extends AppWebTestCase
     {
         parent::setUp();
 
-        // Seules les fiches locales doivent être lues : jamais gtabase.com depuis les tests
         foreach (['property', 'vehicle', 'weapon'] as $table) {
             $this->connection->executeStatement('UPDATE ' . $table . ' SET url = NULL');
         }
@@ -232,8 +228,6 @@ class GtaBaseImportTest extends AppWebTestCase
     }
 
     /**
-     * Pointe la ligne existante (ou créée) vers une fiche locale
-     *
      * @throws DoctrineDBALException
      */
     private function setFixtureUrl(string $table, string $name, ?string $file, array $defaults): void

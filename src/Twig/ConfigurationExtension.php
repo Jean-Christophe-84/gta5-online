@@ -61,8 +61,6 @@ class ConfigurationExtension
     }
 
     /**
-     * Trie les tuiles de l'accueil par libellé traduit, selon la langue courante (accents compris)
-     *
      * @param array<array{html: string, label: string}> $tiles
      * @return array<array{html: string, label: string}>
      */

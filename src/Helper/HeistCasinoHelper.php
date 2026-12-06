@@ -193,8 +193,6 @@ readonly class HeistCasinoHelper
     }
 
     /**
-     * Valeur acceptée pour un choix du braquage (null = choix vidé)
-     *
      * @throws DoctrineDBALException
      */
     public function isValidValue(string $place, ?string $value): bool

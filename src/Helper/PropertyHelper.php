@@ -44,8 +44,6 @@ readonly class PropertyHelper
     }
 
     /**
-     * Supprime l'élément avec ses données propres : à n'appeler que si getDeletion() ne renvoie aucun blocage
-     *
      * @throws DoctrineDBALException
      */
     public function delete(int $propertyId): void
@@ -134,8 +132,6 @@ readonly class PropertyHelper
     }
 
     /**
-     * Éléments liés qui bloquent la suppression, et ce qu'elle retirera aux utilisateurs
-     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $propertyId): array
@@ -511,8 +507,6 @@ readonly class PropertyHelper
     }
 
     /**
-     * Une sous-propriété ne peut être obtenue que si l'une de ses propriétés parentes l'est
-     *
      * @throws DoctrineDBALException
      */
     public function getParentPropertyMessage(?int $propertyId, bool $owned): ?string
@@ -1443,8 +1437,6 @@ readonly class PropertyHelper
     }
 
     /**
-     * Une page au-delà de la dernière (après un filtre ou une suppression) revient à la première
-     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

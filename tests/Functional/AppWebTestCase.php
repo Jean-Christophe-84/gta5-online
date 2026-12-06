@@ -33,9 +33,6 @@ abstract class AppWebTestCase extends WebTestCase
         return $this->connection->fetchOne($query, $parameters);
     }
 
-    /**
-     * Champs de la modale d'ajout ou d'édition, tels que le JS des pages les envoie (case = 0/1, liste multiple = tableau)
-     */
     protected function getModalFields(string $uri, array $parameters = []): array
     {
         $this->client->request('GET', $uri, $parameters);
@@ -100,9 +97,6 @@ abstract class AppWebTestCase extends WebTestCase
         }
     }
 
-    /**
-     * Le jeton factice est accepté par la clé secrète de test de Cloudflare (.env.test) ; null = formulaire envoyé sans Turnstile
-     */
     protected function submitLogin(string $mail, string $password, ?string $turnstileResponse = self::TURNSTILE_RESPONSE): void
     {
         $form   = $this->client->request('GET', '/login')->filter('form.validation_login')->form(['_username' => $mail, '_password' => $password]);

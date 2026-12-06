@@ -51,7 +51,6 @@ class UserStatisticTest extends AppWebTestCase
 
         $this->loginAs(1, 'ROLE_ADMIN');
 
-        // Dates inversées : remises dans l'ordre
         $this->client->request('GET', '/user/statistics?start=2025-03-07&end=2025-03-01');
         $response = json_decode($this->client->getResponse()->getContent(), true);
         $this->assertSame(['2025-03-01', '2025-03-07'], [$response['start'], $response['end']]);
@@ -67,7 +66,6 @@ class UserStatisticTest extends AppWebTestCase
         $this->assertSame(['2020', '2021', '2022', '2023', '2024', '2025'], $response['categories']);
         $this->assertSame(30, $response['data'][5]);
 
-        // Sans paramètre : la dernière période reste en session
         $this->client->request('GET', '/user/statistics');
         $response = json_decode($this->client->getResponse()->getContent(), true);
         $this->assertSame('2020-06-01', $response['start']);
@@ -88,7 +86,6 @@ class UserStatisticTest extends AppWebTestCase
         $user = $this->connection->fetchAssociative('SELECT last_activity, updated_at, updated_by_id FROM user WHERE id = :userId', ['userId' => self::USER_ID]);
 
         $this->assertNotNull($user['last_activity']);
-        // Seule la date d'activité change : updated_at / updated_by restent ceux de la dernière vraie modification du compte
         $this->assertSame(['2020-01-01 00:00:00', null], [$user['updated_at'], $user['updated_by_id']]);
     }
 
@@ -97,7 +94,6 @@ class UserStatisticTest extends AppWebTestCase
      */
     public function testLastActivityIsWrittenAtMostOncePerDelay(): void
     {
-        // Un appel AJAX compte comme un clic (connexion après la mise en place : l'utilisateur chargé porte cette date)
         $this->connection->executeStatement("UPDATE user SET last_activity = NOW() - INTERVAL 2 MINUTE WHERE id = :userId", ['userId' => self::USER_ID]);
         $old = $this->fetchOne('SELECT last_activity FROM user WHERE id = :userId', ['userId' => self::USER_ID]);
 
@@ -105,7 +101,6 @@ class UserStatisticTest extends AppWebTestCase
         $this->client->request('GET', '/user/filter?groupGtaId=0&active=null&role=0&search=&page=1');
         $this->assertGreaterThan($old, $this->fetchOne('SELECT last_activity FROM user WHERE id = :userId', ['userId' => self::USER_ID]));
 
-        // Moins de REFRESH_DELAY secondes après : pas de nouvelle écriture
         $this->connection->executeStatement("UPDATE user SET last_activity = NOW() - INTERVAL 10 SECOND WHERE id = :userId", ['userId' => self::USER_ID]);
         $recent = $this->fetchOne('SELECT last_activity FROM user WHERE id = :userId', ['userId' => self::USER_ID]);
         $this->client->request('GET', '/users');

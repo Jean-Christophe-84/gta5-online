@@ -28,8 +28,6 @@ class DeletionTest extends AppWebTestCase
     ];
 
     /**
-     * Ouvre la modale de suppression d'un élément réel de chaque liste : valide toutes les requêtes de blocage
-     *
      * @throws DoctrineDBALException
      */
     public function testEveryListOpensItsDeletionModal(): void

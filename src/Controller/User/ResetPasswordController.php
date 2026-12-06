@@ -30,9 +30,6 @@ class ResetPasswordController extends AbstractController
     }
 
     /**
-     * Le lien prouve l'accès à la boîte mail : le mail est aussi validé.
-     * Les données personnelles ne sont comparées au mot de passe qu'une fois le code vérifié, sinon le message révélerait le nom d'un compte
-     *
      * @throws DoctrineDBALException
      */
     #[Route(path: '/user/reset-password', name: 'check_reset_password_user', methods: ['POST'])]

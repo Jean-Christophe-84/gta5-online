@@ -108,8 +108,6 @@ class BountyTargetTest extends AppWebTestCase
     }
 
     /**
-     * La prime ne dépend que du drapeau most_wanted : fourchette fixe par catégorie, la prime morte est le quart affiché sur la liste
-     *
      * @throws DoctrineDBALException
      */
     public function testPriceDependsOnlyOnMostWanted(): void
@@ -125,7 +123,6 @@ class BountyTargetTest extends AppWebTestCase
             $this->assertSame($prices, [(int)$bountyTargets[$name]['priceMin'], (int)$bountyTargets[$name]['priceMax']]);
         }
 
-        // Un tri enregistré sur la prime reste valable sans colonne de prix
         $this->client->request('GET', '/bounty-target/filter?search=&page=1&orders[bounty_target-price]=desc&orderNew=1');
         $response = json_decode($this->client->getResponse()->getContent(), true);
 

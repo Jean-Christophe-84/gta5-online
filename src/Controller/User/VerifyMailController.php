@@ -20,9 +20,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class VerifyMailController extends AbstractController
 {
-    /**
-     * Page du lien reçu par mail : la vérification se fait au clic sur le bouton (un antivirus qui ouvre le lien ne consomme pas le code)
-     */
     #[Route(path: '/user/verify-mail/{userId}/{code}', name: 'verify_mail_user', requirements: ['userId' => '\d+', 'code' => '[a-f0-9]{64}'], methods: ['GET'])]
     public function index(int $userId, string $code): Response
     {
@@ -60,8 +57,6 @@ class VerifyMailController extends AbstractController
     }
 
     /**
-     * Renvoie un lien de vérification : même réponse que le compte existe ou non
-     *
      * @throws DoctrineDBALException
      */
     #[Route(path: '/user/verify-mail/resend', name: 'resend_verify_mail_user', methods: ['POST'])]

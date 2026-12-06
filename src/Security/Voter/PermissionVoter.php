@@ -18,9 +18,6 @@ class PermissionVoter implements VoterInterface
     {
     }
 
-    /**
-     * Ne vote que pour les attributs de la table permission : les autres (ROLE_*, IS_AUTHENTICATED_*...) sont laissés aux autres voters
-     */
     public function vote(TokenInterface $token, $subject, array $attributes, ?Vote $vote = null): int
     {
         $permission = null;

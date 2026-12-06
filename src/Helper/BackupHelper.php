@@ -9,16 +9,10 @@ use Ifsnop\Mysqldump\Mysqldump;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/**
- * Sauvegarde de la base de la connexion Doctrine (db_test en environnement de test) dans le dossier backup_directory :
- * - "{backup_name}.sql" : toujours le dernier état, non compressé (source de make reset) ;
- * - "history/{backup_name}_Y-m-d_H-i-s.sql.gz" : chaque état différent du précédent, élagué par prune() selon RETENTION.
- */
 readonly class BackupHelper
 {
     public const string DATE_FORMAT = 'Y-m-d_H-i-s';
 
-    /** Tout est gardé sur 48 h, puis le dernier de chaque jour sur 30 jours, puis le dernier de chaque mois */
     public const array RETENTION = ['all' => '-48 hours', 'daily' => '-30 days'];
 
     public function __construct(
@@ -44,7 +38,6 @@ readonly class BackupHelper
         }
 
         try {
-            // Sans la date du dump, deux états identiques de la base donnent deux fichiers identiques
             new Mysqldump($dsn, $parameters['user'], $parameters['password'] ?? '', ['default-character-set' => Mysqldump::UTF8MB4, 'skip-dump-date' => true])
                 ->start($temporary);
 
@@ -55,7 +48,6 @@ readonly class BackupHelper
             $file = $this->getHistoryDirectory() . '/' . $this->name . '_' . $now->format(self::DATE_FORMAT) . '.sql.gz';
             $this->write($file, (string)gzencode((string)file_get_contents($temporary), 9));
 
-            // Le renommage est atomique : le dernier état n'est jamais un fichier à moitié écrit
             if (!rename($temporary, $latest)) {
                 throw new RuntimeException('Impossible d\'écrire "' . $latest . '"');
             }
@@ -106,7 +98,6 @@ readonly class BackupHelper
                 continue;
             }
 
-            // Du plus récent au plus ancien : le premier fichier vu dans un jour (ou un mois) est le dernier de cette période
             $period = $date > $now->modify(self::RETENTION['daily']) ? $date->format('Y-m-d') : $date->format('Y-m');
 
             if (isset($kept[$period])) {

@@ -10,10 +10,6 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
-/**
- * Journal des connexions via le formulaire : ni « rester connecté », ni la connexion automatique après validation du mail ou changement de mot de passe.
- * Il ne déclenche pas à lui seul de sauvegarde de la base
- */
 #[AsEventListener(event: LoginFailureEvent::class, method: 'onLoginFailure')]
 #[AsEventListener(event: LoginSuccessEvent::class, method: 'onLoginSuccess')]
 readonly class LoginListener

@@ -19,9 +19,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\TerminateEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-/**
- * Sauvegarde de la base après chaque modification des données (backup en dev, var/backup_test en test)
- */
 class BackupTest extends AppWebTestCase
 {
     /**

@@ -133,9 +133,6 @@ class HeistCayoPericoTest extends AppWebTestCase
         return [(int)$mainLoot['id'], (int)$mainLoot['price']];
     }
 
-    /**
-     * Reads the "loot on the exit (100 %)" cell for the given number of players.
-     */
     private function getLootOnTheExit(int $players): array
     {
         $crawler = $this->client->request('GET', '/heist/cayo-perico');

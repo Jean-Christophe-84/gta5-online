@@ -141,7 +141,6 @@ class ListFilterTest extends AppWebTestCase
         $all     = ['groupGtaId' => 0, 'active' => 'null', 'role' => '0', 'search' => '', 'page' => 1];
 
         try {
-            // La base de test garde les comptes créés par d'autres tests : la liste attendue vient de la base
             foreach (
                 [
                     [['groupGtaId' => 4], 'group_gta_id = 4'],
@@ -322,9 +321,6 @@ class ListFilterTest extends AppWebTestCase
         $this->assertSame('recherche gardée', $crawler->filter('#filterSearch')->attr('value'), $page);
     }
 
-    /**
-     * Le bouton d'ajout hors du tableau porte la classe commune qui le met en forme
-     */
     #[DataProvider('listProvider')]
     public function testAddButtonHasTheCommonClass(string $page, string $route): void
     {
@@ -335,9 +331,6 @@ class ListFilterTest extends AppWebTestCase
         $this->assertCount($addButtons->count(), $addButtons->reduce(fn(Crawler $button) => $button->closest('div.add-button') instanceof Crawler), $page . ' (' . $route . ')');
     }
 
-    /**
-     * Le bouton des astuces n'apparaît que sur les pages qui en ont
-     */
     public function testTipsAreHiddenWithoutTips(): void
     {
         $this->loginAs(1, 'ROLE_ADMIN');

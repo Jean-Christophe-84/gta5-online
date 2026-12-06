@@ -17,8 +17,6 @@ readonly class BusinessHelper
     }
 
     /**
-     * Supprime l'élément avec ses données propres : à n'appeler que si getDeletion() ne renvoie aucun blocage
-     *
      * @throws DoctrineDBALException
      */
     public function delete(int $businessId): void
@@ -158,8 +156,6 @@ readonly class BusinessHelper
     }
 
     /**
-     * Éléments liés qui bloquent la suppression, et ce qu'elle retirera aux utilisateurs
-     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $businessId): array
@@ -281,8 +277,6 @@ readonly class BusinessHelper
     }
 
     /**
-     * Une page au-delà de la dernière (après un filtre ou une suppression) revient à la première
-     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

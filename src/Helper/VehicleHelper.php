@@ -18,8 +18,6 @@ readonly class VehicleHelper
     }
 
     /**
-     * Supprime l'élément avec ses données propres : à n'appeler que si getDeletion() ne renvoie aucun blocage
-     *
      * @throws DoctrineDBALException
      */
     public function delete(int $vehicleId): void
@@ -45,8 +43,6 @@ readonly class VehicleHelper
     }
 
     /**
-     * Éléments liés qui bloquent la suppression, et ce qu'elle retirera aux utilisateurs
-     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $vehicleId): array
@@ -2117,8 +2113,6 @@ readonly class VehicleHelper
     }
 
     /**
-     * Une page au-delà de la dernière (après un filtre ou une suppression) revient à la première
-     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

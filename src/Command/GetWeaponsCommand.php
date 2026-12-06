@@ -163,7 +163,6 @@ class GetWeaponsCommand extends Command
             $this->getCustomizations($xpath, $localesDb),
             fn(Customization $customization) => new WeaponCustomization()->setWeapon($weapon)->setCustomization($customization)
         );
-        // Les modes d'obtention de promotion sont saisis à la main : l'import ne les retire pas
         $this->linkSynchronizer->sync(
             array_filter(
                 $this->entityManager->getRepository(WeaponWeaponAcquisition::class)->findBy(['weapon' => $weapon]),
@@ -209,9 +208,6 @@ class GetWeaponsCommand extends Command
         return $name !== null ? $this->gtaBaseImporter->getNamed(WeaponManufacturer::class, $name) : null;
     }
 
-    /**
-     * Armes déjà en base, retrouvées par leur nom anglais, dans l'ordre des noms donnés
-     */
     private function getWeapons(array $names): array
     {
         $weapons  = [];

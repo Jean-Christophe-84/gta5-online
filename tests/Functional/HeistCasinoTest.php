@@ -75,8 +75,6 @@ class HeistCasinoTest extends AppWebTestCase
     }
 
     /**
-     * Une valeur hors liste ne doit pas être enregistrée : la page du braquage ne pourrait plus s'afficher
-     *
      * @throws DoctrineDBALException
      */
     public function testInvalidValueIsRefusedAndThePageStillWorks(): void

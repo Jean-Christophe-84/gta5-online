@@ -13,16 +13,12 @@ use Symfony\Component\Panther\PantherTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\RouterInterface;
 
-/**
- * Pilote Chromium (Panther) sur le serveur PHP intégré, en env test sur db_test
- */
 abstract class BrowserTestCase extends PantherTestCase
 {
     const string PASSWORD = 'Panther-Test-1!';
 
     const int USER_ID = 1;
 
-    // Routes qui ne sont pas des pages : JSON, fichiers, liens à code, actions
     const string NOT_PAGE_ROUTES = '/^(check_command_.+|export_account_user|filter_.+|get_.+|logout|reset_password_user|verify_mail_user)$/';
 
     const array VIEWPORTS = ['desktop' => [1200, 1000], 'mobile' => [375, 800], 'tablet' => [800, 1000]];
@@ -82,9 +78,6 @@ abstract class BrowserTestCase extends PantherTestCase
         return $client;
     }
 
-    /**
-     * Erreurs graves de la console : exception JS, ressource ou appel AJAX en erreur
-     */
     protected function getConsoleErrors(Client $client): array
     {
         $errors = [];
@@ -123,9 +116,6 @@ abstract class BrowserTestCase extends PantherTestCase
         return false;
     }
 
-    /**
-     * Compte les fetch en cours (installé à chaque page) jusqu'à la lecture complète de leur réponse et à ses traitements, et attend aussi la fin du loader du layout
-     */
     protected function waitForAjax(Client $client, string $label = '', int $milliseconds = 15000): void
     {
         $client->executeScript(
@@ -163,8 +153,6 @@ abstract class BrowserTestCase extends PantherTestCase
     }
 
     /**
-     * Connexion par le vrai formulaire (Turnstile en clé de test) de l'utilisateur 1, administrateur du groupe 1
-     *
      * @throws DoctrineDBALException
      */
     private function login(Client $client): void

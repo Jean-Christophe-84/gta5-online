@@ -143,8 +143,6 @@ readonly class HeistCayoPericoHelper
     }
 
     /**
-     * Valeur acceptée pour un choix du braquage (null = choix vidé, quantités entières positives tenant dans un INT)
-     *
      * @throws DoctrineDBALException
      */
     public function isValidValue(string $place, ?string $value): bool

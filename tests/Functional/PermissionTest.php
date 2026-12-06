@@ -94,8 +94,6 @@ class PermissionTest extends AppWebTestCase
     }
 
     /**
-     * Un envoi sans le champ permissionIds (ancien appel) ne touche pas aux permissions
-     *
      * @throws DoctrineDBALException
      */
     public function testGroupPermissionsCanBeEdited(): void
@@ -132,8 +130,6 @@ class PermissionTest extends AppWebTestCase
     }
 
     /**
-     * Le voter ne se prononce que sur les permissions : ROLE_* reste l'affaire des autres voters
-     *
      * @throws DoctrineDBALException
      */
     public function testPermissionVoterOnlyVotesOnPermissions(): void

@@ -94,7 +94,6 @@ class GetPropertiesCommand extends Command
             $property->setName($name);
         }
 
-        // Les fiches de guide n'ont pas de type : celui saisi à la main est alors gardé
         if (($propertyType = $this->getPropertyType($xpath, $localesDb)) instanceof PropertyType) {
             $property->setPropertyType($propertyType);
         }
@@ -135,7 +134,6 @@ class GetPropertiesCommand extends Command
 
         $propertyAcquisitionNames = $this->gtaBaseReader->getFieldLinkTitles($xpath, 'purchase', 'Acquisition Method: ');
 
-        // Une fiche sans mode d'obtention laisse ceux saisis à la main, et l'import ne retire jamais les modes de promotion
         if ($propertyAcquisitionNames !== []) {
             $this->linkSynchronizer->sync(
                 array_filter(

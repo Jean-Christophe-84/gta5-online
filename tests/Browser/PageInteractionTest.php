@@ -11,7 +11,6 @@ use Symfony\Component\Panther\Client;
 #[Group('js')]
 class PageInteractionTest extends BrowserTestCase
 {
-    // Premier bouton de chaque sorte de modale : ajout (hors tableau), édition, copie, suppression
     const array MODAL_OPENERS = [
         'ajout'       => ':not(table) > [data-modal-open]:not([data-delete])',
         'copie'       => 'table [data-modal-open][id^="copy"], table [data-modal-open][data-vehicle-copy-id], table [data-modal-open][data-weapon-copy-id]',

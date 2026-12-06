@@ -174,7 +174,6 @@ class GetVehiclesCommand extends Command
             $this->getVehicles($this->gtaBaseReader->getRelatedNames($xpath, 'variant-conversion')),
             fn(Vehicle $vehicleTwo) => new VehicleVehicle()->setVehicleOne($vehicle)->setVehicleTwo($vehicleTwo)
         );
-        // Les modes d'obtention de promotion sont saisis à la main : l'import ne les retire pas
         $this->linkSynchronizer->sync(
             array_filter(
                 $this->entityManager->getRepository(VehicleVehicleAcquisition::class)->findBy(['vehicle' => $vehicle]),
@@ -208,8 +207,6 @@ class GetVehiclesCommand extends Command
     }
 
     /**
-     * Éléments d'une liste traduite, dans l'ordre des liens de la fiche
-     *
      * @throws DeepLException
      */
     private function getLocalizedList(DOMXPath $xpath, string $field, string $prefix, string $entityClass, array $localesDb): array
@@ -244,9 +241,6 @@ class GetVehiclesCommand extends Command
         return $name !== null ? $this->gtaBaseImporter->getNamed(VehicleManufacturer::class, $name) : null;
     }
 
-    /**
-     * Véhicules liés déjà en base (un véhicule pas encore importé sera lié à son propre passage)
-     */
     private function getVehicles(array $names): array
     {
         $vehicles = $names !== [] ? $this->entityManager->getRepository(Vehicle::class)->findBy(['name' => $names]) : [];

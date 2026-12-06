@@ -9,9 +9,6 @@ use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Events;
 use Symfony\Bundle\SecurityBundle\Security;
 
-/**
- * Remplit created_at/created_by et updated_at/updated_by des entités qui utilisent InfoUpdateTrait (écritures via l'ORM uniquement)
- */
 #[AsDoctrineListener(event: Events::prePersist)]
 #[AsDoctrineListener(event: Events::preUpdate)]
 readonly class InfoUpdateListener

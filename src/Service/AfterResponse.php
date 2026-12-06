@@ -7,10 +7,6 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Throwable;
 
-/**
- * Exécute des tâches après l'envoi de la réponse : la durée d'une requête ne doit pas révéler si un compte existe
- * (recherche du compte, création, envoi de mail...)
- */
 #[AsEventListener(event: KernelEvents::TERMINATE)]
 class AfterResponse
 {

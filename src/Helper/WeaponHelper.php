@@ -18,8 +18,6 @@ readonly class WeaponHelper
     }
 
     /**
-     * Supprime l'élément avec ses données propres : à n'appeler que si getDeletion() ne renvoie aucun blocage
-     *
      * @throws DoctrineDBALException
      */
     public function delete(int $weaponId): void
@@ -43,8 +41,6 @@ readonly class WeaponHelper
     }
 
     /**
-     * Éléments liés qui bloquent la suppression, et ce qu'elle retirera aux utilisateurs
-     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $weaponId): array
@@ -1238,8 +1234,6 @@ readonly class WeaponHelper
     }
 
     /**
-     * Une page au-delà de la dernière (après un filtre ou une suppression) revient à la première
-     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

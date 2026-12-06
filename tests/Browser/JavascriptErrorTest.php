@@ -26,8 +26,6 @@ class JavascriptErrorTest extends BrowserTestCase
     }
 
     /**
-     * Garde-fou : une erreur JavaScript doit bien être détectée
-     *
      * @throws DoctrineDBALException
      */
     public function testErrorsAreDetected(): void

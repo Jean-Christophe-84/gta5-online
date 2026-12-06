@@ -362,9 +362,6 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         return $this->mail;
     }
 
-    /**
-     * Comparé à chaque requête avec l'utilisateur rechargé en base : un compte désactivé perd sa session ouverte
-     */
     #[Override]
     public function isEqualTo(UserInterface $user): bool
     {
