@@ -13,7 +13,7 @@ readonly class BackupHelper
 {
     public const string DATE_FORMAT = 'Y-m-d_H-i-s';
 
-    public const array RETENTION = ['all' => '-48 hours', 'daily' => '-30 days'];
+    public const array RETENTION = ['hourly' => '-48 hours', 'daily' => '-7 days'];
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -94,11 +94,15 @@ readonly class BackupHelper
         foreach (array_reverse($this->getHistory()) as $file) {
             $date = DateTimeImmutable::createFromFormat('!' . self::DATE_FORMAT, substr(basename($file), strlen($this->name) + 1, 19));
 
-            if (!$date || $date > $now->modify(self::RETENTION['all'])) {
+            if (!$date) {
                 continue;
             }
 
-            $period = $date > $now->modify(self::RETENTION['daily']) ? $date->format('Y-m-d') : $date->format('Y-m');
+            $period = match (true) {
+                $date > $now->modify(self::RETENTION['hourly']) => $date->format('Y-m-d H'),
+                $date > $now->modify(self::RETENTION['daily']) => $date->format('Y-m-d'),
+                default => $date->format('Y-m'),
+            };
 
             if (isset($kept[$period])) {
                 unlink($file);

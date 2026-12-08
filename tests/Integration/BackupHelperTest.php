@@ -49,9 +49,9 @@ class BackupHelperTest extends KernelTestCase
         $helper->backup(new DateTimeImmutable('2026-11-13 14:32:05'));
         file_put_contents($helper->getLatestPath(), "-- état précédent\n", FILE_APPEND);
 
-        $file = $helper->backup(new DateTimeImmutable('2026-11-13 14:40:00'));
+        $file = $helper->backup(new DateTimeImmutable('2026-11-13 15:40:00'));
 
-        $this->assertSame($helper->getHistoryDirectory() . '/gta5_online_2026-11-13_14-40-00.sql.gz', $file);
+        $this->assertSame($helper->getHistoryDirectory() . '/gta5_online_2026-11-13_15-40-00.sql.gz', $file);
         $this->assertCount(2, $helper->getHistory());
         $this->assertStringNotContainsString('-- état précédent', file_get_contents($helper->getLatestPath()));
     }
@@ -66,22 +66,22 @@ class BackupHelperTest extends KernelTestCase
         $this->assertCount(1, $helper->getHistory());
     }
 
-    public function testPruneKeepsEverythingFor48HoursThenOnePerDayFor30DaysThenOnePerMonth(): void
+    public function testPruneKeepsOnePerHourFor48HoursThenOnePerDayFor7DaysThenOnePerMonth(): void
     {
         $helper = $this->getHelper();
         $kept   = [
-            '2026-11-13_11-00-00',
-            '2026-11-11_13-00-00',
+            '2026-11-13_11-50-00',
+            '2026-11-11_13-40-00',
             '2026-11-11_12-30-00',
             '2026-11-11_09-00-00',
+            '2026-11-06_23-00-00',
             '2026-11-05_23-00-00',
             '2026-10-15_10-00-00',
-            '2026-10-10_18-00-00',
             '2026-09-30_08-00-00',
             '2025-01-15_20-00-00',
             'inconnu'
         ];
-        $deleted = ['2026-11-11_08-00-00', '2026-11-05_10-00-00', '2026-10-02_08-00-00', '2026-09-01_08-00-00', '2025-01-03_08-00-00'];
+        $deleted = ['2026-11-13_11-10-00', '2026-11-11_13-00-00', '2026-11-11_08-00-00', '2026-11-05_10-00-00', '2026-10-10_18-00-00', '2026-10-02_08-00-00', '2026-09-01_08-00-00', '2025-01-03_08-00-00'];
 
         mkdir($helper->getHistoryDirectory(), 0777, true);
         foreach ([...$kept, ...$deleted] as $date) {
