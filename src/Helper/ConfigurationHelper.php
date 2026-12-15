@@ -5,11 +5,9 @@ namespace App\Helper;
 use App\Entity\Locale;
 use App\Entity\User;
 use App\Enum\SpeedUnit;
-use App\Service\OrderByBuilder;
 use DeepL\DeepLClient;
 use DeepL\DeepLException;
 use DeepL\TooManyRequestsException;
-use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
@@ -30,8 +28,8 @@ readonly class ConfigurationHelper
     const int TURNSTILE_TIMEOUT  = 5;
 
     public function __construct(
-        private EntityManagerInterface $entityManager, private OrderByBuilder $orderByBuilder, private ParameterBagInterface $parameterBag,
-        private RequestStack           $requestStack, private Security $security, private TranslatorInterface $translator
+        private EntityManagerInterface $entityManager, private ParameterBagInterface $parameterBag, private RequestStack $requestStack,
+        private Security               $security, private TranslatorInterface $translator
     ) {
     }
 
@@ -62,18 +60,6 @@ readonly class ConfigurationHelper
         $result = json_decode($result, true);
 
         return is_array($result) && !empty($result['success']);
-    }
-
-    /**
-     * @throws DoctrineDBALException
-     */
-    public function deleteRows(array $queries, int $id): void
-    {
-        $this->entityManager->getConnection()->transactional(function (Connection $connection) use ($queries, $id) {
-            foreach ($queries as $query) {
-                $connection->executeStatement($query, ['id' => $id]);
-            }
-        });
     }
 
     public function formatMoney(float|int|string|null $number, int $decimals = 0): string
@@ -129,28 +115,6 @@ readonly class ConfigurationHelper
     /**
      * @throws DoctrineDBALException
      */
-    public function getDeletionBlockers(array $queries, int $id): array
-    {
-        $blockers = [];
-
-        foreach ($queries as $type => $query) {
-            $parameters = ['id' => $id];
-
-            if (str_contains($query, ':localeId')) {
-                $parameters['localeId'] = $this->security->getUser()->getLocale()->id;
-            }
-
-            if ($names = $this->entityManager->getConnection()->fetchFirstColumn($query, $parameters)) {
-                $blockers[] = ['count' => count($names), 'names' => array_slice($names, 0, 10), 'type' => $type];
-            }
-        }
-
-        return $blockers;
-    }
-
-    /**
-     * @throws DoctrineDBALException
-     */
     public function getMissingFieldMessage(Request $request, array $fields): ?string
     {
         foreach ($fields as $field => $message) {
@@ -160,14 +124,6 @@ readonly class ConfigurationHelper
         }
 
         return null;
-    }
-
-    /**
-     * @throws DoctrineDBALException
-     */
-    public function getOrderBy(string $query, array $orders, array $expressions = []): string
-    {
-        return $this->orderByBuilder->build($query, $orders, $expressions);
     }
 
     public function getPerPage(): int
