@@ -48,6 +48,35 @@ class OrderByBuilder
             $orderBy[] = $sqlColumn . ' ' . $direction;
         }
 
-        return $orderBy === [] ? '' : ' ORDER BY ' . implode(', ', $orderBy);
+        if ($orderBy === []) {
+            return '';
+        }
+
+        $tieBreaker = $this->getTieBreaker($query);
+
+        if ($tieBreaker !== null && !preg_grep('/^' . preg_quote($tieBreaker, '/') . ' /', $orderBy)) {
+            $orderBy[] = $tieBreaker . ' ASC';
+        }
+
+        return ' ORDER BY ' . implode(', ', $orderBy);
+    }
+
+    private function getTieBreaker(string $query): ?string
+    {
+        $opened = [];
+
+        foreach (str_split($query) as $position => $character) {
+            if ($character === '(') {
+                $opened[] = $position;
+            } elseif ($character === ')') {
+                array_pop($opened);
+            }
+        }
+
+        $level   = $opened === [] ? $query : substr($query, end($opened) + 1);
+        $flat    = preg_replace('/\([^()]*+(?:(?R)[^()]*+)*\)/', '()', $level);
+        $matched = preg_match('/\bFROM\s+`?([a-z0-9_]+)`?/i', (string)$flat, $matches);
+
+        return $matched && isset($this->columns[$matches[1] . '.id']) ? $matches[1] . '.id' : null;
     }
 }

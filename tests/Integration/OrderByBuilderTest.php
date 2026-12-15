@@ -13,7 +13,7 @@ class OrderByBuilderTest extends KernelTestCase
         $query          = 'SELECT vehicle.id, vehicle_alias.label FROM vehicle LEFT JOIN vehicle vehicle_alias ON vehicle_alias.id = vehicle.id';
 
         $this->assertSame(
-            ' ORDER BY vehicle.name ASC, COALESCE(vehicle.price, 0) DESC, vehicle_alias.label ASC',
+            ' ORDER BY vehicle.name ASC, COALESCE(vehicle.price, 0) DESC, vehicle_alias.label ASC, vehicle.id ASC',
             $orderByBuilder->build(
                 $query,
                 [
@@ -33,5 +33,27 @@ class OrderByBuilderTest extends KernelTestCase
         );
         $this->assertSame('', $orderByBuilder->build($query, ['Vehicle-Name' => 'ASC']));
         $this->assertSame('', $orderByBuilder->build($query, []));
+    }
+
+    public function testOrderByEndsWithTheIdOfTheMainTableOfTheCurrentLevel(): void
+    {
+        $orderByBuilder = static::getContainer()->get(OrderByBuilder::class);
+
+        $this->assertSame(
+            ' ORDER BY vehicle.id DESC, vehicle.name ASC',
+            $orderByBuilder->build('SELECT vehicle.id FROM vehicle', ['vehicle-id' => 'DESC', 'vehicle-name' => 'ASC'])
+        );
+        $this->assertSame(
+            ' ORDER BY business.id ASC, business_good.id ASC',
+            $orderByBuilder->build(
+                'SELECT g.total FROM (SELECT SUM(s.price) AS total FROM (SELECT business_good.id, (SELECT COUNT(*) FROM vehicle) AS vehicles'
+                . ' FROM business_good LEFT JOIN business ON business.id = business_good.business_id',
+                ['business-id' => 'ASC']
+            )
+        );
+        $this->assertSame(
+            ' ORDER BY vehicle.name ASC',
+            $orderByBuilder->build('SELECT vehicle.name FROM (SELECT 1) AS vehicle_list, vehicle', ['vehicle-name' => 'ASC'])
+        );
     }
 }
