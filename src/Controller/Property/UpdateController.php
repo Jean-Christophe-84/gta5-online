@@ -3,12 +3,10 @@
 namespace App\Controller\Property;
 
 use App\Entity\Property;
-use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -26,8 +24,7 @@ class UpdateController extends AbstractController
     #[Route(path: '/property/update', name: 'update_property', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function update(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        PropertyHelper      $propertyHelper, Request $request
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, PropertyHelper $propertyHelper, Request $request
     ): Response {
         if (!$this->isGranted(Property::PERMISSION_PROPERTY_OWN)) {
             return new JsonResponse(
@@ -35,8 +32,6 @@ class UpdateController extends AbstractController
             );
         }
 
-        /** @var User $user */
-        $user     = $this->getUser();
         $property = $propertyHelper->getProperty((int)$request->request->get('propertyId'));
 
         if (!$property) {
@@ -55,48 +50,9 @@ class UpdateController extends AbstractController
         }
 
         try {
-            $sql        = "
-                UPDATE property
-                LEFT JOIN property_user ON property.id = property_user.property_id AND property_user.user_id = :userId
-                SET property_user.owned = :owned, property_user.wanted = :wanted, property_user.updated_at = :updatedAt, property_user.updated_by_id = :userId
-                WHERE property.id = :propertyId
-            ";
-            $parameters = [
-                'owned'      => $request->request->get('owned'),
-                'updatedAt'  => date('Y-m-d H:i:s'),
-                'userId'     => $user->id,
-                'wanted'     => $request->request->get('wanted'),
-                'propertyId' => $request->request->get('propertyId')
-            ];
-
-            $entityManager->getConnection()->executeStatement($sql, $parameters);
-
-            if ($request->request->get('owned') === "0") {
-                $sql        = "
-                    UPDATE property
-                    LEFT JOIN property_user ON property.id = property_user.property_id AND property_user.user_id = :userId
-                    SET property_user.owned = :owned, property_user.updated_at = :updatedAt, property_user.updated_by_id = :userId
-                    WHERE property.id IN (SELECT property_property.property_two_id FROM property_property WHERE property_property.property_one_id = :propertyId)
-                    AND property.id NOT IN (
-                        SELECT owned_parent.id
-                        FROM (
-                            SELECT parent_property_property.property_two_id AS id
-                            FROM property_property parent_property_property
-                            INNER JOIN property_user parent_property_user
-                                ON parent_property_user.property_id = parent_property_property.property_one_id AND parent_property_user.user_id = :userId
-                                AND parent_property_user.owned = 1
-                        ) AS owned_parent
-                    )
-                ";
-                $parameters = [
-                    'owned'      => $request->request->get('owned'),
-                    'updatedAt'  => date('Y-m-d H:i:s'),
-                    'userId'     => $user->id,
-                    'propertyId' => $request->request->get('propertyId')
-                ];
-
-                $entityManager->getConnection()->executeStatement($sql, $parameters);
-            }
+            $propertyHelper->updateOwnership(
+                (int)$request->request->get('propertyId'), (bool)$request->request->get('owned'), (bool)$request->request->get('wanted')
+            );
 
             $parameters = $propertyHelper->getParameters($propertyHelper->getFilter());
 

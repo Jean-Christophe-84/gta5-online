@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
+use App\Helper\PropertyHelper;
 use App\Helper\WeaponHelper;
+use App\Repository\PropertyListRepository;
 use App\Repository\WeaponListRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -25,6 +27,7 @@ class ListCountTest extends KernelTestCase
      */
     public static function listProvider(): iterable
     {
+        yield 'propriétés' => [PropertyHelper::class, PropertyListRepository::class];
         yield 'armes' => [WeaponHelper::class, WeaponListRepository::class];
     }
 
@@ -55,5 +58,9 @@ class ListCountTest extends KernelTestCase
             count($repository->findList($searched, self::USER_ID, self::LOCALE_ID, 100000)),
             $repository->countList($searched, self::USER_ID, self::LOCALE_ID)
         );
+
+        if ($repository instanceof PropertyListRepository) {
+            $this->assertGreaterThanOrEqual(0, $repository->sumColumn($filter, self::USER_ID, self::LOCALE_ID, 'vehicles_price'));
+        }
     }
 }

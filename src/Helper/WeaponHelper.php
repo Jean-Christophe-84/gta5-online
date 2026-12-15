@@ -33,6 +33,7 @@ readonly class WeaponHelper
     {
         return $this->weaponListRepository->countList($filter, $this->getUserId(), $this->getLocaleId());
     }
+
     /**
      * @throws DoctrineDBALException
      */
