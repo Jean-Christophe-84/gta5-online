@@ -15,10 +15,10 @@ return RectorConfig::configure()
         ]
     )
     ->withPreparedSets(deadCode: true, codeQuality: true)
-    ->withPhpSets(php85: true)
+    ->withPhpSets(php86: true)
+    ->withComposerBased(twig: true, doctrine: true, phpunit: true, symfony: true)
     ->withAttributesSets(symfony: true, doctrine: true)
-    ->withComposerBased(doctrine: true, symfony: true)
-    ->withImportNames(importShortClasses: false, removeUnusedImports: true)
+    ->withImportNames(importShortClasses: false)
     ->withRules(
         [
             AddVoidReturnTypeWhereNoReturnRector::class,

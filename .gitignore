@@ -29,11 +29,15 @@ yarn-error.log
 phpstan.neon
 ###< phpstan/phpstan ###
 
-.idea/
-.phpunit.cache/
-backup/
-public/.htaccess
-public/sitemap.*.xml
-public/sitemap.xml
-public/uploads/
-public/assets/css/*.min.css
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
+
+/.idea/*
+/.phpunit.cache/
+/backup/
+/public/.htaccess
+/public/sitemap.*.xml
+/public/sitemap.xml
+/public/uploads/*

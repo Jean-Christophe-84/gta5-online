@@ -1,7 +1,7 @@
 name: gta5-online
 type: php
 docroot: public
-php_version: "8.5"
+php_version: "8.6"
 webserver_type: apache-fpm
 xdebug_enabled: false
 additional_hostnames: []

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Environnement et commandes
 
-Application Symfony 7.4 / PHP 8.5 / MySQL 8, exécutée dans **DDEV** (`gta5-online.local`). Toutes les commandes passent par le conteneur :
+Application Symfony 7.4 / PHP 8.6 / MySQL 8, exécutée dans **DDEV** (`gta5-online.local`). Toutes les commandes passent par le conteneur :
 
 ```bash
 ddev exec php bin/phpunit                                          # toute la suite
