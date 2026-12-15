@@ -121,7 +121,11 @@ readonly class GtaBaseImporter
             return null;
         }
 
-        $text = ltrim($text, '* ');
+        $text = trim(ltrim($text, '* '));
+
+        if ($text === '') {
+            return null;
+        }
 
         return $localeDb->getCode() !== 'en' ? trim($this->configurationHelper->translate($text, 'en', $localeDb->getCode())) : $text;
     }

@@ -62,10 +62,15 @@ class GtaBaseImportTest extends AppWebTestCase
             )
         );
 
-        $guide = $this->connection->fetchAssociative('SELECT price, property_type_id FROM property WHERE name = ?', ['Fixture Guide Penthouse']);
+        $guide = $this->connection->fetchAssociative('SELECT id, price, property_type_id FROM property WHERE name = ?', ['Fixture Guide Penthouse']);
 
         $this->assertSame(5, (int)$guide['price'], 'Un prix « Free » ne remplace pas le prix saisi');
         $this->assertSame($propertyTypeId, (int)$guide['property_type_id'], 'Une fiche sans type garde le type saisi');
+        $this->assertSame(
+            0,
+            (int)$this->fetchOne("SELECT COUNT(*) FROM property_locale WHERE property_id = ? AND comment LIKE '[%'", [$guide['id']]),
+            'Une note vide n\'est pas envoyée à DeepL'
+        );
     }
 
     /**

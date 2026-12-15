@@ -29,6 +29,7 @@ class ConfigurationHelperTest extends KernelTestCase
         yield 'vitesse inconnue' => ['fr', 'formatSpeed', [null, null], ''];
         yield 'deux-points fr' => ['fr', 'getTextWithColon', ['prix'], 'prix :'];
         yield 'majuscule accentuée' => ['fr', 'mbUcfirst', ['élan'], 'Élan'];
+        yield 'traduction d\'un texte vide sans appel à DeepL' => ['fr', 'translate', [' ', 'en', 'fr'], ''];
     }
 
     #[DataProvider('formatProvider')]

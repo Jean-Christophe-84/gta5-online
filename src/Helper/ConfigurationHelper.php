@@ -300,6 +300,10 @@ readonly class ConfigurationHelper
      */
     public function translate($text, $source = null, $target = 'en'): string
     {
+        if (trim((string)$text) === '') {
+            return '';
+        }
+
         $authKey = $this->parameterBag->get('deepl_auth_key');
 
         if (!$authKey) {
