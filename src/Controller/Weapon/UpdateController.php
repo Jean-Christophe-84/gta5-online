@@ -2,13 +2,11 @@
 
 namespace App\Controller\Weapon;
 
-use App\Entity\User;
 use App\Entity\Weapon;
 use App\Helper\ConfigurationHelper;
 use App\Helper\WeaponHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -26,8 +24,7 @@ class UpdateController extends AbstractController
     #[Route(path: '/weapon/update', name: 'update_weapon', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function update(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        WeaponHelper        $weaponHelper
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request, WeaponHelper $weaponHelper
     ): Response {
         if (!$this->isGranted(Weapon::PERMISSION_WEAPON_OWN)) {
             return new JsonResponse(
@@ -35,8 +32,6 @@ class UpdateController extends AbstractController
             );
         }
 
-        /** @var User $user */
-        $user   = $this->getUser();
         $weapon = $weaponHelper->getWeapon((int)$request->request->get('weaponId'));
 
         if (!$weapon) {
@@ -44,24 +39,7 @@ class UpdateController extends AbstractController
         }
 
         try {
-            $sql        = "
-                UPDATE weapon
-                LEFT JOIN weapon_user ON weapon.id = weapon_user.weapon_id AND weapon_user.user_id = :userId
-                SET weapon_user.owned = :owned, weapon_user.updated_at = :updatedAt, weapon_user.updated_by_id = :userId
-                WHERE weapon.id = :weaponId
-            ";
-            $parameters = [
-                'owned'     => $request->request->get('owned'),
-                'updatedAt' => date('Y-m-d H:i:s'),
-                'userId'    => $user->id,
-                'weaponId'  => $request->request->get('weaponId')
-            ];
-
-            $entityManager->getConnection()->executeStatement($sql, $parameters);
-
-            if ($request->request->get('owned')) {
-                $weaponHelper->releaseLinkedEvolutions((int)$request->request->get('weaponId'));
-            }
+            $weaponHelper->updateOwnership((int)$request->request->get('weaponId'), (bool)$request->request->get('owned'));
 
             $parameters = $weaponHelper->getParameters($weaponHelper->getFilter());
 

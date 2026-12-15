@@ -3,7 +3,6 @@
 namespace App\Controller\Weapon;
 
 use App\Entity\Configuration;
-use App\Entity\User;
 use App\Entity\Weapon;
 use App\Helper\ConfigurationHelper;
 use App\Helper\WeaponHelper;
@@ -29,19 +28,7 @@ class IndexController extends AbstractController
             throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
         }
 
-        /** @var User $user */
-        $user = $this->getUser();
-
-        $query = "
-            INSERT INTO weapon_user (user_id, weapon_id, created_at, created_by_id, updated_at, updated_by_id)
-            SELECT :userId, weapon.id, :createdAt, :userId, :createdAt, :userId FROM weapon
-            WHERE NOT EXISTS (SELECT 1 FROM weapon_user WHERE user_id = :userId AND weapon_id = weapon.id)
-        ";
-
-        $statement = $entityManager->getConnection()->prepare($query);
-        $statement->bindValue('createdAt', date('Y-m-d H:i:s'));
-        $statement->bindValue('userId', $user->id);
-        $statement->executeStatement();
+        $weaponHelper->addMissingUserRows();
 
         $filter = $weaponHelper->getFilter();
 
