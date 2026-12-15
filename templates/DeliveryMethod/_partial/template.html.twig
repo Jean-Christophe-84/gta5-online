@@ -1,7 +1,7 @@
 <table class="deliveryMethods">
     <thead>
         <tr>
-            <th role="button" data-sort-key="delivery_method_locale-name" onclick="orderFilter(this, event);"
+            <th role="button" data-sort-key="delivery_method_locale-name" data-sortable
                 {% if filter['order']['delivery_method_locale-name'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['delivery_method_locale-name']|lower }}"{% endif %}>
                 <div class="cell"><label>{{ 'name'|translateLocale|mbUcfirst }}</label></div>
                 {{ include('_partial/arrows.html.twig', {sortKey: 'delivery_method_locale-name'}) }}

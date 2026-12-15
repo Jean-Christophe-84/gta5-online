@@ -39,9 +39,9 @@
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" onclick="formWeaponAcquisition();">{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-click="formWeaponAcquisition">{{ 'validate'|translateLocale|mbUcfirst }}</button>
                             {% if is_granted('WEAPON_ACQUISITION_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm onclick="deleteWeaponAcquisition();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-danger" data-delete-confirm data-click="deleteWeaponAcquisition">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -53,172 +53,19 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('addWeaponAcquisition'), {content: "{{ 'add_a_weapon_acquisition'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            showLoader();
-
-            fetch('{{ path('filter_weapon-acquisition') }}?search=&page=' + {{ filter['page'] }})
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkWeaponAcquisitions(data.weaponAcquisitions);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function reloadFilter(urlOrder = '', page = null) {
-            showLoader();
-
-            let urlPage = (page !== null) ? '&page=' + page : '&page=' + {{ filter['page'] }};
-
-            fetch('{{ path('filter_weapon-acquisition') }}?search=' + encodeURIComponent(filterSearch.value) + urlPage + urlOrder)
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkWeaponAcquisitions(data.weaponAcquisitions);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-        checkWeaponAcquisitions({{ weaponAcquisitions|json_encode|raw }});
-
-        function checkFilter() {
-            filterSearch  = document.getElementById('filterSearch');
-            reloadTimerId = null;
-
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter();
-                }, 500);
-            });
-        }
-
-        function checkWeaponAcquisitions(weaponAcquisitions) {
-            weaponAcquisitions.forEach(weaponAcquisition => {
-                tippy(document.getElementById('formWeaponAcquisition_' + weaponAcquisition.id), {content: '{{ 'edit_the_weapon_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + weaponAcquisition.name + '"'});
-                {% if is_granted('WEAPON_ACQUISITION_DELETE') %}
-                    tippy(document.getElementById('deleteWeaponAcquisition_' + weaponAcquisition.id), {content: '{{ 'delete_the_weapon_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + weaponAcquisition.name + '"'});
-                {% endif %}
-            });
-        }
-
-        function formWeaponAcquisition() {
-            showLoader();
-
-            let name                = document.querySelector('#weaponAcquisitionModal').querySelector('input[name="name"]');
-            let weaponAcquisitionId = document.querySelector('#weaponAcquisitionModal').querySelector('input[name="id"]');
-            let promotion           = document.querySelector('#weaponAcquisitionModal').querySelector('input[name="promotion"]');
-
-            if (!name.value) {
-                document.querySelector('#weaponAcquisitionModal').querySelector('#error_name').classList.add('show');
-
-                hideLoader();
-            } else {
-                postRequest('{{ path('form_weapon-acquisition') }}?name=' + encodeURIComponent(name.value) + '&weaponAcquisitionId=' + weaponAcquisitionId.value
-                    + '&promotion=' + (promotion.checked ? 1 : 0)
-                )
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#weaponAcquisitionModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkWeaponAcquisitions(data.weaponAcquisitions);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        }
-
-        {% if is_granted('WEAPON_ACQUISITION_DELETE') %}
-            function deleteWeaponAcquisition() {
-                showLoader();
-
-                postRequest('{{ path('delete_weapon-acquisition') }}?weaponAcquisitionId=' + document.querySelector('#weaponAcquisitionModal').querySelector('input[name="id"]').value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#weaponAcquisitionModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkWeaponAcquisitions(data.weaponAcquisitions);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        document.addEventListener("click", (event) => {
-            const opener = event.target.closest("[data-modal-open]");
-
-            if (!opener) return;
-
-            showLoader();
-
-            const id         = opener.getAttribute("data-weapon-acquisition-id") ?? '';
-            const modal      = document.querySelector(opener.getAttribute("data-modal-open"));
-            const deleteMode = opener.hasAttribute("data-delete");
-
-            openModal(modal);
-
-            if (deleteMode) {
-                modal.querySelector('#weaponAcquisitionModalTitle').textContent = '{{ 'delete_the_weapon_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-weapon-acquisition-name") + '"';
-            } else if (id) {
-                modal.querySelector('#weaponAcquisitionModalTitle').textContent = '{{ 'edit_the_weapon_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-weapon-acquisition-name") + '"';
-            } else {
-                modal.querySelector('#weaponAcquisitionModalTitle').textContent = '{{ 'add_a_weapon_acquisition'|translateLocale|mbUcfirst|e('js') }}';
-            }
-
-            fetch('{{ path('get_weapon-acquisition') }}?weaponAcquisitionId=' + id + (deleteMode ? '&delete=1' : ''))
-            .then(response => response.json())
-            .then(data => {
-                modal.querySelector('.modal-body').innerHTML = data.template;
-                setDeleteMode(modal, deleteMode, data.deletable);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        });
-    </script>
+    <script type="application/json" id="weapon-acquisition-config">{{ {
+        canDelete: is_granted('WEAPON_ACQUISITION_DELETE'),
+        labels: {
+            addAWeaponAcquisition: 'add_a_weapon_acquisition'|translateLocale|mbUcfirst,
+            deleteTheWeaponAcquisition: 'delete_the_weapon_acquisition'|translateLocale|mbUcfirst,
+            editTheWeaponAcquisition: 'edit_the_weapon_acquisition'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        page: filter['page'],
+        urls: {delete: path('delete_weapon-acquisition'), filter: path('filter_weapon-acquisition'), form: path('form_weapon-acquisition'), get: path('get_weapon-acquisition')},
+        weaponAcquisitions: weaponAcquisitions
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/weapon-acquisition.js') }}"></script>
 {% endblock %}

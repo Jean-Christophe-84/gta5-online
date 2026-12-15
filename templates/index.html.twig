@@ -7,13 +7,13 @@
         {{ include('_partial/alert.html.twig') }}
         <div class="return">
             {% if is_granted('ROLE_ADMIN') %}
-                <a onclick="openModal(document.getElementById('promotionModal'));" class="btn btn-success{% if not configuration.percentageVehicles and not configuration.percentageProperties and not configuration.percentageWeapons and not configuration.percentagePromotions %} is-visible{% endif %}" id="launchCommandPromotion">
+                <a data-click="openPromotionModal" class="btn btn-success{% if not configuration.percentageVehicles and not configuration.percentageProperties and not configuration.percentageWeapons and not configuration.percentagePromotions %} is-visible{% endif %}" id="launchCommandPromotion">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
                         <!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.-->
                         <path fill="#FFFFFF" d="M73.4 182.6C60.9 170.1 60.9 149.8 73.4 137.3C85.9 124.8 106.2 124.8 118.7 137.3L278.7 297.3C291.2 309.8 291.2 330.1 278.7 342.6L118.7 502.6C106.2 515.1 85.9 515.1 73.4 502.6C60.9 490.1 60.9 469.8 73.4 457.3L210.7 320L73.4 182.6zM288 448L544 448C561.7 448 576 462.3 576 480C576 497.7 561.7 512 544 512L288 512C270.3 512 256 497.7 256 480C256 462.3 270.3 448 288 448z" />
                     </svg>
                 </a>
-                <a onclick="stopCommandPromotion();" class="btn btn-danger{% if configuration.percentagePromotions %} is-visible{% endif %}" id="stopCommandPromotion">
+                <a data-click="stopCommandPromotion" class="btn btn-danger{% if configuration.percentagePromotions %} is-visible{% endif %}" id="stopCommandPromotion">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
                         <!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.-->
                         <path fill="#FFFFFF" d="M352 96C352 78.3 337.7 64 320 64C302.3 64 288 78.3 288 96L288 304C288 312.8 280.8 320 272 320C263.2 320 256 312.8 256 304L256 128C256 110.3 241.7 96 224 96C206.3 96 192 110.3 192 128L192 400C192 401.5 192 403.1 192.1 404.6L131.6 347C115.6 331.8 90.3 332.4 75 348.4C59.7 364.4 60.4 389.7 76.4 405L188.8 512C231.9 553.1 289.2 576 348.8 576L368 576C465.2 576 544 497.2 544 400L544 192C544 174.3 529.7 160 512 160C494.3 160 480 174.3 480 192L480 304C480 312.8 472.8 320 464 320C455.2 320 448 312.8 448 304L448 128C448 110.3 433.7 96 416 96C398.3 96 384 110.3 384 128L384 304C384 312.8 376.8 320 368 320C359.2 320 352 312.8 352 304L352 96z" />
@@ -705,7 +705,7 @@
                         </div>
                         <div class="modal-footer">
                             <div class="submit">
-                                <button class="btn btn-success" onclick="launchCommandPromotion();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-success" data-click="launchCommandPromotion">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                                 <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                             </div>
                         </div>
@@ -721,98 +721,20 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('careerProgress'), {content: "{{ 'career_progress_description'|translateLocale|mbUcfirst|e('js') }}"});
-        document.querySelectorAll('.promotion-badge').forEach(badge => {
-            tippy(badge, {allowHTML: true, arrow: false, content: badge.querySelector('template').innerHTML, maxWidth: 340, theme: 'tips promotion'});
-        });
-        document.querySelectorAll('.tips-badge').forEach(badge => {
-            tippy(badge, {allowHTML: true, arrow: false, content: badge.querySelector('template').innerHTML, maxWidth: 340, theme: 'tips', trigger: 'click'});
-
-            badge.addEventListener('click', (event) => {
-                event.preventDefault();
-                event.stopPropagation();
-            });
-        });
-        tippy(document.getElementById('interactiveMap'), {content: "{{ 'interactive_map_description'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('newsSite'), {content: "{{ 'news_site_description'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('weeklyBonuses'), {content: "{{ 'weekly_bonuses_description'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('logout'), {content: "{{ 'logout'|translateLocale|mbUcfirst|e('js') }}"});
-        {% if is_granted('ROLE_ADMIN') %}
-            tippy(document.getElementById('launchCommandPromotion'), {content: "{{ 'command_promotion_launch'|translateLocale|mbUcfirst|e('js') }}"});
-            tippy(document.getElementById('stopCommandPromotion'), {content: "{{ 'command_promotion_stop'|translateLocale|mbUcfirst|e('js') }}"});
-        {% endif %}
-
-        {% if is_granted('ROLE_ADMIN') %}
-            if (document.getElementById('configuration-loader-promotion').classList.contains('is-visible')) {
-                checkCommandPromotion();
-            }
-        {% endif %}
-
-        {% if is_granted('ROLE_ADMIN') %}
-            function checkCommandPromotion() {
-                fetch('{{ path('check_command_promotion') }}')
-                .then(response => response.json())
-                .then(data => {
-                    if (data.error) {
-                        showAlert(false, data.message, data.error);
-                    } else {
-                        if (data.percentage !== "0") {
-                            document.getElementById('launchCommandPromotion').classList.remove('is-visible');
-                            document.getElementById('configuration-loader-promotion').classList.add('is-visible');
-                            document.getElementById('stopCommandPromotion').classList.add('is-visible');
-                            document.getElementById('configuration-loader-promotion__text').textContent = data.percentageFormatted;
-
-                            setTimeout("checkCommandPromotion();", 5000);
-                        } else {
-                            document.getElementById('stopCommandPromotion').classList.remove('is-visible');
-                            document.getElementById('configuration-loader-promotion').classList.remove('is-visible');
-                            document.getElementById('launchCommandPromotion').classList.add('is-visible');
-                        }
-                    }
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                });
-            }
-
-            function launchCommandPromotion() {
-                closeModal(document.getElementById('promotionModal'));
-                showLoader();
-
-                postRequest('{{ path('launch_command_promotion') }}')
-                .then(response => response.json())
-                .then(data => {
-                    showAlert(data.success, data.message);
-                    checkCommandPromotion();
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-
-            function stopCommandPromotion() {
-                showLoader();
-
-                postRequest('{{ path('stop_command_promotion') }}')
-                .then(response => response.json())
-                .then(data => {
-                    showAlert(data.success, data.message);
-                    checkCommandPromotion();
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-    </script>
+    <script type="application/json" id="home-config">{{ {
+        backgroundJob: is_granted('ROLE_ADMIN') ? {
+            labels: {launch: 'command_promotion_launch'|translateLocale|mbUcfirst, stop: 'command_promotion_stop'|translateLocale|mbUcfirst},
+            urls: {check: path('check_command_promotion'), launch: path('launch_command_promotion'), stop: path('stop_command_promotion')}
+        } : null,
+        labels: {
+            careerProgress: 'career_progress_description'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            interactiveMap: 'interactive_map_description'|translateLocale|mbUcfirst,
+            logout: 'logout'|translateLocale|mbUcfirst,
+            newsSite: 'news_site_description'|translateLocale|mbUcfirst,
+            weeklyBonuses: 'weekly_bonuses_description'|translateLocale|mbUcfirst
+        }
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/background-job.js') }}"></script>
+    <script src="{{ asset('js/home.js') }}"></script>
 {% endblock %}

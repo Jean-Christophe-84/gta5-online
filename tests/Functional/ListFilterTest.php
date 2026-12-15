@@ -225,7 +225,7 @@ class ListFilterTest extends AppWebTestCase
     {
         $this->loginAs(1, 'ROLE_ADMIN');
 
-        $sortKeys = $this->client->request('GET', $page)->filter('[data-sort-key][onclick^="orderFilter"]')->each(fn($node) => $node->attr('data-sort-key'));
+        $sortKeys = $this->client->request('GET', $page)->filter('[data-sort-key][data-sortable]')->each(fn($node) => $node->attr('data-sort-key'));
 
         $this->assertNotEmpty($sortKeys, $page . ' : aucune colonne triable');
 
@@ -246,7 +246,7 @@ class ListFilterTest extends AppWebTestCase
         $this->loginAs(1, 'ROLE_ADMIN');
 
         $sortKeys = array_values(array_unique(
-            $this->client->request('GET', $page)->filter('[data-sort-key][onclick^="orderFilter"]')->each(fn($node) => $node->attr('data-sort-key'))
+            $this->client->request('GET', $page)->filter('[data-sort-key][data-sortable]')->each(fn($node) => $node->attr('data-sort-key'))
         ));
 
         $this->client->request('GET', $route, ['orderNew' => 1, 'orders' => [end($sortKeys) => 'asc']]);

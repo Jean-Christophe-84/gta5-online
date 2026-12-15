@@ -198,56 +198,13 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        {% if is_granted('HEIST_CAYO_PERICO_EDIT') %}
-            checkTemplate();
-        {% endif %}
-
-        function resetHeistCayoPerico() {
-            postRequest('{{ path('reset_cayo_perico_heist') }}')
-            .then(response => response.json())
-            .then(data => {
-                showAlert(data.success, data.message);
-                document.querySelector('div#loots').innerHTML = data.template;
-                checkTemplate();
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function checkTemplate() {
-            tippy(document.getElementById('resetHeistCayoPerico'), {content: "{{ 'reset_the_heist'|translateLocale|mbUcfirst|e('js') }}"});
-
-            new TomSelect("#difficulty", { maxOptions: null });
-            new TomSelect("#mainLootId", { maxOptions: null });
-
-            document.querySelectorAll('.form_cayo_perico_heist[name]').forEach(function(input) {
-                input.addEventListener('change', function() {
-                    if (this.value == '') {
-                        this.value = 0;
-                    }
-
-                    postRequest('{{ path('form_cayo_perico_heist') }}?place=' + this.getAttribute('name') + '&value=' + this.value)
-                    .then(response => response.json())
-                    .then(data => {
-                        showAlert(data.success, data.message);
-                        document.querySelector('div#loots').innerHTML = data.template;
-                        checkTemplate();
-                    })
-                    .catch((error) => {
-                        console.error(error);
-                        showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                    })
-                    .finally(() => {
-                        hideLoader();
-                    });
-                })
-            });
-        }
-    </script>
+    <script type="application/json" id="heist-cayo-perico-config">{{ {
+        canEdit: is_granted('HEIST_CAYO_PERICO_EDIT'),
+        labels: {
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            resetTheHeist: 'reset_the_heist'|translateLocale|mbUcfirst
+        },
+        urls: {formCayoPericoHeist: path('form_cayo_perico_heist'), resetCayoPericoHeist: path('reset_cayo_perico_heist')}
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/heist-cayo-perico.js') }}"></script>
 {% endblock %}

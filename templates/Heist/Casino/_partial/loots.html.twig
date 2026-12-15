@@ -3,7 +3,7 @@
         <tr>
             <th colspan="7">
                 <div class="resetHeistCasino">
-                    <a onclick="resetHeistCasino();" class="btn btn-danger" id="resetHeistCasino"
+                    <a data-click="resetHeistCasino" class="btn btn-danger" id="resetHeistCasino"
                         {% if not (heistCasino.firstTimeInWeek is not same as(null) or heistCasino.difficulty is not same as(null) or heistCasino.approach is not same as(null)
                             or heistCasino.hacker is not same as(null) or heistCasino.driver is not same as(null)
                             or heistCasino.gunman is not same as(null) or heistCasino.mainLoot is not same as(null))

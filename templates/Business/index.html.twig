@@ -39,9 +39,9 @@
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" onclick="formBusiness();">{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-click="formBusiness">{{ 'validate'|translateLocale|mbUcfirst }}</button>
                             {% if is_granted('BUSINESS_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm onclick="deleteBusiness();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-danger" data-delete-confirm data-click="deleteBusiness">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -53,221 +53,19 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('addBusiness'), {content: "{{ 'add_a_business'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterPropertyTypeId;
-        let filterTitleUpdateId;
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            showLoader();
-
-            fetch('{{ path('filter_business') }}?propertyTypeId=0&titleUpdateId=0&search=&page=' + {{ filter['page'] }})
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkBusinesses(data.businesses);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function reloadFilter(urlOrder = '', page = null) {
-            showLoader();
-
-            let urlPage = (page !== null) ? '&page=' + page : '&page=' + {{ filter['page'] }};
-
-            fetch('{{ path('filter_business') }}'
-                + '?propertyTypeId=' + filterPropertyTypeId.value
-                + '&titleUpdateId=' + filterTitleUpdateId.value
-                + '&search=' + encodeURIComponent(filterSearch.value)
-                + urlPage
-                + urlOrder
-            )
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkBusinesses(data.businesses);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-        checkBusinesses({{ businesses|json_encode|raw }});
-
-        function checkFilter() {
-            filterPropertyTypeId = document.getElementById('filterPropertyTypeId');
-            filterTitleUpdateId  = document.getElementById('filterTitleUpdateId');
-            filterSearch         = document.getElementById('filterSearch');
-            reloadTimerId        = null;
-
-            new TomSelect("#filterPropertyTypeId", { maxOptions: null });
-            new TomSelect("#filterTitleUpdateId", { maxOptions: null });
-
-            filterPropertyTypeId.addEventListener('change', () => {
-                reloadFilter();
-            });
-            filterTitleUpdateId.addEventListener('change', () => {
-                reloadFilter();
-            });
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter();
-                }, 500);
-            });
-        }
-
-        function checkBusinesses(businesses) {
-            businesses.forEach(business => {
-                tippy(document.getElementById('formBusiness_' + business.id), {content: '{{ 'edit_the_business'|translateLocale|mbUcfirst|e('js') }} "' + business.name + '"'});
-                {% if is_granted('BUSINESS_DELETE') %}
-                    tippy(document.getElementById('deleteBusiness_' + business.id), {content: '{{ 'delete_the_business'|translateLocale|mbUcfirst|e('js') }} "' + business.name + '"'});
-                {% endif %}
-            });
-        }
-
-        function formBusiness() {
-            showLoader();
-
-            let name           = document.querySelector('#businessModal').querySelector('input[name="name"]');
-            let propertyTypeId = document.querySelector('#businessModal').querySelector('select[name="propertyTypeId"]');
-            let contact        = document.querySelector('#businessModal').querySelector('input[name="contact"]');
-            let maximumNumber  = document.querySelector('#businessModal').querySelector('input[name="maximumNumber"]');
-            let titleUpdateId  = document.querySelector('#businessModal').querySelector('select[name="titleUpdateId"]');
-            let dailyEarnings  = document.querySelector('#businessModal').querySelector('textarea[name="dailyEarnings"]');
-            let dailyExpenses  = document.querySelector('#businessModal').querySelector('textarea[name="dailyExpenses"]');
-            let improvement    = document.querySelector('#businessModal').querySelector('textarea[name="improvement"]');
-            let businessId     = document.querySelector('#businessModal').querySelector('input[name="id"]');
-
-            if (!name.value || !propertyTypeId.value || !maximumNumber.value || !titleUpdateId.value) {
-                if (!name.value) {
-                    document.querySelector('#businessModal').querySelector('#error_name').classList.add('show');
-                }
-
-                if (!propertyTypeId.value) {
-                    document.querySelector('#businessModal').querySelector('#error_propertyTypeId').classList.add('show');
-                }
-
-                if (!maximumNumber.value) {
-                    document.querySelector('#businessModal').querySelector('#error_maximumNumber').classList.add('show');
-                }
-
-                if (!titleUpdateId.value) {
-                    document.querySelector('#businessModal').querySelector('#error_titleUpdateId').classList.add('show');
-                }
-
-                hideLoader();
-            } else {
-                postRequest('{{ path('form_business') }}'
-                    + '?name=' + encodeURIComponent(name.value)
-                    + '&propertyTypeId=' + propertyTypeId.value
-                    + '&contact=' + contact.value
-                    + '&maximumNumber=' + maximumNumber.value
-                    + '&titleUpdateId=' + titleUpdateId.value
-                    + '&dailyEarnings=' + encodeURIComponent(dailyEarnings.value)
-                    + '&dailyExpenses=' + encodeURIComponent(dailyExpenses.value)
-                    + '&improvement=' + encodeURIComponent(improvement.value)
-                    + '&businessId=' + businessId.value
-                )
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#businessModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkBusinesses(data.businesses);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        }
-
-        {% if is_granted('BUSINESS_DELETE') %}
-            function deleteBusiness() {
-                showLoader();
-
-                postRequest('{{ path('delete_business') }}?businessId=' + document.querySelector('#businessModal').querySelector('input[name="id"]').value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#businessModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkBusinesses(data.businesses);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        document.addEventListener("click", (event) => {
-            const opener = event.target.closest("[data-modal-open]");
-
-            if (!opener) return;
-
-            showLoader();
-
-            const id         = opener.getAttribute("data-business-id") ?? '';
-            const modal      = document.querySelector(opener.getAttribute("data-modal-open"));
-            const deleteMode = opener.hasAttribute("data-delete");
-
-            openModal(modal);
-
-            if (deleteMode) {
-                modal.querySelector('#businessModalTitle').textContent = '{{ 'delete_the_business'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-business-name") + '"';
-            } else if (id) {
-                modal.querySelector('#businessModalTitle').textContent = '{{ 'edit_the_business'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-business-name") + '"';
-            } else {
-                modal.querySelector('#businessModalTitle').textContent = '{{ 'add_a_business'|translateLocale|mbUcfirst|e('js') }}';
-            }
-
-            fetch('{{ path('get_business') }}?businessId=' + id + (deleteMode ? '&delete=1' : ''))
-            .then(response => response.json())
-            .then(data => {
-                modal.querySelector('.modal-body').innerHTML = data.template;
-                new TomSelect("#propertyTypeId", { allowEmptyOption: true, maxOptions: null });
-                new TomSelect("#titleUpdateId", { allowEmptyOption: true, maxOptions: null });
-                setDeleteMode(modal, deleteMode, data.deletable);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        });
-    </script>
+    <script type="application/json" id="business-config">{{ {
+        canDelete: is_granted('BUSINESS_DELETE'),
+        labels: {
+            addABusiness: 'add_a_business'|translateLocale|mbUcfirst,
+            deleteTheBusiness: 'delete_the_business'|translateLocale|mbUcfirst,
+            editTheBusiness: 'edit_the_business'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        businesses: businesses,
+        page: filter['page'],
+        urls: {delete: path('delete_business'), filter: path('filter_business'), form: path('form_business'), get: path('get_business')}
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/business.js') }}"></script>
 {% endblock %}

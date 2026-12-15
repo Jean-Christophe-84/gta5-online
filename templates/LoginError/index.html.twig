@@ -23,51 +23,14 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            reloadFilter('', 1, '');
-        }
-
-        function reloadFilter(urlOrder = '', page = null, search = null) {
-            showLoader();
-
-            fetch('{{ path('filter_login-error') }}'
-                + '?search=' + encodeURIComponent(search ?? filterSearch.value)
-                + '&page=' + (page ?? {{ filter['page'] }})
-                + urlOrder
-            )
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-
-        function checkFilter() {
-            filterSearch = document.getElementById('filterSearch');
-
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter('', 1);
-                }, 500);
-            });
-
-            tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-        }
-    </script>
+    <script type="application/json" id="log-list-config">{{ {
+        labels: {
+            error           : ('a_technical_error_occurred'|translateLocale|mbUcfirst) ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu      : 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        page  : filter.page,
+        urls  : {filter: path('filter_login-error')}
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/log-list.js') }}"></script>
 {% endblock %}

@@ -1,7 +1,7 @@
 <table class="customizations">
     <thead>
         <tr>
-            <th role="button" data-sort-key="customization_locale-name" onclick="orderFilter(this, event);"
+            <th role="button" data-sort-key="customization_locale-name" data-sortable
                 {% if filter['order']['customization_locale-name'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['customization_locale-name']|lower }}"{% endif %}>
                 <div class="cell"><label>{{ 'name'|translateLocale|mbUcfirst }}</label></div>
                 {{ include('_partial/arrows.html.twig', {sortKey: 'customization_locale-name'}) }}

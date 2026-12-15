@@ -9,13 +9,13 @@
             {% if filter['page'] == 1 or not totalNames %}
                 <span class="page-link" aria-label="{{ 'previous'|translateLocale|mbUcfirst }}"><span class="page-word">{{ 'previous'|translateLocale|mbUcfirst }}</span><span class="page-arrow" aria-hidden="true">‹</span></span>
             {% else %}
-                <a href="#" class="page-link" onclick="reloadFilter('', {{ filter['page'] - 1 }});" aria-label="{{ 'previous'|translateLocale|mbUcfirst }}"><span class="page-word">{{ 'previous'|translateLocale|mbUcfirst }}</span><span class="page-arrow" aria-hidden="true">‹</span></a>
+                <a href="#" class="page-link" data-page="{{ filter['page'] - 1 }}" aria-label="{{ 'previous'|translateLocale|mbUcfirst }}"><span class="page-word">{{ 'previous'|translateLocale|mbUcfirst }}</span><span class="page-arrow" aria-hidden="true">‹</span></a>
             {% endif %}
         </li>
         {% if totalNames %}
             {% if filter['page'] >= 4 %}
                 <li class="page-item">
-                    <a href="#" class="page-link" onclick="reloadFilter('', 1);">1</a>
+                    <a href="#" class="page-link" data-page="1">1</a>
                 </li>
                 {% if filter['page'] >= 5 %}
                     <li class="disabled">
@@ -25,7 +25,7 @@
             {% endif %}
             {% for i in firstPage..endPage %}
                 <li class="page-item{% if filter['page'] == i %} active{% endif %}">
-                    <a href="#" class="page-link"  onclick="reloadFilter('', {{ i }});">{{ i }}</a>
+                    <a href="#" class="page-link"  data-page="{{ i }}">{{ i }}</a>
                 </li>
             {% endfor %}
             {% if filter['page'] <= (((totalNames / per_page)|round(0, 'ceil')) - 4) %}
@@ -33,7 +33,7 @@
                     <span class="page-link">...</span>
                 </li>
                 <li class="page-item">
-                    <a href="#" class="page-link" onclick="reloadFilter('', {{ (totalNames / per_page)|round(0, 'ceil') }});">
+                    <a href="#" class="page-link" data-page="{{ (totalNames / per_page)|round(0, 'ceil') }}">
                         {{ (totalNames / per_page)|round(0, 'ceil') }}
                     </a>
                 </li>
@@ -43,7 +43,7 @@
             {% if filter['page'] == ((totalNames / per_page)|round(0, 'ceil')) or not totalNames %}
                 <span class="page-link" aria-label="{{ 'next'|translateLocale|mbUcfirst }}"><span class="page-word">{{ 'next'|translateLocale|mbUcfirst }}</span><span class="page-arrow" aria-hidden="true">›</span></span>
             {% else %}
-                <a href="#" class="page-link" onclick="reloadFilter('', {{ filter['page'] + 1 }});" aria-label="{{ 'next'|translateLocale|mbUcfirst }}"><span class="page-word">{{ 'next'|translateLocale|mbUcfirst }}</span><span class="page-arrow" aria-hidden="true">›</span></a>
+                <a href="#" class="page-link" data-page="{{ filter['page'] + 1 }}" aria-label="{{ 'next'|translateLocale|mbUcfirst }}"><span class="page-word">{{ 'next'|translateLocale|mbUcfirst }}</span><span class="page-arrow" aria-hidden="true">›</span></a>
             {% endif %}
         </li>
     </ul>

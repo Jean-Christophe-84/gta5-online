@@ -45,9 +45,9 @@
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" onclick="formBountyTarget();">{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-click="formBountyTarget">{{ 'validate'|translateLocale|mbUcfirst }}</button>
                             {% if is_granted('BOUNTY_TARGET_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm onclick="deleteBountyTarget();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-danger" data-delete-confirm data-click="deleteBountyTarget">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -59,207 +59,19 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('addBountyTarget'), {content: "{{ 'add_a_bounty_target'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            showLoader();
-
-            fetch('{{ path('filter_bounty-target') }}?search=&page=' + {{ filter['page'] }})
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkBountyTargets(data.bountyTargets);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function reloadFilter(urlOrder = '', page = null) {
-            showLoader();
-
-            let urlPage = (page !== null) ? '&page=' + page : '&page=' + {{ filter['page'] }};
-
-            fetch('{{ path('filter_bounty-target') }}?search=' + encodeURIComponent(filterSearch.value) + urlPage + urlOrder)
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkBountyTargets(data.bountyTargets);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-        checkBountyTargets({{ bountyTargets|json_encode|raw }});
-
-        function checkFilter() {
-            filterSearch  = document.getElementById('filterSearch');
-            reloadTimerId = null;
-
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter();
-                }, 500);
-            });
-        }
-
-        function checkBountyTargets(bountyTargets) {
-            bountyTargets.forEach(bountyTarget => {
-                tippy(document.getElementById('formBountyTarget_' + bountyTarget.id), {content: '{{ 'edit_the_bounty_target'|translateLocale|mbUcfirst|e('js') }} "' + bountyTarget.name + '"'});
-                {% if is_granted('BOUNTY_TARGET_DELETE') %}
-                    tippy(document.getElementById('deleteBountyTarget_' + bountyTarget.id), {content: '{{ 'delete_the_bounty_target'|translateLocale|mbUcfirst|e('js') }} "' + bountyTarget.name + '"'});
-                {% endif %}
-            });
-        }
-
-        {% if is_granted('BOUNTY_TARGET_DONE') %}
-            function editBountyTarget(bountyTargetId) {
-                showLoader();
-
-                let done = document.getElementById('bountyTargetDone_' + bountyTargetId);
-
-                postRequest('{{ path('update_bounty-target') }}?bountyTargetId=' + bountyTargetId + '&done=' + (done.checked ? 1 : 0))
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        refreshList(data);
-                        checkFilter();
-                        checkBountyTargets(data.bountyTargets);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        function formBountyTarget() {
-            showLoader();
-
-            let name            = document.querySelector('#bountyTargetModal').querySelector('input[name="name"]');
-            let bountyMissionId = document.querySelector('#bountyTargetModal').querySelector('select[name="bountyMissionId"]');
-            let mostWanted      = document.querySelector('#bountyTargetModal').querySelector('input[name="mostWanted"]');
-            let done            = document.querySelector('#bountyTargetModal').querySelector('input[name="done"]');
-            let bountyTargetId  = document.querySelector('#bountyTargetModal').querySelector('input[name="id"]');
-
-            document.querySelector('#bountyTargetModal').querySelector('#error_name').classList.remove('show');
-
-            if (!name.value) {
-                document.querySelector('#bountyTargetModal').querySelector('#error_name').classList.add('show');
-
-                hideLoader();
-            } else {
-                postRequest('{{ path('form_bounty-target') }}'
-                    + '?name=' + encodeURIComponent(name.value)
-                    + '&bountyMissionId=' + bountyMissionId.value
-                    + '&mostWanted=' + (mostWanted.checked ? 1 : 0)
-                    + '&done=' + (done && done.checked ? 1 : 0)
-                    + '&bountyTargetId=' + bountyTargetId.value
-                )
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#bountyTargetModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkBountyTargets(data.bountyTargets);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        }
-
-        {% if is_granted('BOUNTY_TARGET_DELETE') %}
-            function deleteBountyTarget() {
-                showLoader();
-
-                postRequest('{{ path('delete_bounty-target') }}?bountyTargetId=' + document.querySelector('#bountyTargetModal').querySelector('input[name="id"]').value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#bountyTargetModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkBountyTargets(data.bountyTargets);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        document.addEventListener("click", (event) => {
-            const opener = event.target.closest("[data-modal-open]");
-
-            if (!opener) return;
-
-            showLoader();
-
-            const id         = opener.getAttribute("data-bounty-target-id") ?? '';
-            const modal      = document.querySelector(opener.getAttribute("data-modal-open"));
-            const deleteMode = opener.hasAttribute("data-delete");
-
-            openModal(modal);
-
-            if (deleteMode) {
-                modal.querySelector('#bountyTargetModalTitle').textContent = '{{ 'delete_the_bounty_target'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-bounty-target-name") + '"';
-            } else if (id) {
-                modal.querySelector('#bountyTargetModalTitle').textContent = '{{ 'edit_the_bounty_target'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-bounty-target-name") + '"';
-            } else {
-                modal.querySelector('#bountyTargetModalTitle').textContent = '{{ 'add_a_bounty_target'|translateLocale|mbUcfirst|e('js') }}';
-            }
-
-            fetch('{{ path('get_bounty-target') }}?bountyTargetId=' + id + (deleteMode ? '&delete=1' : ''))
-            .then(response => response.json())
-            .then(data => {
-                modal.querySelector('.modal-body').innerHTML = data.template;
-                new TomSelect("#bountyMissionId", { allowEmptyOption: true, maxOptions: null });
-                setDeleteMode(modal, deleteMode, data.deletable);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        });
-    </script>
+    <script type="application/json" id="bounty-target-config">{{ {
+        canDelete: is_granted('BOUNTY_TARGET_DELETE'),
+        labels: {
+            addABountyTarget: 'add_a_bounty_target'|translateLocale|mbUcfirst,
+            deleteTheBountyTarget: 'delete_the_bounty_target'|translateLocale|mbUcfirst,
+            editTheBountyTarget: 'edit_the_bounty_target'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        bountyTargets: bountyTargets,
+        page: filter['page'],
+        urls: {delete: path('delete_bounty-target'), filter: path('filter_bounty-target'), form: path('form_bounty-target'), get: path('get_bounty-target'), update: path('update_bounty-target')}
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/bounty-target.js') }}"></script>
 {% endblock %}

@@ -39,9 +39,9 @@
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" onclick="formPropertyAcquisition();">{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-click="formPropertyAcquisition">{{ 'validate'|translateLocale|mbUcfirst }}</button>
                             {% if is_granted('PROPERTY_ACQUISITION_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm onclick="deletePropertyAcquisition();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-danger" data-delete-confirm data-click="deletePropertyAcquisition">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -53,172 +53,19 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('addPropertyAcquisition'), {content: "{{ 'add_a_property_acquisition'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            showLoader();
-
-            fetch('{{ path('filter_property-acquisition') }}?search=&page=' + {{ filter['page'] }})
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkPropertyAcquisitions(data.propertyAcquisitions);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function reloadFilter(urlOrder = '', page = null) {
-            showLoader();
-
-            let urlPage = (page !== null) ? '&page=' + page : '&page=' + {{ filter['page'] }};
-
-            fetch('{{ path('filter_property-acquisition') }}?search=' + encodeURIComponent(filterSearch.value) + urlPage + urlOrder)
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkPropertyAcquisitions(data.propertyAcquisitions);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-        checkPropertyAcquisitions({{ propertyAcquisitions|json_encode|raw }});
-
-        function checkFilter() {
-            filterSearch  = document.getElementById('filterSearch');
-            reloadTimerId = null;
-
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter();
-                }, 500);
-            });
-        }
-
-        function checkPropertyAcquisitions(propertyAcquisitions) {
-            propertyAcquisitions.forEach(propertyAcquisition => {
-                tippy(document.getElementById('formPropertyAcquisition_' + propertyAcquisition.id), {content: '{{ 'edit_the_property_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + propertyAcquisition.name + '"'});
-                {% if is_granted('PROPERTY_ACQUISITION_DELETE') %}
-                    tippy(document.getElementById('deletePropertyAcquisition_' + propertyAcquisition.id), {content: '{{ 'delete_the_property_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + propertyAcquisition.name + '"'});
-                {% endif %}
-            });
-        }
-
-        function formPropertyAcquisition() {
-            showLoader();
-
-            let name                  = document.querySelector('#propertyAcquisitionModal').querySelector('input[name="name"]');
-            let propertyAcquisitionId = document.querySelector('#propertyAcquisitionModal').querySelector('input[name="id"]');
-            let promotion             = document.querySelector('#propertyAcquisitionModal').querySelector('input[name="promotion"]');
-
-            if (!name.value) {
-                document.querySelector('#propertyAcquisitionModal').querySelector('#error_name').classList.add('show');
-
-                hideLoader();
-            } else {
-                postRequest('{{ path('form_property-acquisition') }}?name=' + encodeURIComponent(name.value) + '&propertyAcquisitionId=' + propertyAcquisitionId.value
-                    + '&promotion=' + (promotion.checked ? 1 : 0)
-                )
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#propertyAcquisitionModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkPropertyAcquisitions(data.propertyAcquisitions);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        }
-
-        {% if is_granted('PROPERTY_ACQUISITION_DELETE') %}
-            function deletePropertyAcquisition() {
-                showLoader();
-
-                postRequest('{{ path('delete_property-acquisition') }}?propertyAcquisitionId=' + document.querySelector('#propertyAcquisitionModal').querySelector('input[name="id"]').value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#propertyAcquisitionModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkPropertyAcquisitions(data.propertyAcquisitions);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        document.addEventListener("click", (event) => {
-            const opener = event.target.closest("[data-modal-open]");
-
-            if (!opener) return;
-
-            showLoader();
-
-            const id         = opener.getAttribute("data-property-acquisition-id") ?? '';
-            const modal      = document.querySelector(opener.getAttribute("data-modal-open"));
-            const deleteMode = opener.hasAttribute("data-delete");
-
-            openModal(modal);
-
-            if (deleteMode) {
-                modal.querySelector('#propertyAcquisitionModalTitle').textContent = '{{ 'delete_the_property_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-property-acquisition-name") + '"';
-            } else if (id) {
-                modal.querySelector('#propertyAcquisitionModalTitle').textContent = '{{ 'edit_the_property_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-property-acquisition-name") + '"';
-            } else {
-                modal.querySelector('#propertyAcquisitionModalTitle').textContent = '{{ 'add_a_property_acquisition'|translateLocale|mbUcfirst|e('js') }}';
-            }
-
-            fetch('{{ path('get_property-acquisition') }}?propertyAcquisitionId=' + id + (deleteMode ? '&delete=1' : ''))
-            .then(response => response.json())
-            .then(data => {
-                modal.querySelector('.modal-body').innerHTML = data.template;
-                setDeleteMode(modal, deleteMode, data.deletable);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        });
-    </script>
+    <script type="application/json" id="property-acquisition-config">{{ {
+        canDelete: is_granted('PROPERTY_ACQUISITION_DELETE'),
+        labels: {
+            addAPropertyAcquisition: 'add_a_property_acquisition'|translateLocale|mbUcfirst,
+            deleteThePropertyAcquisition: 'delete_the_property_acquisition'|translateLocale|mbUcfirst,
+            editThePropertyAcquisition: 'edit_the_property_acquisition'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        page: filter['page'],
+        propertyAcquisitions: propertyAcquisitions,
+        urls: {delete: path('delete_property-acquisition'), filter: path('filter_property-acquisition'), form: path('form_property-acquisition'), get: path('get_property-acquisition')}
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/property-acquisition.js') }}"></script>
 {% endblock %}

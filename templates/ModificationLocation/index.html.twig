@@ -39,9 +39,9 @@
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" onclick="formModificationLocation();">{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-click="formModificationLocation">{{ 'validate'|translateLocale|mbUcfirst }}</button>
                             {% if is_granted('MODIFICATION_LOCATION_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm onclick="deleteModificationLocation();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-danger" data-delete-confirm data-click="deleteModificationLocation">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -53,169 +53,19 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('addModificationLocation'), {content: "{{ 'add_a_modification_location'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            showLoader();
-
-            fetch('{{ path('filter_modification-location') }}?search=&page=' + {{ filter['page'] }})
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkModificationLocations(data.modificationLocations);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function reloadFilter(urlOrder = '', page = null) {
-            showLoader();
-
-            let urlPage = (page !== null) ? '&page=' + page : '&page=' + {{ filter['page'] }};
-
-            fetch('{{ path('filter_modification-location') }}?search=' + encodeURIComponent(filterSearch.value) + urlPage + urlOrder)
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkModificationLocations(data.modificationLocations);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-        checkModificationLocations({{ modificationLocations|json_encode|raw }});
-
-        function checkFilter() {
-            filterSearch  = document.getElementById('filterSearch');
-            reloadTimerId = null;
-
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter();
-                }, 500);
-            });
-        }
-
-        function checkModificationLocations(modificationLocations) {
-            modificationLocations.forEach(modificationLocation => {
-                tippy(document.getElementById('formModificationLocation_' + modificationLocation.id), {content: '{{ 'edit_the_modification_location'|translateLocale|mbUcfirst|e('js') }} "' + modificationLocation.name + '"'});
-                {% if is_granted('MODIFICATION_LOCATION_DELETE') %}
-                    tippy(document.getElementById('deleteModificationLocation_' + modificationLocation.id), {content: '{{ 'delete_the_modification_location'|translateLocale|mbUcfirst|e('js') }} "' + modificationLocation.name + '"'});
-                {% endif %}
-            });
-        }
-
-        function formModificationLocation() {
-            showLoader();
-
-            let name                   = document.querySelector('#modificationLocationModal').querySelector('input[name="name"]');
-            let modificationLocationId = document.querySelector('#modificationLocationModal').querySelector('input[name="id"]');
-
-            if (!name.value) {
-                document.querySelector('#modificationLocationModal').querySelector('#error_name').classList.add('show');
-
-                hideLoader();
-            } else {
-                postRequest('{{ path('form_modification-location') }}?name=' + encodeURIComponent(name.value) + '&modificationLocationId=' + modificationLocationId.value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#modificationLocationModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkModificationLocations(data.modificationLocations);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        }
-
-        {% if is_granted('MODIFICATION_LOCATION_DELETE') %}
-            function deleteModificationLocation() {
-                showLoader();
-
-                postRequest('{{ path('delete_modification-location') }}?modificationLocationId=' + document.querySelector('#modificationLocationModal').querySelector('input[name="id"]').value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#modificationLocationModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkModificationLocations(data.modificationLocations);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        document.addEventListener("click", (event) => {
-            const opener = event.target.closest("[data-modal-open]");
-
-            if (!opener) return;
-
-            showLoader();
-
-            const id         = opener.getAttribute("data-modification-location-id") ?? '';
-            const modal      = document.querySelector(opener.getAttribute("data-modal-open"));
-            const deleteMode = opener.hasAttribute("data-delete");
-
-            openModal(modal);
-
-            if (deleteMode) {
-                modal.querySelector('#modificationLocationModalTitle').textContent = '{{ 'delete_the_modification_location'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-modification-location-name") + '"';
-            } else if (id) {
-                modal.querySelector('#modificationLocationModalTitle').textContent = '{{ 'edit_the_modification_location'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-modification-location-name") + '"';
-            } else {
-                modal.querySelector('#modificationLocationModalTitle').textContent = '{{ 'add_a_modification_location'|translateLocale|mbUcfirst|e('js') }}';
-            }
-
-            fetch('{{ path('get_modification-location') }}?modificationLocationId=' + id + (deleteMode ? '&delete=1' : ''))
-            .then(response => response.json())
-            .then(data => {
-                modal.querySelector('.modal-body').innerHTML = data.template;
-                setDeleteMode(modal, deleteMode, data.deletable);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        });
-    </script>
+    <script type="application/json" id="modification-location-config">{{ {
+        canDelete: is_granted('MODIFICATION_LOCATION_DELETE'),
+        labels: {
+            addAModificationLocation: 'add_a_modification_location'|translateLocale|mbUcfirst,
+            deleteTheModificationLocation: 'delete_the_modification_location'|translateLocale|mbUcfirst,
+            editTheModificationLocation: 'edit_the_modification_location'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        modificationLocations: modificationLocations,
+        page: filter['page'],
+        urls: {delete: path('delete_modification-location'), filter: path('filter_modification-location'), form: path('form_modification-location'), get: path('get_modification-location')}
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/modification-location.js') }}"></script>
 {% endblock %}

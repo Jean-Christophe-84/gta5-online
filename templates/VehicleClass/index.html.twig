@@ -39,9 +39,9 @@
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" onclick="formVehicleClass();">{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-click="formVehicleClass">{{ 'validate'|translateLocale|mbUcfirst }}</button>
                             {% if is_granted('VEHICLE_CLASS_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm onclick="deleteVehicleClass();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-danger" data-delete-confirm data-click="deleteVehicleClass">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -53,172 +53,19 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('addVehicleClass'), {content: "{{ 'add_a_vehicle_class'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            showLoader();
-
-            fetch('{{ path('filter_vehicle-class') }}?search=&page=' + {{ filter['page'] }})
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkVehicleClasses(data.vehicleClasses);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function reloadFilter(urlOrder = '', page = null) {
-            showLoader();
-
-            let urlPage = (page !== null) ? '&page=' + page : '&page=' + {{ filter['page'] }};
-
-            fetch('{{ path('filter_vehicle-class') }}?search=' + encodeURIComponent(filterSearch.value) + urlPage + urlOrder)
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkVehicleClasses(data.vehicleClasses);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-        checkVehicleClasses({{ vehicleClasses|json_encode|raw }});
-
-        function checkFilter() {
-            filterSearch  = document.getElementById('filterSearch');
-            reloadTimerId = null;
-
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter();
-                }, 500);
-            });
-        }
-
-        function checkVehicleClasses(vehicleClasses) {
-            vehicleClasses.forEach(vehicleClass => {
-                tippy(document.getElementById('formVehicleClass_' + vehicleClass.id), {content: '{{ 'edit_the_vehicle_class'|translateLocale|mbUcfirst|e('js') }} "' + vehicleClass.name + '"'});
-                {% if is_granted('VEHICLE_CLASS_DELETE') %}
-                    tippy(document.getElementById('deleteVehicleClass_' + vehicleClass.id), {content: '{{ 'delete_the_vehicle_class'|translateLocale|mbUcfirst|e('js') }} "' + vehicleClass.name + '"'});
-                {% endif %}
-            });
-        }
-
-        function formVehicleClass() {
-            showLoader();
-
-            let name                = document.querySelector('#vehicleClassModal').querySelector('input[name="name"]');
-            let vehicleClassId = document.querySelector('#vehicleClassModal').querySelector('input[name="id"]');
-            let bicycle           = document.querySelector('#vehicleClassModal').querySelector('input[name="bicycle"]');
-
-            if (!name.value) {
-                document.querySelector('#vehicleClassModal').querySelector('#error_name').classList.add('show');
-
-                hideLoader();
-            } else {
-                postRequest('{{ path('form_vehicle-class') }}?name=' + encodeURIComponent(name.value) + '&vehicleClassId=' + vehicleClassId.value
-                    + '&bicycle=' + (bicycle.checked ? 1 : 0)
-                )
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#vehicleClassModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkVehicleClasses(data.vehicleClasses);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        }
-
-        {% if is_granted('VEHICLE_CLASS_DELETE') %}
-            function deleteVehicleClass() {
-                showLoader();
-
-                postRequest('{{ path('delete_vehicle-class') }}?vehicleClassId=' + document.querySelector('#vehicleClassModal').querySelector('input[name="id"]').value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#vehicleClassModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkVehicleClasses(data.vehicleClasses);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        document.addEventListener("click", (event) => {
-            const opener = event.target.closest("[data-modal-open]");
-
-            if (!opener) return;
-
-            showLoader();
-
-            const id         = opener.getAttribute("data-vehicle-class-id") ?? '';
-            const modal      = document.querySelector(opener.getAttribute("data-modal-open"));
-            const deleteMode = opener.hasAttribute("data-delete");
-
-            openModal(modal);
-
-            if (deleteMode) {
-                modal.querySelector('#vehicleClassModalTitle').textContent = '{{ 'delete_the_vehicle_class'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-vehicle-class-name") + '"';
-            } else if (id) {
-                modal.querySelector('#vehicleClassModalTitle').textContent = '{{ 'edit_the_vehicle_class'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-vehicle-class-name") + '"';
-            } else {
-                modal.querySelector('#vehicleClassModalTitle').textContent = '{{ 'add_a_vehicle_class'|translateLocale|mbUcfirst|e('js') }}';
-            }
-
-            fetch('{{ path('get_vehicle-class') }}?vehicleClassId=' + id + (deleteMode ? '&delete=1' : ''))
-            .then(response => response.json())
-            .then(data => {
-                modal.querySelector('.modal-body').innerHTML = data.template;
-                setDeleteMode(modal, deleteMode, data.deletable);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        });
-    </script>
+    <script type="application/json" id="vehicle-class-config">{{ {
+        canDelete: is_granted('VEHICLE_CLASS_DELETE'),
+        labels: {
+            addAVehicleClass: 'add_a_vehicle_class'|translateLocale|mbUcfirst,
+            deleteTheVehicleClass: 'delete_the_vehicle_class'|translateLocale|mbUcfirst,
+            editTheVehicleClass: 'edit_the_vehicle_class'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        page: filter['page'],
+        urls: {delete: path('delete_vehicle-class'), filter: path('filter_vehicle-class'), form: path('form_vehicle-class'), get: path('get_vehicle-class')},
+        vehicleClasses: vehicleClasses
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/vehicle-class.js') }}"></script>
 {% endblock %}

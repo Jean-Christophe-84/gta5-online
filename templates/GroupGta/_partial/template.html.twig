@@ -1,12 +1,12 @@
 <table class="groupGtas">
     <thead>
         <tr>
-            <th role="button" data-sort-key="group_gta_locale-name" onclick="orderFilter(this, event);"
+            <th role="button" data-sort-key="group_gta_locale-name" data-sortable
                 {% if filter['order']['group_gta_locale-name'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['group_gta_locale-name']|lower }}"{% endif %}>
                 <div class="cell"><label>{{ 'name'|translateLocale|mbUcfirst }}</label></div>
                 {{ include('_partial/arrows.html.twig', {sortKey: 'group_gta_locale-name'}) }}
             </th>
-            <th role="button" data-sort-key="group_gta_locale-description" onclick="orderFilter(this, event);"
+            <th role="button" data-sort-key="group_gta_locale-description" data-sortable
                 {% if filter['order']['group_gta_locale-description'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['group_gta_locale-description']|lower }}"{% endif %}>
                 <div class="cell"><label>{{ 'description'|translateLocale|mbUcfirst }}</label></div>
                 {{ include('_partial/arrows.html.twig', {sortKey: 'group_gta_locale-description'}) }}

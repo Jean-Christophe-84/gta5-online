@@ -16,32 +16,4 @@
         </ul>
     </div>
 </div>
-<script type="text/javascript">
-    (function () {
-        const tips   = document.getElementById('tips');
-        const toggle = tips.querySelector('.tips__toggle');
-
-        function setOpen(open) {
-            tips.classList.toggle('is-open', open);
-            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        }
-
-        toggle.addEventListener('click', (event) => {
-            event.stopPropagation();
-            setOpen(!tips.classList.contains('is-open'));
-        });
-
-        document.addEventListener('click', (event) => {
-            if (!tips.contains(event.target)) {
-                setOpen(false);
-            }
-        });
-
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') {
-                setOpen(false);
-            }
-        });
-    })();
-</script>
 {% endif %}

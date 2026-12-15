@@ -1,12 +1,12 @@
 <table class="titleUpdates">
     <thead>
         <tr>
-            <th role="button" data-sort-key="title_update-name" onclick="orderFilter(this, event);"
+            <th role="button" data-sort-key="title_update-name" data-sortable
                 {% if filter['order']['title_update-name'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['title_update-name']|lower }}"{% endif %}>
                 <div class="cell"><label>{{ 'name'|translateLocale|mbUcfirst }}</label></div>
                 {{ include('_partial/arrows.html.twig', {sortKey: 'title_update-name'}) }}
             </th>
-            <th role="button" data-sort-key="title_update-release_date" onclick="orderFilter(this, event);"
+            <th role="button" data-sort-key="title_update-release_date" data-sortable
                 {% if filter['order']['title_update-release_date'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['title_update-release_date']|lower }}"{% endif %}>
                 <div class="cell"><label>{{ 'release_date'|translateLocale|mbUcfirst }}</label></div>
                 {{ include('_partial/arrows.html.twig', {sortKey: 'title_update-release_date'}) }}

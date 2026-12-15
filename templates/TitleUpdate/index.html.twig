@@ -39,9 +39,9 @@
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" onclick="formTitleUpdate();">{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-click="formTitleUpdate">{{ 'validate'|translateLocale|mbUcfirst }}</button>
                             {% if is_granted('TITLE_UPDATE_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm onclick="deleteTitleUpdate();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-danger" data-delete-confirm data-click="deleteTitleUpdate">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -53,183 +53,19 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('addTitleUpdate'), {content: "{{ 'add_a_title_update'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            showLoader();
-
-            fetch('{{ path('filter_title-update') }}?search=&page=' + {{ filter['page'] }})
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkTitleUpdates(data.titleUpdates);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function reloadFilter(urlOrder = '', page = null) {
-            showLoader();
-
-            let urlPage = (page !== null) ? '&page=' + page : '&page=' + {{ filter['page'] }};
-
-            fetch('{{ path('filter_title-update') }}?search=' + encodeURIComponent(filterSearch.value) + urlPage + urlOrder)
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkTitleUpdates(data.titleUpdates);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-        checkTitleUpdates({{ titleUpdates|json_encode|raw }});
-
-        function checkFilter() {
-            filterSearch  = document.getElementById('filterSearch');
-            reloadTimerId = null;
-
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter();
-                }, 500);
-            });
-        }
-
-        function checkTitleUpdates(titleUpdates) {
-            titleUpdates.forEach(titleUpdate => {
-                tippy(document.getElementById('formTitleUpdate_' + titleUpdate.id), {content: '{{ 'edit_the_title_update'|translateLocale|mbUcfirst|e('js') }} "' + titleUpdate.name + '"'});
-                {% if is_granted('TITLE_UPDATE_DELETE') %}
-                    tippy(document.getElementById('deleteTitleUpdate_' + titleUpdate.id), {content: '{{ 'delete_the_title_update'|translateLocale|mbUcfirst|e('js') }} "' + titleUpdate.name + '"'});
-                {% endif %}
-            });
-        }
-
-        function formTitleUpdate() {
-            showLoader();
-
-            let name          = document.querySelector('#titleUpdateModal').querySelector('input[name="name"]');
-            let releaseDate   = document.querySelector('#titleUpdateModal').querySelector('input[name="releaseDate"]');
-            let titleUpdateId = document.querySelector('#titleUpdateModal').querySelector('input[name="id"]');
-
-            document.querySelector('#titleUpdateModal').querySelector('#error_name').classList.remove('show');
-            document.querySelector('#titleUpdateModal').querySelector('#error_releaseDate').classList.remove('show');
-
-            if (!name.value || !releaseDate.value) {
-                if (!name.value) {
-                    document.querySelector('#titleUpdateModal').querySelector('#error_name').classList.add('show');
-                }
-
-                if (!releaseDate.value) {
-                    document.querySelector('#titleUpdateModal').querySelector('#error_releaseDate').classList.add('show');
-                }
-
-                hideLoader();
-            } else {
-                postRequest('{{ path('form_title-update') }}'
-                    + '?name=' + encodeURIComponent(name.value)
-                    + '&releaseDate=' + releaseDate.value
-                    + '&titleUpdateId=' + titleUpdateId.value
-                )
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#titleUpdateModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkTitleUpdates(data.titleUpdates);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        }
-
-        {% if is_granted('TITLE_UPDATE_DELETE') %}
-            function deleteTitleUpdate() {
-                showLoader();
-
-                postRequest('{{ path('delete_title-update') }}?titleUpdateId=' + document.querySelector('#titleUpdateModal').querySelector('input[name="id"]').value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#titleUpdateModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkTitleUpdates(data.titleUpdates);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        document.addEventListener("click", (event) => {
-            const opener = event.target.closest("[data-modal-open]");
-
-            if (!opener) return;
-
-            showLoader();
-
-            const id         = opener.getAttribute("data-title-update-id") ?? '';
-            const modal      = document.querySelector(opener.getAttribute("data-modal-open"));
-            const deleteMode = opener.hasAttribute("data-delete");
-
-            openModal(modal);
-
-            if (deleteMode) {
-                modal.querySelector('#titleUpdateModalTitle').textContent = '{{ 'delete_the_title_update'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-title-update-name") + '"';
-            } else if (id) {
-                modal.querySelector('#titleUpdateModalTitle').textContent = '{{ 'edit_the_title_update'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-title-update-name") + '"';
-            } else {
-                modal.querySelector('#titleUpdateModalTitle').textContent = '{{ 'add_a_title_update'|translateLocale|mbUcfirst|e('js') }}';
-            }
-
-            fetch('{{ path('get_title-update') }}?titleUpdateId=' + id + (deleteMode ? '&delete=1' : ''))
-            .then(response => response.json())
-            .then(data => {
-                modal.querySelector('.modal-body').innerHTML = data.template;
-                setDeleteMode(modal, deleteMode, data.deletable);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        });
-    </script>
+    <script type="application/json" id="title-update-config">{{ {
+        canDelete: is_granted('TITLE_UPDATE_DELETE'),
+        labels: {
+            addATitleUpdate: 'add_a_title_update'|translateLocale|mbUcfirst,
+            deleteTheTitleUpdate: 'delete_the_title_update'|translateLocale|mbUcfirst,
+            editTheTitleUpdate: 'edit_the_title_update'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        page: filter['page'],
+        titleUpdates: titleUpdates,
+        urls: {delete: path('delete_title-update'), filter: path('filter_title-update'), form: path('form_title-update'), get: path('get_title-update')}
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/title-update.js') }}"></script>
 {% endblock %}

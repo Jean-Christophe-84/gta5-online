@@ -124,11 +124,11 @@ class PageInteractionTest extends BrowserTestCase
     private function clickSortHeaders(Client $client, string $page): void
     {
         $sortKeys = $client->executeScript(
-            "return Array.from(document.querySelectorAll('th[data-sort-key][onclick]')).map(function (header) { return header.getAttribute('data-sort-key'); });"
+            "return Array.from(document.querySelectorAll('th[data-sort-key][data-sortable]')).map(function (header) { return header.getAttribute('data-sort-key'); });"
         );
 
         foreach (array_unique($sortKeys) as $sortKey) {
-            $client->executeScript("document.querySelector('th[data-sort-key=\"$sortKey\"][onclick]').click();");
+            $client->executeScript("document.querySelector('th[data-sort-key=\"$sortKey\"][data-sortable]').click();");
             usleep(200000);
             $this->waitForAjax($client, $page . ' tri ' . $sortKey);
             $this->assertNoErrorShown($client, $page . ' tri ' . $sortKey);

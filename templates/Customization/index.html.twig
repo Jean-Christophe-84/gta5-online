@@ -39,9 +39,9 @@
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" onclick="formCustomization();">{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-click="formCustomization">{{ 'validate'|translateLocale|mbUcfirst }}</button>
                             {% if is_granted('CUSTOMIZATION_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm onclick="deleteCustomization();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-danger" data-delete-confirm data-click="deleteCustomization">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -53,169 +53,19 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('addCustomization'), {content: "{{ 'add_a_weapon_customization'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            showLoader();
-
-            fetch('{{ path('filter_customization') }}?search=&page=' + {{ filter['page'] }})
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkCustomizations(data.customizations);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function reloadFilter(urlOrder = '', page = null) {
-            showLoader();
-
-            let urlPage = (page !== null) ? '&page=' + page : '&page=' + {{ filter['page'] }};
-
-            fetch('{{ path('filter_customization') }}?search=' + encodeURIComponent(filterSearch.value) + urlPage + urlOrder)
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkCustomizations(data.customizations);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-        checkCustomizations({{ customizations|json_encode|raw }});
-
-        function checkFilter() {
-            filterSearch  = document.getElementById('filterSearch');
-            reloadTimerId = null;
-
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter();
-                }, 500);
-            });
-        }
-
-        function checkCustomizations(customizations) {
-            customizations.forEach(customization => {
-                tippy(document.getElementById('formCustomization_' + customization.id), {content: '{{ 'edit_the_weapon_customization'|translateLocale|mbUcfirst|e('js') }} "' + customization.name + '"'});
-                {% if is_granted('CUSTOMIZATION_DELETE') %}
-                    tippy(document.getElementById('deleteCustomization_' + customization.id), {content: '{{ 'delete_the_weapon_customization'|translateLocale|mbUcfirst|e('js') }} "' + customization.name + '"'});
-                {% endif %}
-            });
-        }
-
-        function formCustomization() {
-            showLoader();
-
-            let name            = document.querySelector('#customizationModal').querySelector('input[name="name"]');
-            let customizationId = document.querySelector('#customizationModal').querySelector('input[name="id"]');
-
-            if (!name.value) {
-                document.querySelector('#customizationModal').querySelector('#error_name').classList.add('show');
-
-                hideLoader();
-            } else {
-                postRequest('{{ path('form_customization') }}?name=' + encodeURIComponent(name.value) + '&customizationId=' + customizationId.value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#customizationModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkCustomizations(data.customizations);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        }
-
-        {% if is_granted('CUSTOMIZATION_DELETE') %}
-            function deleteCustomization() {
-                showLoader();
-
-                postRequest('{{ path('delete_customization') }}?customizationId=' + document.querySelector('#customizationModal').querySelector('input[name="id"]').value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#customizationModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkCustomizations(data.customizations);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        document.addEventListener("click", (event) => {
-            const opener = event.target.closest("[data-modal-open]");
-
-            if (!opener) return;
-
-            showLoader();
-
-            const id         = opener.getAttribute("data-customization-id") ?? '';
-            const modal      = document.querySelector(opener.getAttribute("data-modal-open"));
-            const deleteMode = opener.hasAttribute("data-delete");
-
-            openModal(modal);
-
-            if (deleteMode) {
-                modal.querySelector('#customizationModalTitle').textContent = '{{ 'delete_the_weapon_customization'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-customization-name") + '"';
-            } else if (id) {
-                modal.querySelector('#customizationModalTitle').textContent = '{{ 'edit_the_weapon_customization'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-customization-name") + '"';
-            } else {
-                modal.querySelector('#customizationModalTitle').textContent = '{{ 'add_a_weapon_customization'|translateLocale|mbUcfirst|e('js') }}';
-            }
-
-            fetch('{{ path('get_customization') }}?customizationId=' + id + (deleteMode ? '&delete=1' : ''))
-            .then(response => response.json())
-            .then(data => {
-                modal.querySelector('.modal-body').innerHTML = data.template;
-                setDeleteMode(modal, deleteMode, data.deletable);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        });
-    </script>
+    <script type="application/json" id="customization-config">{{ {
+        canDelete: is_granted('CUSTOMIZATION_DELETE'),
+        labels: {
+            addAWeaponCustomization: 'add_a_weapon_customization'|translateLocale|mbUcfirst,
+            deleteTheWeaponCustomization: 'delete_the_weapon_customization'|translateLocale|mbUcfirst,
+            editTheWeaponCustomization: 'edit_the_weapon_customization'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        customizations: customizations,
+        page: filter['page'],
+        urls: {delete: path('delete_customization'), filter: path('filter_customization'), form: path('form_customization'), get: path('get_customization')}
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/customization.js') }}"></script>
 {% endblock %}

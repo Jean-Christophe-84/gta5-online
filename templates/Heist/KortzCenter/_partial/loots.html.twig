@@ -3,7 +3,7 @@
         <tr>
             <th colspan="12">
                 <div class="resetHeistKortzCenter">
-                    <a onclick="resetHeistKortzCenter();" class="btn btn-danger" id="resetHeistKortzCenter"
+                    <a data-click="resetHeistKortzCenter" class="btn btn-danger" id="resetHeistKortzCenter"
                         {% if not (heistKortzCenter.firstTimeInWeek is not same as(null) or heistKortzCenter.difficulty is not same as(null)
                             or heistKortzCenter.material is not same as(null) or heistKortzCenter.mainLoot is not same as(null)
                             or heistKortzCenter.weapon is not same as(null) or heistKortzCenter.vehicle is not same as(null))

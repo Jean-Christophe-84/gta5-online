@@ -26,7 +26,7 @@
             <label class="form-label required" for="deleteAccountPassword">{{ 'password'|translateLocale|mbUcfirst }}</label>
             <input type="password" id="deleteAccountPassword" autocomplete="current-password" maxlength="255" class="form-input" />
         </div>
-        <button type="button" class="btn btn-danger" onclick="deleteAccount();">{{ 'delete_my_account'|translateLocale|mbUcfirst }}</button>
+        <button type="button" class="btn btn-danger" data-click="deleteAccount">{{ 'delete_my_account'|translateLocale|mbUcfirst }}</button>
 
         <p><a href="{{ path('homepage') }}">{{ 'back_to_the_homepage'|translateLocale|mbUcfirst }}</a></p>
     </div>
@@ -34,26 +34,11 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        function deleteAccount() {
-            showLoader();
-
-            postRequest('{{ path('delete_account_user') }}?password=' + encodeURIComponent(document.getElementById('deleteAccountPassword').value))
-            .then(response => response.json())
-            .then(data => {
-                showAlert(data.success, data.message);
-
-                if (data.success === true) {
-                    window.location.href = data.redirect;
-                }
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-    </script>
+    <script type="application/json" id="account-config">{{ {
+        labels: {
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.'
+        },
+        urls: {deleteAccount: path('delete_account_user')}
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/account.js') }}"></script>
 {% endblock %}

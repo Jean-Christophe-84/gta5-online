@@ -1,12 +1,12 @@
 <table class="vehicleClasses">
     <thead>
         <tr>
-            <th role="button" data-sort-key="vehicle_class_locale-name" onclick="orderFilter(this, event);"
+            <th role="button" data-sort-key="vehicle_class_locale-name" data-sortable
                 {% if filter['order']['vehicle_class_locale-name'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['vehicle_class_locale-name']|lower }}"{% endif %}>
                 <div class="cell"><label>{{ 'name'|translateLocale|mbUcfirst }}</label></div>
                 {{ include('_partial/arrows.html.twig', {sortKey: 'vehicle_class_locale-name'}) }}
             </th>
-            <th role="button" data-sort-key="vehicle_class-bicycle" onclick="orderFilter(this, event);"
+            <th role="button" data-sort-key="vehicle_class-bicycle" data-sortable
                 {% if filter['order']['vehicle_class-bicycle'] is defined %} class="is-sorted" data-sort-dir="{{ filter['order']['vehicle_class-bicycle']|lower }}"{% endif %}>
                 <div class="cell"><label>{{ 'bicycle'|translateLocale|mbUcfirst }}</label></div>
                 {{ include('_partial/arrows.html.twig', {sortKey: 'vehicle_class-bicycle'}) }}

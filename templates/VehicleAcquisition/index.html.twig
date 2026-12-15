@@ -39,9 +39,9 @@
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" onclick="formVehicleAcquisition();">{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-click="formVehicleAcquisition">{{ 'validate'|translateLocale|mbUcfirst }}</button>
                             {% if is_granted('VEHICLE_ACQUISITION_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm onclick="deleteVehicleAcquisition();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-danger" data-delete-confirm data-click="deleteVehicleAcquisition">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -53,174 +53,19 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('addVehicleAcquisition'), {content: "{{ 'add_a_vehicle_acquisition'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            showLoader();
-
-            fetch('{{ path('filter_vehicle-acquisition') }}?search=&page=' + {{ filter['page'] }})
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkVehicleAcquisitions(data.vehicleAcquisitions);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function reloadFilter(urlOrder = '', page = null) {
-            showLoader();
-
-            let urlPage = (page !== null) ? '&page=' + page : '&page=' + {{ filter['page'] }};
-
-            fetch('{{ path('filter_vehicle-acquisition') }}?search=' + encodeURIComponent(filterSearch.value) + urlPage + urlOrder)
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkVehicleAcquisitions(data.vehicleAcquisitions);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-        checkVehicleAcquisitions({{ vehicleAcquisitions|json_encode|raw }});
-
-        function checkFilter() {
-            filterSearch  = document.getElementById('filterSearch');
-            reloadTimerId = null;
-
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter();
-                }, 500);
-            });
-        }
-
-        function checkVehicleAcquisitions(vehicleAcquisitions) {
-            vehicleAcquisitions.forEach(vehicleAcquisition => {
-                tippy(document.getElementById('formVehicleAcquisition_' + vehicleAcquisition.id), {content: '{{ 'edit_the_vehicle_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + vehicleAcquisition.name + '"'});
-                {% if is_granted('VEHICLE_ACQUISITION_DELETE') %}
-                    tippy(document.getElementById('deleteVehicleAcquisition_' + vehicleAcquisition.id), {content: '{{ 'delete_the_vehicle_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + vehicleAcquisition.name + '"'});
-                {% endif %}
-            });
-        }
-
-        function formVehicleAcquisition() {
-            showLoader();
-
-            let name                 = document.querySelector('#vehicleAcquisitionModal').querySelector('input[name="name"]');
-            let vehicleAcquisitionId = document.querySelector('#vehicleAcquisitionModal').querySelector('input[name="id"]');
-            let promotion            = document.querySelector('#vehicleAcquisitionModal').querySelector('input[name="promotion"]');
-            let acquirable           = document.querySelector('#vehicleAcquisitionModal').querySelector('input[name="acquirable"]');
-            let available            = document.querySelector('#vehicleAcquisitionModal').querySelector('input[name="available"]');
-
-            if (!name.value) {
-                document.querySelector('#vehicleAcquisitionModal').querySelector('#error_name').classList.add('show');
-
-                hideLoader();
-            } else {
-                postRequest('{{ path('form_vehicle-acquisition') }}?name=' + encodeURIComponent(name.value) + '&vehicleAcquisitionId=' + vehicleAcquisitionId.value
-                    + '&acquirable=' + (acquirable.checked ? 1 : 0) + '&available=' + (available.checked ? 1 : 0) + '&promotion=' + (promotion.checked ? 1 : 0)
-                )
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#vehicleAcquisitionModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkVehicleAcquisitions(data.vehicleAcquisitions);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        }
-
-        {% if is_granted('VEHICLE_ACQUISITION_DELETE') %}
-            function deleteVehicleAcquisition() {
-                showLoader();
-
-                postRequest('{{ path('delete_vehicle-acquisition') }}?vehicleAcquisitionId=' + document.querySelector('#vehicleAcquisitionModal').querySelector('input[name="id"]').value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#vehicleAcquisitionModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkVehicleAcquisitions(data.vehicleAcquisitions);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        document.addEventListener("click", (event) => {
-            const opener = event.target.closest("[data-modal-open]");
-
-            if (!opener) return;
-
-            showLoader();
-
-            const id         = opener.getAttribute("data-vehicle-acquisition-id") ?? '';
-            const modal      = document.querySelector(opener.getAttribute("data-modal-open"));
-            const deleteMode = opener.hasAttribute("data-delete");
-
-            openModal(modal);
-
-            if (deleteMode) {
-                modal.querySelector('#vehicleAcquisitionModalTitle').textContent = '{{ 'delete_the_vehicle_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-vehicle-acquisition-name") + '"';
-            } else if (id) {
-                modal.querySelector('#vehicleAcquisitionModalTitle').textContent = '{{ 'edit_the_vehicle_acquisition'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-vehicle-acquisition-name") + '"';
-            } else {
-                modal.querySelector('#vehicleAcquisitionModalTitle').textContent = '{{ 'add_a_vehicle_acquisition'|translateLocale|mbUcfirst|e('js') }}';
-            }
-
-            fetch('{{ path('get_vehicle-acquisition') }}?vehicleAcquisitionId=' + id + (deleteMode ? '&delete=1' : ''))
-            .then(response => response.json())
-            .then(data => {
-                modal.querySelector('.modal-body').innerHTML = data.template;
-                setDeleteMode(modal, deleteMode, data.deletable);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        });
-    </script>
+    <script type="application/json" id="vehicle-acquisition-config">{{ {
+        canDelete: is_granted('VEHICLE_ACQUISITION_DELETE'),
+        labels: {
+            addAVehicleAcquisition: 'add_a_vehicle_acquisition'|translateLocale|mbUcfirst,
+            deleteTheVehicleAcquisition: 'delete_the_vehicle_acquisition'|translateLocale|mbUcfirst,
+            editTheVehicleAcquisition: 'edit_the_vehicle_acquisition'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        page: filter['page'],
+        urls: {delete: path('delete_vehicle-acquisition'), filter: path('filter_vehicle-acquisition'), form: path('form_vehicle-acquisition'), get: path('get_vehicle-acquisition')},
+        vehicleAcquisitions: vehicleAcquisitions
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/vehicle-acquisition.js') }}"></script>
 {% endblock %}

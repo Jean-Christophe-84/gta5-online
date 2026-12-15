@@ -39,9 +39,9 @@
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" onclick="formPropertyType();">{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-click="formPropertyType">{{ 'validate'|translateLocale|mbUcfirst }}</button>
                             {% if is_granted('PROPERTY_TYPE_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm onclick="deletePropertyType();">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                                <button class="btn btn-danger" data-delete-confirm data-click="deletePropertyType">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -53,198 +53,19 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
-        tippy(document.getElementById('returnMenu'), {content: "{{ 'return_to_main_menu'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('addPropertyType'), {content: "{{ 'add_a_property_type'|translateLocale|mbUcfirst|e('js') }}"});
-        tippy(document.getElementById('removeAllFilters'), {content: "{{ 'remove_all_filters'|translateLocale|mbUcfirst|e('js') }}"});
-
-        let filterStorageLocationIds;
-        let filterSearch;
-        let reloadTimerId;
-
-        function removeAllFilters() {
-            showLoader();
-
-            fetch('{{ path('filter_property-type') }}?search=&page=' + {{ filter['page'] }})
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkPropertyTypes(data.propertyTypes);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        function reloadFilter(urlOrder = '', page = null) {
-            showLoader();
-
-            let urlStorageLocationIds = '';
-            let urlPage               = (page !== null) ? '&page=' + page : '&page=' + {{ filter['page'] }};
-
-            if (filterStorageLocationIds) {
-                filterStorageLocationIds.tomselect.items.forEach(storageLocationId => {
-                    urlStorageLocationIds += '&storageLocationIds[]=' + storageLocationId;
-                });
-            }
-
-            fetch('{{ path('filter_property-type') }}?search=' + encodeURIComponent(filterSearch.value) + urlStorageLocationIds + urlPage + urlOrder)
-            .then(response => response.json())
-            .then(data => {
-                refreshList(data);
-                checkFilter();
-                checkPropertyTypes(data.propertyTypes);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        }
-
-        checkFilter();
-        checkPropertyTypes({{ propertyTypes|json_encode|raw }});
-
-        function checkFilter() {
-            filterStorageLocationIds = document.getElementById('filterStorageLocationIds');
-            filterSearch             = document.getElementById('filterSearch');
-            reloadTimerId            = null;
-
-            new TomSelect("#filterStorageLocationIds", { maxOptions: null, plugins: ['remove_button'] });
-
-            filterStorageLocationIds.addEventListener('change', () => {
-                reloadFilter();
-            });
-            filterSearch.addEventListener("input", () => {
-                clearTimeout(reloadTimerId);
-                reloadTimerId = setTimeout(() => {
-                    reloadFilter();
-                }, 500);
-            });
-        }
-
-        function checkPropertyTypes(propertyTypes) {
-            propertyTypes.forEach(propertyType => {
-                tippy(document.getElementById('formPropertyType_' + propertyType.id), {content: '{{ 'edit_the_property_type'|translateLocale|mbUcfirst|e('js') }} "' + propertyType.name + '"'});
-                {% if is_granted('PROPERTY_TYPE_DELETE') %}
-                    tippy(document.getElementById('deletePropertyType_' + propertyType.id), {content: '{{ 'delete_the_property_type'|translateLocale|mbUcfirst|e('js') }} "' + propertyType.name + '"'});
-                {% endif %}
-            });
-        }
-
-        function formPropertyType() {
-            showLoader();
-
-            let name               = document.querySelector('#propertyTypeModal').querySelector('input[name="name"]');
-            let storageLocationIds = document.querySelector('#propertyTypeModal').querySelector('select[name="storageLocationIds[]"]');
-            let propertyTypeId     = document.querySelector('#propertyTypeModal').querySelector('input[name="id"]');
-
-            document.querySelector('#propertyTypeModal').querySelector('#error_name').classList.remove('show');
-
-            if (!name.value) {
-                document.querySelector('#propertyTypeModal').querySelector('#error_name').classList.add('show');
-
-                hideLoader();
-            } else {
-                let urlStorageLocationIds = '';
-
-                if (storageLocationIds) {
-                    storageLocationIds.tomselect.items.forEach(storageLocationId => {
-                        urlStorageLocationIds += '&storageLocationIds[]=' + storageLocationId;
-                    });
-                }
-                postRequest('{{ path('form_property-type') }}'
-                    + '?name=' + encodeURIComponent(name.value)
-                    + urlStorageLocationIds
-                    + '&propertyTypeId=' + propertyTypeId.value
-                )
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#propertyTypeModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkPropertyTypes(data.propertyTypes);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        }
-
-        {% if is_granted('PROPERTY_TYPE_DELETE') %}
-            function deletePropertyType() {
-                showLoader();
-
-                postRequest('{{ path('delete_property-type') }}?propertyTypeId=' + document.querySelector('#propertyTypeModal').querySelector('input[name="id"]').value)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success === true) {
-                        closeModal(document.querySelector('#propertyTypeModal'));
-                        refreshList(data);
-                        checkFilter();
-                        checkPropertyTypes(data.propertyTypes);
-                    }
-                    showAlert(data.success, data.message);
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-                })
-                .finally(() => {
-                    hideLoader();
-                });
-            }
-        {% endif %}
-
-        document.addEventListener("click", (event) => {
-            const opener = event.target.closest("[data-modal-open]");
-
-            if (!opener) return;
-
-            showLoader();
-
-            const id         = opener.getAttribute("data-property-type-id") ?? '';
-            const modal      = document.querySelector(opener.getAttribute("data-modal-open"));
-            const deleteMode = opener.hasAttribute("data-delete");
-
-            openModal(modal);
-
-            if (deleteMode) {
-                modal.querySelector('#propertyTypeModalTitle').textContent = '{{ 'delete_the_property_type'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-property-type-name") + '"';
-            } else if (id) {
-                modal.querySelector('#propertyTypeModalTitle').textContent = '{{ 'edit_the_property_type'|translateLocale|mbUcfirst|e('js') }} "' + opener.getAttribute("data-property-type-name") + '"';
-            } else {
-                modal.querySelector('#propertyTypeModalTitle').textContent = '{{ 'add_a_property_type'|translateLocale|mbUcfirst|e('js') }}';
-            }
-
-            fetch('{{ path('get_property-type') }}?propertyTypeId=' + id + (deleteMode ? '&delete=1' : ''))
-            .then(response => response.json())
-            .then(data => {
-                modal.querySelector('.modal-body').innerHTML = data.template;
-                new TomSelect("#storageLocationIds", { maxOptions: null, plugins: ['remove_button'] });
-                setDeleteMode(modal, deleteMode, data.deletable);
-            })
-            .catch((error) => {
-                console.error(error);
-                showAlert(false, "{{ 'a_technical_error_occurred'|translateLocale|mbUcfirst|e('js') }}.");
-            })
-            .finally(() => {
-                hideLoader();
-            });
-        });
-    </script>
+    <script type="application/json" id="property-type-config">{{ {
+        canDelete: is_granted('PROPERTY_TYPE_DELETE'),
+        labels: {
+            addAPropertyType: 'add_a_property_type'|translateLocale|mbUcfirst,
+            deleteThePropertyType: 'delete_the_property_type'|translateLocale|mbUcfirst,
+            editThePropertyType: 'edit_the_property_type'|translateLocale|mbUcfirst,
+            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+            removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
+            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+        },
+        page: filter['page'],
+        propertyTypes: propertyTypes,
+        urls: {delete: path('delete_property-type'), filter: path('filter_property-type'), form: path('form_property-type'), get: path('get_property-type')}
+    }|json_encode|raw }}</script>
+    <script src="{{ asset('js/property-type.js') }}"></script>
 {% endblock %}
