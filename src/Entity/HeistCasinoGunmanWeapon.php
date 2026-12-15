@@ -23,7 +23,7 @@ class HeistCasinoGunmanWeapon
 
     #[ORM\Id]
     #[ORM\Column(nullable: false, enumType: HeistCasinoApproach::class)]
-    private ?HeistCasinoApproach $approach = null;
+    private HeistCasinoApproach $approach;
 
     #[ORM\Column(nullable: false, options: ['default' => 1])]
     private int $position;
@@ -57,7 +57,7 @@ class HeistCasinoGunmanWeapon
         return $this->approach;
     }
 
-    public function setApproach(?HeistCasinoApproach $approach): static
+    public function setApproach(HeistCasinoApproach $approach): static
     {
         $this->approach = $approach;
 

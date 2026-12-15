@@ -25,6 +25,7 @@ class HeistKortzCenterSecondaryLootName
     #[ORM\ManyToOne(inversedBy: 'heistKortzCenterSecondaryLootNames')]
     private HeistKortzCenterSecondaryLoot $heistKortzCenterSecondaryLoot;
 
+    /** @var Collection<int, HeistKortzCenterHeistKortzCenterSecondaryLoot> */
     #[ORM\OneToMany(targetEntity: HeistKortzCenterHeistKortzCenterSecondaryLoot::class, mappedBy: 'heistKortzCenterSecondaryLootName')]
     public Collection $heistKortzCenterHeistKortzCenterSecondaryLoots {
         get {
@@ -32,6 +33,7 @@ class HeistKortzCenterSecondaryLootName
         }
     }
 
+    /** @var Collection<int, HeistKortzCenterSecondaryLootNameLocale> */
     #[ORM\OneToMany(targetEntity: HeistKortzCenterSecondaryLootNameLocale::class, mappedBy: 'heistKortzCenterSecondaryLootName')]
     public Collection $heistKortzCenterSecondaryLootNameLocales {
         get {

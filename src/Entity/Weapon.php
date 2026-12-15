@@ -99,6 +99,7 @@ class Weapon
 
     public string $temp;
 
+    /** @var Collection<int, HeistCasinoGunmanWeapon> */
     #[ORM\OneToMany(targetEntity: HeistCasinoGunmanWeapon::class, mappedBy: 'weapon')]
     public Collection $heistCasinoGunmanWeapons {
         get {
@@ -106,6 +107,7 @@ class Weapon
         }
     }
 
+    /** @var Collection<int, WeaponCustomization> */
     #[ORM\OneToMany(targetEntity: WeaponCustomization::class, mappedBy: 'weapon')]
     public Collection $weaponCustomizations {
         get {
@@ -113,6 +115,7 @@ class Weapon
         }
     }
 
+    /** @var Collection<int, WeaponLocale> */
     #[ORM\OneToMany(targetEntity: WeaponLocale::class, mappedBy: 'weapon')]
     public Collection $weaponLocales {
         get {
@@ -120,6 +123,7 @@ class Weapon
         }
     }
 
+    /** @var Collection<int, WeaponUser> */
     #[ORM\OneToMany(targetEntity: WeaponUser::class, mappedBy: 'weapon')]
     public Collection $weaponUsers {
         get {
@@ -127,6 +131,7 @@ class Weapon
         }
     }
 
+    /** @var Collection<int, WeaponWeaponAcquisition> */
     #[ORM\OneToMany(targetEntity: WeaponWeaponAcquisition::class, mappedBy: 'weapon')]
     public Collection $weaponWeaponAcquisitions {
         get {
@@ -134,6 +139,7 @@ class Weapon
         }
     }
 
+    /** @var Collection<int, WeaponWeaponClass> */
     #[ORM\OneToMany(targetEntity: WeaponWeaponClass::class, mappedBy: 'weapon')]
     public Collection $weaponWeaponClasses {
         get {
@@ -141,6 +147,7 @@ class Weapon
         }
     }
 
+    /** @var Collection<int, WeaponWeapon> */
     #[ORM\OneToMany(targetEntity: WeaponWeapon::class, mappedBy: 'weaponOne')]
     public Collection $weaponWeaponOnes {
         get {
@@ -148,6 +155,7 @@ class Weapon
         }
     }
 
+    /** @var Collection<int, WeaponWeapon> */
     #[ORM\OneToMany(targetEntity: WeaponWeapon::class, mappedBy: 'weaponTwo')]
     public Collection $weaponWeaponTwos {
         get {

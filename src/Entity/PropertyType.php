@@ -28,6 +28,7 @@ class PropertyType
         }
     }
 
+    /** @var Collection<int, Business> */
     #[ORM\OneToMany(targetEntity: Business::class, mappedBy: 'propertyType')]
     public Collection $businesses {
         get {
@@ -35,6 +36,7 @@ class PropertyType
         }
     }
 
+    /** @var Collection<int, Property> */
     #[ORM\OneToMany(targetEntity: Property::class, mappedBy: 'propertyType')]
     public Collection $properties {
         get {
@@ -42,6 +44,7 @@ class PropertyType
         }
     }
 
+    /** @var Collection<int, PropertyTypeLocale> */
     #[ORM\OneToMany(targetEntity: PropertyTypeLocale::class, mappedBy: 'propertyType')]
     public Collection $propertyTypeLocales {
         get {
@@ -49,6 +52,7 @@ class PropertyType
         }
     }
 
+    /** @var Collection<int, PropertyTypeStorageLocation> */
     #[ORM\OneToMany(targetEntity: PropertyTypeStorageLocation::class, mappedBy: 'propertyType')]
     public Collection $propertyTypeStorageLocations {
         get {

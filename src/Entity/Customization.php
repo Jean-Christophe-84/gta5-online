@@ -28,6 +28,7 @@ class Customization
         }
     }
 
+    /** @var Collection<int, CustomizationLocale> */
     #[ORM\OneToMany(targetEntity: CustomizationLocale::class, mappedBy: 'customization')]
     public Collection $customizationLocales {
         get {
@@ -35,6 +36,7 @@ class Customization
         }
     }
 
+    /** @var Collection<int, WeaponCustomization> */
     #[ORM\OneToMany(targetEntity: WeaponCustomization::class, mappedBy: 'customization')]
     public Collection $weaponCustomizations {
         get {

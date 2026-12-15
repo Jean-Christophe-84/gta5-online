@@ -28,6 +28,7 @@ class Permission
     #[ORM\Column(length: 256, nullable: false)]
     private string $attribute;
 
+    /** @var Collection<int, PermissionGroupGta> */
     #[ORM\OneToMany(targetEntity: PermissionGroupGta::class, mappedBy: 'permission')]
     private Collection $permissionGroups {
         get {

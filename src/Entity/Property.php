@@ -78,6 +78,7 @@ class Property
 
     public string $temp;
 
+    /** @var Collection<int, PropertyLocale> */
     #[ORM\OneToMany(targetEntity: PropertyLocale::class, mappedBy: 'property')]
     public Collection $propertyLocales {
         get {
@@ -85,6 +86,7 @@ class Property
         }
     }
 
+    /** @var Collection<int, PropertyPropertyAcquisition> */
     #[ORM\OneToMany(targetEntity: PropertyPropertyAcquisition::class, mappedBy: 'property')]
     public Collection $propertyPropertyAcquisitions {
         get {
@@ -92,6 +94,7 @@ class Property
         }
     }
 
+    /** @var Collection<int, PropertyProperty> */
     #[ORM\OneToMany(targetEntity: PropertyProperty::class, mappedBy: 'propertyOne')]
     public Collection $propertyPropertyOnes {
         get {
@@ -99,6 +102,7 @@ class Property
         }
     }
 
+    /** @var Collection<int, PropertyProperty> */
     #[ORM\OneToMany(targetEntity: PropertyProperty::class, mappedBy: 'propertyTwo')]
     public Collection $propertyPropertyTwos {
         get {
@@ -106,6 +110,7 @@ class Property
         }
     }
 
+    /** @var Collection<int, PropertyUser> */
     #[ORM\OneToMany(targetEntity: PropertyUser::class, mappedBy: 'property')]
     public Collection $propertyUsers {
         get {
@@ -113,6 +118,7 @@ class Property
         }
     }
 
+    /** @var Collection<int, VehicleUser> */
     #[ORM\OneToMany(targetEntity: VehicleUser::class, mappedBy: 'property')]
     public Collection $vehicleUsers {
         get {
@@ -120,6 +126,7 @@ class Property
         }
     }
 
+    /** @var Collection<int, VehicleUser> */
     #[ORM\OneToMany(targetEntity: VehicleUser::class, mappedBy: 'wantedProperty')]
     public Collection $wantedVehicleUsers {
         get {

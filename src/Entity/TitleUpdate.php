@@ -35,6 +35,7 @@ class TitleUpdate
     #[ORM\Column(nullable: false)]
     private DateTime $releaseDate;
 
+    /** @var Collection<int, Business> */
     #[ORM\OneToMany(targetEntity: Business::class, mappedBy: 'titleUpdate')]
     public Collection $businesses {
         get {
@@ -42,6 +43,7 @@ class TitleUpdate
         }
     }
 
+    /** @var Collection<int, Property> */
     #[ORM\OneToMany(targetEntity: Property::class, mappedBy: 'titleUpdate')]
     public Collection $properties {
         get {
@@ -49,6 +51,7 @@ class TitleUpdate
         }
     }
 
+    /** @var Collection<int, Vehicle> */
     #[ORM\OneToMany(targetEntity: Vehicle::class, mappedBy: 'titleUpdate')]
     public Collection $vehicles {
         get {
@@ -56,6 +59,7 @@ class TitleUpdate
         }
     }
 
+    /** @var Collection<int, Weapon> */
     #[ORM\OneToMany(targetEntity: Weapon::class, mappedBy: 'titleUpdate')]
     public Collection $weapons {
         get {

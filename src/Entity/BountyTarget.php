@@ -44,6 +44,7 @@ class BountyTarget
     #[ORM\Column(nullable: false, options: ['default' => false])]
     private bool $mostWanted = false;
 
+    /** @var Collection<int, BountyTargetUser> */
     #[ORM\OneToMany(targetEntity: BountyTargetUser::class, mappedBy: 'bountyTarget')]
     public Collection $bountyTargetUsers {
         get {

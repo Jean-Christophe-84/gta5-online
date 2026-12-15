@@ -21,6 +21,7 @@ class VehicleDrivetrain
         }
     }
 
+    /** @var Collection<int, Vehicle> */
     #[ORM\OneToMany(targetEntity: Vehicle::class, mappedBy: 'vehicleDrivetrain')]
     public Collection $vehicles {
         get {
@@ -28,6 +29,7 @@ class VehicleDrivetrain
         }
     }
 
+    /** @var Collection<int, VehicleDrivetrainLocale> */
     #[ORM\OneToMany(targetEntity: VehicleDrivetrainLocale::class, mappedBy: 'vehicleDrivetrain')]
     public Collection $vehicleDrivetrainLocales {
         get {

@@ -31,6 +31,7 @@ class PropertyAcquisition
     #[ORM\Column(nullable: false, options: ['default' => false])]
     private bool $promotion = false;
 
+    /** @var Collection<int, PropertyAcquisitionLocale> */
     #[ORM\OneToMany(targetEntity: PropertyAcquisitionLocale::class, mappedBy: 'propertyAcquisition')]
     public Collection $propertyAcquisitionLocales {
         get {
@@ -38,6 +39,7 @@ class PropertyAcquisition
         }
     }
 
+    /** @var Collection<int, PropertyPropertyAcquisition> */
     #[ORM\OneToMany(targetEntity: PropertyPropertyAcquisition::class, mappedBy: 'propertyAcquisition')]
     public Collection $propertyPropertyAcquisitions {
         get {

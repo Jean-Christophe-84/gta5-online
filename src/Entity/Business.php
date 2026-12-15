@@ -33,11 +33,12 @@ class Business
 
     #[ORM\JoinColumn(nullable: false)]
     #[ORM\ManyToOne(inversedBy: 'businesses')]
-    private ?PropertyType $propertyType = null;
+    private PropertyType $propertyType;
 
     #[ORM\Column(nullable: false, options: ['default' => 1])]
-    private ?int $maximumNumber = null;
+    private int $maximumNumber;
 
+    /** @var Collection<int, BusinessGood> */
     #[ORM\OneToMany(targetEntity: BusinessGood::class, mappedBy: 'business')]
     public Collection $businessGoods {
         get {
@@ -45,6 +46,7 @@ class Business
         }
     }
 
+    /** @var Collection<int, BusinessLocale> */
     #[ORM\OneToMany(targetEntity: BusinessLocale::class, mappedBy: 'business')]
     public Collection $businessLocales {
         get {
@@ -52,6 +54,7 @@ class Business
         }
     }
 
+    /** @var Collection<int, Property> */
     #[ORM\OneToMany(targetEntity: Property::class, mappedBy: 'business')]
     public Collection $properties {
         get {

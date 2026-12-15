@@ -41,6 +41,7 @@ class Locale
     #[ORM\Column(nullable: false, enumType: SpeedUnit::class, options: ['default' => SpeedUnit::KILOMETERS])]
     private SpeedUnit $speedUnit = SpeedUnit::KILOMETERS;
 
+    /** @var Collection<int, BountyMissionLocale> */
     #[ORM\OneToMany(targetEntity: BountyMissionLocale::class, mappedBy: 'locale')]
     public Collection $bountyMissionLocales {
         get {
@@ -48,6 +49,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, BusinessGoodLocale> */
     #[ORM\OneToMany(targetEntity: BusinessGoodLocale::class, mappedBy: 'locale')]
     public Collection $businessGoodLocales {
         get {
@@ -55,6 +57,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, BusinessLocale> */
     #[ORM\OneToMany(targetEntity: BusinessLocale::class, mappedBy: 'locale')]
     public Collection $businessLocales {
         get {
@@ -62,6 +65,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, CustomizationLocale> */
     #[ORM\OneToMany(targetEntity: CustomizationLocale::class, mappedBy: 'locale')]
     public Collection $customizationLocales {
         get {
@@ -69,6 +73,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, DeliveryMethodLocale> */
     #[ORM\OneToMany(targetEntity: DeliveryMethodLocale::class, mappedBy: 'locale')]
     public Collection $deliveryMethodLocales {
         get {
@@ -76,6 +81,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, GroupGtaLocale> */
     #[ORM\OneToMany(targetEntity: GroupGtaLocale::class, mappedBy: 'locale')]
     public Collection $groupGtaLocales {
         get {
@@ -83,6 +89,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, HeistCasinoMainLootLocale> */
     #[ORM\OneToMany(targetEntity: HeistCasinoMainLootLocale::class, mappedBy: 'locale')]
     public Collection $heistCasinoMainLootLocales {
         get {
@@ -90,6 +97,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, HeistCayoPericoMainLootLocale> */
     #[ORM\OneToMany(targetEntity: HeistCayoPericoMainLootLocale::class, mappedBy: 'locale')]
     public Collection $heistCayoPericoMainLootLocales {
         get {
@@ -97,6 +105,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, HeistKortzCenterMainLootLocale> */
     #[ORM\OneToMany(targetEntity: HeistKortzCenterMainLootLocale::class, mappedBy: 'locale')]
     public Collection $heistKortzCenterMainLootLocales {
         get {
@@ -104,6 +113,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, HeistKortzCenterSecondaryLootNameLocale> */
     #[ORM\OneToMany(targetEntity: HeistKortzCenterSecondaryLootNameLocale::class, mappedBy: 'locale')]
     public Collection $heistKortzCenterSecondaryLootNameLocales {
         get {
@@ -111,6 +121,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, ModificationLocationLocale> */
     #[ORM\OneToMany(targetEntity: ModificationLocationLocale::class, mappedBy: 'locale')]
     public Collection $modificationLocationLocales {
         get {
@@ -118,6 +129,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, PropertyAcquisitionLocale> */
     #[ORM\OneToMany(targetEntity: PropertyAcquisitionLocale::class, mappedBy: 'locale')]
     public Collection $propertyAcquisitionLocales {
         get {
@@ -125,6 +137,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, PropertyLocale> */
     #[ORM\OneToMany(targetEntity: PropertyLocale::class, mappedBy: 'locale')]
     public Collection $propertyLocales {
         get {
@@ -132,6 +145,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, PropertyTypeLocale> */
     #[ORM\OneToMany(targetEntity: PropertyTypeLocale::class, mappedBy: 'locale')]
     public Collection $propertyTypeLocales {
         get {
@@ -139,6 +153,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, StorageLocationLocale> */
     #[ORM\OneToMany(targetEntity: StorageLocationLocale::class, mappedBy: 'locale')]
     public Collection $storageLocationLocales {
         get {
@@ -146,6 +161,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, User> */
     #[ORM\OneToMany(targetEntity: User::class, mappedBy: 'locale')]
     public Collection $users {
         get {
@@ -153,6 +169,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, VehicleAcquisitionLocale> */
     #[ORM\OneToMany(targetEntity: VehicleAcquisitionLocale::class, mappedBy: 'locale')]
     public Collection $vehicleAcquisitionLocales {
         get {
@@ -160,6 +177,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, VehicleClassLocale> */
     #[ORM\OneToMany(targetEntity: VehicleClassLocale::class, mappedBy: 'locale')]
     public Collection $vehicleClassLocales {
         get {
@@ -167,6 +185,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, VehicleDrivetrainLocale> */
     #[ORM\OneToMany(targetEntity: VehicleDrivetrainLocale::class, mappedBy: 'locale')]
     public Collection $vehicleDrivetrainLocales {
         get {
@@ -174,6 +193,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, VehicleLocale> */
     #[ORM\OneToMany(targetEntity: VehicleLocale::class, mappedBy: 'locale')]
     public Collection $vehicleLocales {
         get {
@@ -181,6 +201,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, WeaponAcquisitionLocale> */
     #[ORM\OneToMany(targetEntity: WeaponAcquisitionLocale::class, mappedBy: 'locale')]
     public Collection $weaponAcquisitionLocales {
         get {
@@ -188,6 +209,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, WeaponClassLocale> */
     #[ORM\OneToMany(targetEntity: WeaponClassLocale::class, mappedBy: 'locale')]
     public Collection $weaponClassLocales {
         get {
@@ -195,6 +217,7 @@ class Locale
         }
     }
 
+    /** @var Collection<int, WeaponLocale> */
     #[ORM\OneToMany(targetEntity: WeaponLocale::class, mappedBy: 'locale')]
     public Collection $weaponLocales {
         get {

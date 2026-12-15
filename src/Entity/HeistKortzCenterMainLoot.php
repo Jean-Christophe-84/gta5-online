@@ -24,6 +24,7 @@ class HeistKortzCenterMainLoot
     #[ORM\Column(nullable: false)]
     private int $price;
 
+    /** @var Collection<int, HeistKortzCenter> */
     #[ORM\OneToMany(targetEntity: HeistKortzCenter::class, mappedBy: 'mainLoot')]
     public Collection $heistKortzCenters {
         get {
@@ -31,6 +32,7 @@ class HeistKortzCenterMainLoot
         }
     }
 
+    /** @var Collection<int, HeistKortzCenterMainLootLocale> */
     #[ORM\OneToMany(targetEntity: HeistKortzCenterMainLootLocale::class, mappedBy: 'heistKortzCenterMainLoot')]
     public Collection $heistKortzCenterMainLootLocales {
         get {

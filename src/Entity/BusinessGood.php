@@ -75,6 +75,7 @@ class BusinessGood
     #[ORM\Column(nullable: true)]
     private ?int $timeForRestockWithUpgradedEquipmentAndStaff = null;
 
+    /** @var Collection<int, BusinessGoodLocale> */
     #[ORM\OneToMany(targetEntity: BusinessGoodLocale::class, mappedBy: 'businessGood')]
     public Collection $businessGoodLocales {
         get {

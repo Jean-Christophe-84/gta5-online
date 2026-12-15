@@ -28,6 +28,7 @@ class PropertyLocation
     #[ORM\Column(length: 256, unique: true, nullable: false)]
     private string $name;
 
+    /** @var Collection<int, Property> */
     #[ORM\OneToMany(targetEntity: Property::class, mappedBy: 'propertyLocation')]
     public Collection $properties {
         get {

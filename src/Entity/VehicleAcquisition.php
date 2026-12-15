@@ -37,6 +37,7 @@ class VehicleAcquisition
     #[ORM\Column(nullable: false, options: ['default' => false])]
     private bool $promotion = false;
 
+    /** @var Collection<int, VehicleAcquisitionLocale> */
     #[ORM\OneToMany(targetEntity: VehicleAcquisitionLocale::class, mappedBy: 'vehicleAcquisition')]
     public Collection $vehicleAcquisitionLocales {
         get {
@@ -44,6 +45,7 @@ class VehicleAcquisition
         }
     }
 
+    /** @var Collection<int, VehicleVehicleAcquisition> */
     #[ORM\OneToMany(targetEntity: VehicleVehicleAcquisition::class, mappedBy: 'vehicleAcquisition')]
     public Collection $vehicleVehicleAcquisitions {
         get {

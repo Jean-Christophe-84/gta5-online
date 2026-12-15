@@ -117,6 +117,7 @@ class Vehicle
 
     public string $temp;
 
+    /** @var Collection<int, HeistCasinoDriverVehicle> */
     #[ORM\OneToMany(targetEntity: HeistCasinoDriverVehicle::class, mappedBy: 'vehicle')]
     public Collection $heistCasinoDriverVehicles {
         get {
@@ -124,6 +125,7 @@ class Vehicle
         }
     }
 
+    /** @var Collection<int, VehicleDeliveryMethod> */
     #[ORM\OneToMany(targetEntity: VehicleDeliveryMethod::class, mappedBy: 'vehicle')]
     public Collection $vehicleDeliveryMethods {
         get {
@@ -131,6 +133,7 @@ class Vehicle
         }
     }
 
+    /** @var Collection<int, VehicleLocale> */
     #[ORM\OneToMany(targetEntity: VehicleLocale::class, mappedBy: 'vehicle')]
     public Collection $vehicleLocales {
         get {
@@ -138,6 +141,7 @@ class Vehicle
         }
     }
 
+    /** @var Collection<int, VehicleModificationLocation> */
     #[ORM\OneToMany(targetEntity: VehicleModificationLocation::class, mappedBy: 'vehicle')]
     public Collection $vehicleModificationLocations {
         get {
@@ -145,6 +149,7 @@ class Vehicle
         }
     }
 
+    /** @var Collection<int, VehicleStorageLocation> */
     #[ORM\OneToMany(targetEntity: VehicleStorageLocation::class, mappedBy: 'vehicle')]
     public Collection $vehicleStorageLocations {
         get {
@@ -152,6 +157,7 @@ class Vehicle
         }
     }
 
+    /** @var Collection<int, VehicleUser> */
     #[ORM\OneToMany(targetEntity: VehicleUser::class, mappedBy: 'vehicle')]
     public Collection $vehicleUsers {
         get {
@@ -159,6 +165,7 @@ class Vehicle
         }
     }
 
+    /** @var Collection<int, VehicleVehicleAcquisition> */
     #[ORM\OneToMany(targetEntity: VehicleVehicleAcquisition::class, mappedBy: 'vehicle')]
     public Collection $vehicleVehicleAcquisitions {
         get {
@@ -166,6 +173,7 @@ class Vehicle
         }
     }
 
+    /** @var Collection<int, VehicleVehicleClass> */
     #[ORM\OneToMany(targetEntity: VehicleVehicleClass::class, mappedBy: 'vehicle')]
     public Collection $vehicleVehicleClasses {
         get {
@@ -173,6 +181,7 @@ class Vehicle
         }
     }
 
+    /** @var Collection<int, VehicleVehicle> */
     #[ORM\OneToMany(targetEntity: VehicleVehicle::class, mappedBy: 'vehicleOne')]
     public Collection $vehicleVehicleOnes {
         get {
@@ -180,6 +189,7 @@ class Vehicle
         }
     }
 
+    /** @var Collection<int, VehicleVehicle> */
     #[ORM\OneToMany(targetEntity: VehicleVehicle::class, mappedBy: 'vehicleTwo')]
     public Collection $vehicleVehicleTwos {
         get {

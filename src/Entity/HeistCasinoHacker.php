@@ -22,17 +22,18 @@ class HeistCasinoHacker
     }
 
     #[ORM\Column(length: 256, nullable: false)]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\Column(nullable: false)]
-    private ?int $percent = null;
+    private int $percent;
 
     #[ORM\Column(nullable: false)]
-    private ?int $timeIfNotDetected = null;
+    private int $timeIfNotDetected;
 
     #[ORM\Column(nullable: false)]
-    private ?int $timeIfDetected = null;
+    private int $timeIfDetected;
 
+    /** @var Collection<int, HeistCasino> */
     #[ORM\OneToMany(targetEntity: HeistCasino::class, mappedBy: 'hacker')]
     public Collection $heistCasinos {
         get {

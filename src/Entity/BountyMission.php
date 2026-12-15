@@ -21,6 +21,7 @@ class BountyMission
         }
     }
 
+    /** @var Collection<int, BountyMissionLocale> */
     #[ORM\OneToMany(targetEntity: BountyMissionLocale::class, mappedBy: 'bountyMission')]
     public Collection $bountyMissionLocales {
         get {
@@ -28,6 +29,7 @@ class BountyMission
         }
     }
 
+    /** @var Collection<int, BountyTarget> */
     #[ORM\OneToMany(targetEntity: BountyTarget::class, mappedBy: 'bountyMission')]
     public Collection $bountyTargets {
         get {

@@ -28,6 +28,7 @@ class DeliveryMethod
         }
     }
 
+    /** @var Collection<int, DeliveryMethodLocale> */
     #[ORM\OneToMany(targetEntity: DeliveryMethodLocale::class, mappedBy: 'deliveryMethod')]
     public Collection $deliveryMethodLocales {
         get {
@@ -35,6 +36,7 @@ class DeliveryMethod
         }
     }
 
+    /** @var Collection<int, VehicleDeliveryMethod> */
     #[ORM\OneToMany(targetEntity: VehicleDeliveryMethod::class, mappedBy: 'deliveryMethod')]
     public Collection $vehicleDeliveryMethods {
         get {

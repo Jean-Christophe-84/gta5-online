@@ -22,11 +22,12 @@ class HeistCasinoGunman
     }
 
     #[ORM\Column(length: 256, nullable: false)]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\Column(nullable: false)]
-    private ?int $percent = null;
+    private int $percent;
 
+    /** @var Collection<int, HeistCasinoGunmanWeapon> */
     #[ORM\OneToMany(targetEntity: HeistCasinoGunmanWeapon::class, mappedBy: 'heistCasinoGunman')]
     public Collection $heistCasinoGunmanWeapons {
         get {
@@ -34,6 +35,7 @@ class HeistCasinoGunman
         }
     }
 
+    /** @var Collection<int, HeistCasino> */
     #[ORM\OneToMany(targetEntity: HeistCasino::class, mappedBy: 'gunman')]
     public Collection $heistCasinos {
         get {

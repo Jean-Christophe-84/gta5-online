@@ -22,17 +22,18 @@ class HeistCayoPericoMainLoot
     }
 
     #[ORM\Column(nullable: false)]
-    private ?int $price = null;
+    private int $price;
 
     #[ORM\Column(nullable: false)]
-    private ?int $percentageFirstHeistWeek = null;
+    private int $percentageFirstHeistWeek;
 
     #[ORM\Column(nullable: false)]
-    private ?int $percentageOtherHeistWeek = null;
+    private int $percentageOtherHeistWeek;
 
     #[ORM\Column(nullable: false, options: ['default' => 0])]
     private int $percentageBonusSecondaryLoot = 0;
 
+    /** @var Collection<int, HeistCayoPerico> */
     #[ORM\OneToMany(targetEntity: HeistCayoPerico::class, mappedBy: 'mainLoot')]
     public Collection $heistCayoPericos {
         get {
@@ -40,6 +41,7 @@ class HeistCayoPericoMainLoot
         }
     }
 
+    /** @var Collection<int, HeistCayoPericoMainLootLocale> */
     #[ORM\OneToMany(targetEntity: HeistCayoPericoMainLootLocale::class, mappedBy: 'heistCayoPericoMainLoot')]
     public Collection $heistCayoPericoMainLootLocales {
         get {

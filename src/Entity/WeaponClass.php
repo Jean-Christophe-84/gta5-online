@@ -24,6 +24,7 @@ class WeaponClass
     #[ORM\Column(nullable: false, options: ['default' => 1])]
     private int $position;
 
+    /** @var Collection<int, WeaponClassLocale> */
     #[ORM\OneToMany(targetEntity: WeaponClassLocale::class, mappedBy: 'weaponClass')]
     public Collection $weaponClassLocales {
         get {
@@ -31,6 +32,7 @@ class WeaponClass
         }
     }
 
+    /** @var Collection<int, WeaponWeaponClass> */
     #[ORM\OneToMany(targetEntity: WeaponWeaponClass::class, mappedBy: 'weaponClass')]
     public Collection $weaponWeaponClasses {
         get {

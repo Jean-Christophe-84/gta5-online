@@ -26,6 +26,7 @@ class GroupGta
     #[ORM\Column(name: '`default`', nullable: false, options: ['default' => false])]
     private bool $default = false;
 
+    /** @var Collection<int, GroupGtaLocale> */
     #[ORM\OneToMany(targetEntity: GroupGtaLocale::class, mappedBy: 'groupGta')]
     public Collection $groupGtaLocales {
         get {
@@ -33,6 +34,7 @@ class GroupGta
         }
     }
 
+    /** @var Collection<int, PermissionGroupGta> */
     #[ORM\OneToMany(targetEntity: PermissionGroupGta::class, mappedBy: 'groupGta')]
     public Collection $permissionGroups {
         get {
@@ -40,6 +42,7 @@ class GroupGta
         }
     }
 
+    /** @var Collection<int, User> */
     #[ORM\OneToMany(targetEntity: User::class, mappedBy: 'groupGta')]
     public Collection $users {
         get {

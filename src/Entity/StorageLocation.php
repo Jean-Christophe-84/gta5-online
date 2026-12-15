@@ -31,6 +31,7 @@ class StorageLocation
     #[ORM\Column(nullable: false, options: ['default' => true])]
     private bool $propertyRequired = true;
 
+    /** @var Collection<int, PropertyTypeStorageLocation> */
     #[ORM\OneToMany(targetEntity: PropertyTypeStorageLocation::class, mappedBy: 'storageLocation')]
     public Collection $propertyTypeStorageLocations {
         get {
@@ -38,6 +39,7 @@ class StorageLocation
         }
     }
 
+    /** @var Collection<int, StorageLocationLocale> */
     #[ORM\OneToMany(targetEntity: StorageLocationLocale::class, mappedBy: 'storageLocation')]
     public Collection $storageLocationLocales {
         get {
@@ -45,6 +47,7 @@ class StorageLocation
         }
     }
 
+    /** @var Collection<int, VehicleStorageLocation> */
     #[ORM\OneToMany(targetEntity: VehicleStorageLocation::class, mappedBy: 'storageLocation')]
     public Collection $vehicleStorageLocations {
         get {

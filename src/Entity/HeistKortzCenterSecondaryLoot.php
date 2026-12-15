@@ -28,6 +28,7 @@ class HeistKortzCenterSecondaryLoot
     #[ORM\Column(nullable: false, enumType: HeistKortzCenterType::class)]
     private HeistKortzCenterType $type;
 
+    /** @var Collection<int, HeistKortzCenterSecondaryLootName> */
     #[ORM\OneToMany(targetEntity: HeistKortzCenterSecondaryLootName::class, mappedBy: 'heistKortzCenterSecondaryLoot')]
     public Collection $heistKortzCenterSecondaryLootNames {
         get {

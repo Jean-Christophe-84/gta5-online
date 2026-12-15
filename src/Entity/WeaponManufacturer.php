@@ -31,6 +31,7 @@ class WeaponManufacturer
     #[ORM\Column(length: 256, unique: true, nullable: false)]
     private string $name;
 
+    /** @var Collection<int, Weapon> */
     #[ORM\OneToMany(targetEntity: Weapon::class, mappedBy: 'weaponManufacturer')]
     public Collection $weapons {
         get {

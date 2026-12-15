@@ -85,6 +85,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
 
     public string $temp;
 
+    /** @var Collection<int, BountyTargetUser> */
     #[ORM\OneToMany(targetEntity: BountyTargetUser::class, mappedBy: 'user')]
     public Collection $bountyTargetUsers {
         get {
@@ -92,6 +93,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         }
     }
 
+    /** @var Collection<int, HeistKortzCenterHeistKortzCenterSecondaryLoot> */
     #[ORM\OneToMany(targetEntity: HeistKortzCenterHeistKortzCenterSecondaryLoot::class, mappedBy: 'user')]
     public Collection $heistKortzCenterHeistKortzCenterSecondaryLoots {
         get {
@@ -99,6 +101,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         }
     }
 
+    /** @var Collection<int, LoginSuccess> */
     #[ORM\OneToMany(targetEntity: LoginSuccess::class, mappedBy: 'user')]
     private Collection $loginSuccesses {
         get {
@@ -106,6 +109,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         }
     }
 
+    /** @var Collection<int, PropertyUser> */
     #[ORM\OneToMany(targetEntity: PropertyUser::class, mappedBy: 'user')]
     public Collection $propertyUsers {
         get {
@@ -113,6 +117,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         }
     }
 
+    /** @var Collection<int, VehicleUser> */
     #[ORM\OneToMany(targetEntity: VehicleUser::class, mappedBy: 'user')]
     public Collection $vehicleUsers {
         get {
@@ -120,6 +125,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         }
     }
 
+    /** @var Collection<int, WeaponUser> */
     #[ORM\OneToMany(targetEntity: WeaponUser::class, mappedBy: 'user')]
     public Collection $weaponUsers {
         get {

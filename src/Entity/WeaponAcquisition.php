@@ -31,6 +31,7 @@ class WeaponAcquisition
     #[ORM\Column(nullable: false, options: ['default' => false])]
     private bool $promotion = false;
 
+    /** @var Collection<int, WeaponAcquisitionLocale> */
     #[ORM\OneToMany(targetEntity: WeaponAcquisitionLocale::class, mappedBy: 'weaponAcquisition')]
     public Collection $weaponAcquisitionLocales {
         get {
@@ -38,6 +39,7 @@ class WeaponAcquisition
         }
     }
 
+    /** @var Collection<int, WeaponWeaponAcquisition> */
     #[ORM\OneToMany(targetEntity: WeaponWeaponAcquisition::class, mappedBy: 'weaponAcquisition')]
     public Collection $weaponWeaponAcquisitions {
         get {

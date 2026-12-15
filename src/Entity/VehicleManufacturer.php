@@ -34,6 +34,7 @@ class VehicleManufacturer
     #[ORM\Column(length: 256, nullable: true)]
     private ?string $realName = null;
 
+    /** @var Collection<int, Vehicle> */
     #[ORM\OneToMany(targetEntity: Vehicle::class, mappedBy: 'vehicleManufacturer')]
     public Collection $vehicles {
         get {

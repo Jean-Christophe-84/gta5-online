@@ -23,8 +23,9 @@ class HeistCasinoMainLoot
     }
 
     #[ORM\Column(nullable: false)]
-    private ?int $price = null;
+    private int $price;
 
+    /** @var Collection<int, HeistCasino> */
     #[ORM\OneToMany(targetEntity: HeistCasino::class, mappedBy: 'mainLoot')]
     public Collection $heistCasinos {
         get {
@@ -34,6 +35,7 @@ class HeistCasinoMainLoot
 
     use InfoUpdateTrait;
 
+    /** @var Collection<int, HeistCasinoMainLootLocale> */
     #[ORM\OneToMany(targetEntity: HeistCasinoMainLootLocale::class, mappedBy: 'heistCasinoMainLoot')]
     public Collection $heistCasinoMainLootLocales {
         get {

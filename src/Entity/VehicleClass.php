@@ -31,6 +31,7 @@ class VehicleClass
     #[ORM\Column(nullable: false, options: ['default' => false])]
     private bool $bicycle = false;
 
+    /** @var Collection<int, VehicleClassLocale> */
     #[ORM\OneToMany(targetEntity: VehicleClassLocale::class, mappedBy: 'vehicleClass')]
     public Collection $vehicleClassLocales {
         get {
@@ -38,6 +39,7 @@ class VehicleClass
         }
     }
 
+    /** @var Collection<int, VehicleVehicleClass> */
     #[ORM\OneToMany(targetEntity: VehicleVehicleClass::class, mappedBy: 'vehicleClass')]
     public Collection $vehicleVehicleClasses {
         get {

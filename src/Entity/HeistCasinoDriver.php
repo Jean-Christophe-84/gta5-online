@@ -22,11 +22,12 @@ class HeistCasinoDriver
     }
 
     #[ORM\Column(length: 256, nullable: false)]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\Column(nullable: false)]
-    private ?int $percent = null;
+    private int $percent;
 
+    /** @var Collection<int, HeistCasinoDriverVehicle> */
     #[ORM\OneToMany(targetEntity: HeistCasinoDriverVehicle::class, mappedBy: 'heistCasinoDriver')]
     public Collection $heistCasinoDriverVehicles {
         get {
@@ -34,6 +35,7 @@ class HeistCasinoDriver
         }
     }
 
+    /** @var Collection<int, HeistCasino> */
     #[ORM\OneToMany(targetEntity: HeistCasino::class, mappedBy: 'driver')]
     public Collection $heistCasinos {
         get {

@@ -24,6 +24,7 @@ class PropertyArea
     #[ORM\Column(length: 256, unique: true, nullable: false)]
     private string $name;
 
+    /** @var Collection<int, Property> */
     #[ORM\OneToMany(targetEntity: Property::class, mappedBy: 'propertyArea')]
     public Collection $properties {
         get {
@@ -31,6 +32,7 @@ class PropertyArea
         }
     }
 
+    /** @var Collection<int, PropertyLocation> */
     #[ORM\OneToMany(targetEntity: PropertyLocation::class, mappedBy: 'propertyArea')]
     public Collection $propertyLocations {
         get {

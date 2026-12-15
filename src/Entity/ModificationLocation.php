@@ -28,6 +28,7 @@ class ModificationLocation
         }
     }
 
+    /** @var Collection<int, ModificationLocationLocale> */
     #[ORM\OneToMany(targetEntity: ModificationLocationLocale::class, mappedBy: 'modificationLocation')]
     public Collection $modificationLocationLocales {
         get {
@@ -35,6 +36,7 @@ class ModificationLocation
         }
     }
 
+    /** @var Collection<int, VehicleModificationLocation> */
     #[ORM\OneToMany(targetEntity: VehicleModificationLocation::class, mappedBy: 'modificationLocation')]
     public Collection $vehicleModificationLocations {
         get {

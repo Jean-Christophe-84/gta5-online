@@ -20,7 +20,7 @@ class HeistCayoPericoSecondaryLoot
     }
 
     #[ORM\Column(length: 256, nullable: false)]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\Column(nullable: false)]
     private int $priceMinimum;
