@@ -418,6 +418,13 @@
             return element.innerHTML;
         }
 
+        document.addEventListener('click', (e) => {
+            const closer = e.target.closest('.alert [data-dismiss="alert"]');
+            if (!closer) return;
+
+            closer.closest('.alert').classList.remove('show');
+        });
+
         function showAlert(success, message, details = null) {
             const shown  = document.getElementById(success ? 'alert-success' : 'alert-danger');
             const hidden = document.getElementById(success ? 'alert-danger' : 'alert-success');
