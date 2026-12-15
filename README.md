@@ -3,7 +3,8 @@ GTA5 Online
 </h1>
 <div align="center">
 
-[![Dependency](https://img.shields.io/badge/mysql-8.0-green.svg)](https://dev.mysql.com/doc/relnotes/mysql/8.0/en/)
+[![Dependency](https://img.shields.io/badge/apache-2.4-green.svg)](https://httpd.apache.org/docs/2.4/)
+[![Dependency](https://img.shields.io/badge/mariadb-12.3-green.svg)](https://mariadb.com/docs/release-notes/community-server/12.3)
 [![Minimum PHP Version](https://img.shields.io/badge/php-8.6-green)](https://www.php.net/supported-versions.php)
 [![Dependency](https://img.shields.io/badge/symfony-7.4-green.svg)](https://symfony.com/releases)
 
