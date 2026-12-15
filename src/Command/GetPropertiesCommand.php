@@ -2,7 +2,6 @@
 
 namespace App\Command;
 
-use App\Entity\Configuration;
 use App\Entity\Locale;
 use App\Entity\Property;
 use App\Entity\PropertyAcquisition;
@@ -12,6 +11,7 @@ use App\Entity\PropertyLocation;
 use App\Entity\PropertyPropertyAcquisition;
 use App\Entity\PropertyType;
 use App\Helper\PropertyHelper;
+use App\Repository\ConfigurationRepository;
 use App\Service\GtaBaseImporter;
 use App\Service\GtaBaseReader;
 use App\Service\LinkSynchronizer;
@@ -34,7 +34,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 class GetPropertiesCommand extends Command
 {
     public function __construct(
-        private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
+        private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
         private readonly GtaBaseReader          $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly PropertyHelper $propertyHelper
     ) {
         parent::__construct(AsCommand::class);
@@ -45,7 +45,7 @@ class GetPropertiesCommand extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $configuration = $this->entityManager->getRepository(Configuration::class)->find(1);
+        $configuration = $this->configurationRepository->get();
         $urls          = $this->propertyHelper->getUrls();
         $localesDb     = $this->entityManager->getRepository(Locale::class)->findAll();
         $numberDatas   = count($urls);
@@ -61,8 +61,7 @@ class GetPropertiesCommand extends Command
                 $configuration->setPercentageProperties(round(($i / $numberDatas) * 100));
             }
 
-            $this->entityManager->persist($configuration);
-            $this->entityManager->flush();
+            $this->configurationRepository->save($configuration);
 
             $i++;
 
@@ -73,8 +72,7 @@ class GetPropertiesCommand extends Command
 
         $configuration->setPercentageProperties(0);
 
-        $this->entityManager->persist($configuration);
-        $this->entityManager->flush();
+        $this->configurationRepository->save($configuration);
 
         $output->writeln('');
 

@@ -2,7 +2,6 @@
 
 namespace App\Command;
 
-use App\Entity\Configuration;
 use App\Entity\Property;
 use App\Entity\PropertyAcquisition;
 use App\Entity\PropertyPropertyAcquisition;
@@ -12,6 +11,7 @@ use App\Entity\VehicleVehicleAcquisition;
 use App\Entity\Weapon;
 use App\Entity\WeaponAcquisition;
 use App\Entity\WeaponWeaponAcquisition;
+use App\Repository\ConfigurationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -33,7 +33,7 @@ class RemovePromotionsCommand extends Command
         'weapons'    => [WeaponAcquisition::class, 'weaponAcquisition', WeaponWeaponAcquisition::class, 'weapon', Weapon::class],
     ];
 
-    public function __construct(private readonly EntityManagerInterface $entityManager)
+    public function __construct(private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager)
     {
         parent::__construct(AsCommand::class);
     }
@@ -43,7 +43,7 @@ class RemovePromotionsCommand extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $configuration = $this->entityManager->getRepository(Configuration::class)->find(1);
+        $configuration = $this->configurationRepository->get();
 
         $promotionLinksByType = [];
 
@@ -89,8 +89,7 @@ class RemovePromotionsCommand extends Command
                     $configuration->setPercentagePromotions(round(($i / $numberDatas) * 100));
                 }
 
-                $this->entityManager->persist($configuration);
-                $this->entityManager->flush();
+                $this->configurationRepository->save($configuration);
 
                 $i++;
 
@@ -112,8 +111,7 @@ class RemovePromotionsCommand extends Command
 
         $configuration->setPercentagePromotions(0);
 
-        $this->entityManager->persist($configuration);
-        $this->entityManager->flush();
+        $this->configurationRepository->save($configuration);
 
         $output->writeln('');
 

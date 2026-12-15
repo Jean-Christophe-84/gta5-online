@@ -2,10 +2,9 @@
 
 namespace App\Controller\Property;
 
-use App\Entity\Configuration;
 use App\Entity\Property;
 use App\Helper\ConfigurationHelper;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\ConfigurationRepository;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -24,7 +23,7 @@ class LaunchCommandController extends AbstractController
      */
     #[Route(path: '/property/launch-command', name: 'launch_command_property', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
-    public function launchCommand(ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager): Response
+    public function launchCommand(ConfigurationHelper $configurationHelper, ConfigurationRepository $configurationRepository): Response
     {
         if (!$this->isGranted(Property::PERMISSION_PROPERTY_CONFIGURATION)) {
             return new JsonResponse(
@@ -68,11 +67,10 @@ class LaunchCommandController extends AbstractController
         $process->setTimeout(null);
         $process->run();
 
-        $configuration = $entityManager->getRepository(Configuration::class)->find(1);
+        $configuration = $configurationRepository->get();
         $configuration->setPercentageProperties(1);
 
-        $entityManager->persist($configuration);
-        $entityManager->flush();
+        $configurationRepository->save($configuration);
 
         return new JsonResponse(
             [

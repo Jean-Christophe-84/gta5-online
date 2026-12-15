@@ -4,40 +4,55 @@ declare(strict_types=1);
 
 namespace App\Security\Voter;
 
-use App\Entity\Permission;
-use App\Entity\PermissionGroupGta;
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\PermissionRepository;
+use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
-class PermissionVoter implements VoterInterface
+class PermissionVoter implements ResetInterface, VoterInterface
 {
-    public function __construct(private readonly EntityManagerInterface $entityManager)
+    /** @var array<int, array<string, bool>> */
+    private array $grantedByGroup = [];
+
+    public function __construct(private readonly PermissionRepository $permissionRepository)
     {
     }
 
+    public function reset(): void
+    {
+        $this->grantedByGroup = [];
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
     public function vote(TokenInterface $token, $subject, array $attributes, ?Vote $vote = null): int
     {
-        $permission = null;
+        $attribute = $attributes[0] ?? null;
 
-        if (is_string($attributes[0] ?? null)) {
-            $permission = $this->entityManager->getRepository(Permission::class)->findOneBy(['attribute' => $attributes[0]]);
-        }
-
-        if (!$permission instanceof Permission) {
+        if (!is_string($attribute)) {
             return self::ACCESS_ABSTAIN;
         }
 
-        $user = $token->getUser();
+        $user    = $token->getUser();
+        $granted = $this->getGranted($user instanceof User ? $user->getGroupGta()->id : 0);
 
-        if (!$user instanceof User || !$this->entityManager->getRepository(PermissionGroupGta::class)->findOneBy(
-            ['permission' => $permission, 'groupGta' => $user->getGroupGta(), 'active' => 1]
-        )) {
-            return self::ACCESS_DENIED;
+        if (!array_key_exists($attribute, $granted)) {
+            return self::ACCESS_ABSTAIN;
         }
 
-        return self::ACCESS_GRANTED;
+        return $granted[$attribute] ? self::ACCESS_GRANTED : self::ACCESS_DENIED;
+    }
+
+    /**
+     * @return array<string, bool>
+     * @throws DoctrineDBALException
+     */
+    private function getGranted(int $groupGtaId): array
+    {
+        return $this->grantedByGroup[$groupGtaId] ??= $this->permissionRepository->findGrantedByAttribute($groupGtaId);
     }
 }

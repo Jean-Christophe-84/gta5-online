@@ -2,7 +2,6 @@
 
 namespace App\Command;
 
-use App\Entity\Configuration;
 use App\Entity\DeliveryMethod;
 use App\Entity\Locale;
 use App\Entity\ModificationLocation;
@@ -20,6 +19,7 @@ use App\Entity\VehicleVehicle;
 use App\Entity\VehicleVehicleAcquisition;
 use App\Entity\VehicleVehicleClass;
 use App\Helper\VehicleHelper;
+use App\Repository\ConfigurationRepository;
 use App\Service\GtaBaseImporter;
 use App\Service\GtaBaseReader;
 use App\Service\LinkSynchronizer;
@@ -44,7 +44,7 @@ class GetVehiclesCommand extends Command
     const float KILOMETERS_PER_MILE = 1.609344;
 
     public function __construct(
-        private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
+        private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
         private readonly GtaBaseReader          $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly VehicleHelper $vehicleHelper
     ) {
         parent::__construct(AsCommand::class);
@@ -55,7 +55,7 @@ class GetVehiclesCommand extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $configuration = $this->entityManager->getRepository(Configuration::class)->find(1);
+        $configuration = $this->configurationRepository->get();
         $urls          = $this->vehicleHelper->getUrls();
         $localesDb     = $this->entityManager->getRepository(Locale::class)->findAll();
         $numberDatas   = count($urls);
@@ -71,8 +71,7 @@ class GetVehiclesCommand extends Command
                 $configuration->setPercentageVehicles(round(($i / $numberDatas) * 100));
             }
 
-            $this->entityManager->persist($configuration);
-            $this->entityManager->flush();
+            $this->configurationRepository->save($configuration);
 
             $i++;
 
@@ -83,8 +82,7 @@ class GetVehiclesCommand extends Command
 
         $configuration->setPercentageVehicles(0);
 
-        $this->entityManager->persist($configuration);
-        $this->entityManager->flush();
+        $this->configurationRepository->save($configuration);
 
         $output->writeln('');
 

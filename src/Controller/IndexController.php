@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Entity\Configuration;
 use App\Helper\BountyTargetHelper;
 use App\Helper\BusinessGoodHelper;
 use App\Helper\BusinessHelper;
@@ -25,8 +24,8 @@ use App\Helper\VehicleManufacturerHelper;
 use App\Helper\WeaponAcquisitionHelper;
 use App\Helper\WeaponHelper;
 use App\Helper\WeaponManufacturerHelper;
+use App\Repository\ConfigurationRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Response;
@@ -41,9 +40,10 @@ class IndexController extends AbstractController
     #[Route(path: '/', name: 'homepage')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function index(
-        BountyTargetHelper       $bountyTargetHelper, BusinessHelper $businessHelper, BusinessGoodHelper $businessGoodHelper, CustomizationHelper $customizationHelper,
-        DeliveryMethodHelper     $deliveryMethodHelper, EntityManagerInterface $entityManager, GroupGtaHelper $groupGtaHelper, LoginErrorHelper $loginErrorHelper,
-        LoginSuccessHelper       $loginSuccessHelper, ModificationLocationHelper $modificationLocationHelper,
+        BountyTargetHelper       $bountyTargetHelper, BusinessHelper $businessHelper, BusinessGoodHelper $businessGoodHelper,
+        ConfigurationRepository  $configurationRepository, CustomizationHelper $customizationHelper, DeliveryMethodHelper $deliveryMethodHelper,
+        GroupGtaHelper           $groupGtaHelper, LoginErrorHelper $loginErrorHelper, LoginSuccessHelper $loginSuccessHelper,
+        ModificationLocationHelper $modificationLocationHelper,
         PropertyHelper           $propertyHelper, PropertyAcquisitionHelper $propertyAcquisitionHelper, PropertyTypeHelper $propertyTypeHelper,
         StorageLocationHelper    $storageLocationHelper, TitleUpdateHelper $titleUpdateHelper, UserHelper $userHelper,
         VehicleAcquisitionHelper $vehicleAcquisitionHelper, VehicleClassHelper $vehicleClassHelper, VehicleHelper $vehicleHelper,
@@ -53,7 +53,7 @@ class IndexController extends AbstractController
         return $this->render(
             'index.html.twig',
             [
-                'configuration'              => $entityManager->getRepository(Configuration::class)->find(1),
+                'configuration'              => $configurationRepository->get(),
                 'promotionProperties'        => $this->isGranted('PROPERTY_VIEW') ? $propertyHelper->getSummary($propertyHelper->getFilter(true)) : null,
                 'promotionVehicles'          => $this->isGranted('VEHICLE_VIEW') ? $vehicleHelper->getSummary($vehicleHelper->getFilter(true)) : null,
                 'promotionWeapons'           => $this->isGranted('WEAPON_VIEW') ? $weaponHelper->getSummary($weaponHelper->getFilter(true)) : null,

@@ -2,10 +2,9 @@
 
 namespace App\Controller\Weapon;
 
-use App\Entity\Configuration;
 use App\Entity\Weapon;
 use App\Helper\ConfigurationHelper;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\ConfigurationRepository;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -22,7 +21,7 @@ class StopCommandController extends AbstractController
      */
     #[Route(path: '/weapon/stop-command', name: 'stop_command_weapon', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
-    public function stopCommand(ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager): Response
+    public function stopCommand(ConfigurationHelper $configurationHelper, ConfigurationRepository $configurationRepository): Response
     {
         if (!$this->isGranted(Weapon::PERMISSION_WEAPON_CONFIGURATION)) {
             return new JsonResponse(
@@ -33,11 +32,10 @@ class StopCommandController extends AbstractController
         $projectDir    = $this->getParameter('kernel.project_dir');
         $processIdFile = $projectDir . '/var/run/weapons_get.pid';
 
-        $configuration = $entityManager->getRepository(Configuration::class)->find(1);
+        $configuration = $configurationRepository->get();
         $configuration->setPercentageWeapons(0);
 
-        $entityManager->persist($configuration);
-        $entityManager->flush();
+        $configurationRepository->save($configuration);
 
         if (!file_exists($processIdFile)) {
             return new JsonResponse(

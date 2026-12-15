@@ -2,12 +2,11 @@
 
 namespace App\Controller\Promotion;
 
-use App\Entity\Configuration;
 use App\Entity\Property;
 use App\Entity\Vehicle;
 use App\Entity\Weapon;
 use App\Helper\ConfigurationHelper;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\ConfigurationRepository;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -24,7 +23,7 @@ class StopCommandController extends AbstractController
      */
     #[Route(path: '/promotion/stop-command', name: 'stop_command_promotion', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
-    public function stopCommand(ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager): Response
+    public function stopCommand(ConfigurationHelper $configurationHelper, ConfigurationRepository $configurationRepository): Response
     {
         if (!$this->isGranted(Property::PERMISSION_PROPERTY_CONFIGURATION) || !$this->isGranted(Vehicle::PERMISSION_VEHICLE_CONFIGURATION)
             || !$this->isGranted(Weapon::PERMISSION_WEAPON_CONFIGURATION)
@@ -37,11 +36,10 @@ class StopCommandController extends AbstractController
         $projectDir    = $this->getParameter('kernel.project_dir');
         $processIdFile = $projectDir . '/var/run/promotions_remove.pid';
 
-        $configuration = $entityManager->getRepository(Configuration::class)->find(1);
+        $configuration = $configurationRepository->get();
         $configuration->setPercentagePromotions(0);
 
-        $entityManager->persist($configuration);
-        $entityManager->flush();
+        $configurationRepository->save($configuration);
 
         if (!file_exists($processIdFile)) {
             return new JsonResponse(

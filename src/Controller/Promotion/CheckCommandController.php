@@ -2,12 +2,11 @@
 
 namespace App\Controller\Promotion;
 
-use App\Entity\Configuration;
 use App\Entity\Property;
 use App\Entity\Vehicle;
 use App\Entity\Weapon;
 use App\Helper\ConfigurationHelper;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\ConfigurationRepository;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -24,7 +23,7 @@ class CheckCommandController extends AbstractController
      */
     #[Route(path: '/promotion/check-command', name: 'check_command_promotion')]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
-    public function checkCommand(ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager): Response
+    public function checkCommand(ConfigurationHelper $configurationHelper, ConfigurationRepository $configurationRepository): Response
     {
         if (!$this->isGranted(Property::PERMISSION_PROPERTY_CONFIGURATION) || !$this->isGranted(Vehicle::PERMISSION_VEHICLE_CONFIGURATION)
             || !$this->isGranted(Weapon::PERMISSION_WEAPON_CONFIGURATION)
@@ -40,7 +39,7 @@ class CheckCommandController extends AbstractController
         $exitFile      = $projectDir . '/var/run/promotions_remove.exit';
         $logFile       = $projectDir . '/var/log/promotions_remove.log';
 
-        $configuration = $entityManager->getRepository(Configuration::class)->find(1);
+        $configuration = $configurationRepository->get();
 
         $running = false;
 
@@ -59,8 +58,7 @@ class CheckCommandController extends AbstractController
 
             $configuration->setPercentagePromotions(0);
 
-            $entityManager->persist($configuration);
-            $entityManager->flush();
+            $configurationRepository->save($configuration);
 
             if ($exitCode !== 0) {
                 return new JsonResponse(

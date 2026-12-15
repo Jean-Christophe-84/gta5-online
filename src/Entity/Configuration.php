@@ -3,9 +3,10 @@
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\ConfigurationRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: ConfigurationRepository::class)]
 #[ORM\Table(name: 'configuration')]
 class Configuration
 {

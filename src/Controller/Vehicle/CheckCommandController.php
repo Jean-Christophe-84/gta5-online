@@ -2,10 +2,9 @@
 
 namespace App\Controller\Vehicle;
 
-use App\Entity\Configuration;
 use App\Entity\Vehicle;
 use App\Helper\ConfigurationHelper;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\ConfigurationRepository;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -22,7 +21,7 @@ class CheckCommandController extends AbstractController
      */
     #[Route(path: '/vehicle/check-command', name: 'check_command_vehicle')]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
-    public function checkCommand(ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager): Response
+    public function checkCommand(ConfigurationHelper $configurationHelper, ConfigurationRepository $configurationRepository): Response
     {
         if (!$this->isGranted(Vehicle::PERMISSION_VEHICLE_CONFIGURATION)) {
             return new JsonResponse(
@@ -36,7 +35,7 @@ class CheckCommandController extends AbstractController
         $exitFile      = $projectDir . '/var/run/vehicles_get.exit';
         $logFile       = $projectDir . '/var/log/vehicles_get.log';
 
-        $configuration = $entityManager->getRepository(Configuration::class)->find(1);
+        $configuration = $configurationRepository->get();
 
         $running = false;
 
@@ -55,8 +54,7 @@ class CheckCommandController extends AbstractController
 
             $configuration->setPercentageVehicles(0);
 
-            $entityManager->persist($configuration);
-            $entityManager->flush();
+            $configurationRepository->save($configuration);
 
             if ($exitCode !== 0) {
                 return new JsonResponse(

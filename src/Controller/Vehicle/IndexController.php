@@ -2,12 +2,11 @@
 
 namespace App\Controller\Vehicle;
 
-use App\Entity\Configuration;
 use App\Entity\Vehicle;
 use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleHelper;
+use App\Repository\ConfigurationRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +21,7 @@ class IndexController extends AbstractController
      */
     #[Route(path: '/vehicles', name: 'vehicles')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
-    public function index(ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, VehicleHelper $vehicleHelper): Response
+    public function index(ConfigurationHelper $configurationHelper, ConfigurationRepository $configurationRepository, VehicleHelper $vehicleHelper): Response
     {
         if (!$this->isGranted(Vehicle::PERMISSION_VEHICLE_VIEW)) {
             throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
@@ -34,7 +33,7 @@ class IndexController extends AbstractController
 
         return $this->render(
             'Vehicle/index.html.twig',
-            array_merge(['configuration' => $entityManager->getRepository(Configuration::class)->find(1)], $vehicleHelper->getParameters($filter))
+            array_merge(['configuration' => $configurationRepository->get()], $vehicleHelper->getParameters($filter))
         );
     }
 }

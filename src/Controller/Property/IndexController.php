@@ -2,12 +2,11 @@
 
 namespace App\Controller\Property;
 
-use App\Entity\Configuration;
 use App\Entity\Property;
 use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyHelper;
+use App\Repository\ConfigurationRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -23,7 +22,7 @@ class IndexController extends AbstractController
      */
     #[Route(path: '/properties', name: 'properties')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
-    public function index(ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, PropertyHelper $propertyHelper): Response
+    public function index(ConfigurationHelper $configurationHelper, ConfigurationRepository $configurationRepository, PropertyHelper $propertyHelper): Response
     {
         if (!$this->isGranted(Property::PERMISSION_PROPERTY_VIEW)) {
             throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
@@ -35,7 +34,7 @@ class IndexController extends AbstractController
 
         return $this->render(
             'Property/index.html.twig',
-            array_merge(['configuration' => $entityManager->getRepository(Configuration::class)->find(1)], $propertyHelper->getParameters($filter))
+            array_merge(['configuration' => $configurationRepository->get()], $propertyHelper->getParameters($filter))
         );
     }
 }

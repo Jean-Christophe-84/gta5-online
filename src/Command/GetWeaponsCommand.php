@@ -2,7 +2,6 @@
 
 namespace App\Command;
 
-use App\Entity\Configuration;
 use App\Entity\Customization;
 use App\Entity\Locale;
 use App\Entity\Weapon;
@@ -15,6 +14,7 @@ use App\Entity\WeaponWeapon;
 use App\Entity\WeaponWeaponAcquisition;
 use App\Entity\WeaponWeaponClass;
 use App\Helper\WeaponHelper;
+use App\Repository\ConfigurationRepository;
 use App\Service\GtaBaseImporter;
 use App\Service\GtaBaseReader;
 use App\Service\LinkSynchronizer;
@@ -39,7 +39,7 @@ class GetWeaponsCommand extends Command
     const string CAN_BE_MODIFIED = 'Can be modified';
 
     public function __construct(
-        private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
+        private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
         private readonly GtaBaseReader          $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly WeaponHelper $weaponHelper
     ) {
         parent::__construct(AsCommand::class);
@@ -50,7 +50,7 @@ class GetWeaponsCommand extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $configuration = $this->entityManager->getRepository(Configuration::class)->find(1);
+        $configuration = $this->configurationRepository->get();
         $urls          = $this->weaponHelper->getUrls();
         $localesDb     = $this->entityManager->getRepository(Locale::class)->findAll();
         $numberDatas   = count($urls);
@@ -66,8 +66,7 @@ class GetWeaponsCommand extends Command
                 $configuration->setPercentageWeapons(round(($i / $numberDatas) * 100));
             }
 
-            $this->entityManager->persist($configuration);
-            $this->entityManager->flush();
+            $this->configurationRepository->save($configuration);
 
             $i++;
 
@@ -78,8 +77,7 @@ class GetWeaponsCommand extends Command
 
         $configuration->setPercentageWeapons(0);
 
-        $this->entityManager->persist($configuration);
-        $this->entityManager->flush();
+        $this->configurationRepository->save($configuration);
 
         $output->writeln('');
 

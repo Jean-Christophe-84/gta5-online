@@ -2,12 +2,11 @@
 
 namespace App\Controller\Weapon;
 
-use App\Entity\Configuration;
 use App\Entity\Weapon;
 use App\Helper\ConfigurationHelper;
 use App\Helper\WeaponHelper;
+use App\Repository\ConfigurationRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +21,7 @@ class IndexController extends AbstractController
      */
     #[Route(path: '/weapons', name: 'weapons')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
-    public function index(ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, WeaponHelper $weaponHelper): Response
+    public function index(ConfigurationHelper $configurationHelper, ConfigurationRepository $configurationRepository, WeaponHelper $weaponHelper): Response
     {
         if (!$this->isGranted(Weapon::PERMISSION_WEAPON_VIEW)) {
             throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
@@ -34,7 +33,7 @@ class IndexController extends AbstractController
 
         return $this->render(
             'Weapon/index.html.twig',
-            array_merge(['configuration' => $entityManager->getRepository(Configuration::class)->find(1)], $weaponHelper->getParameters($filter))
+            array_merge(['configuration' => $configurationRepository->get()], $weaponHelper->getParameters($filter))
         );
     }
 }
