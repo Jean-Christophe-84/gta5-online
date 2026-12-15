@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\BusinessGoodRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: BusinessGoodRepository::class)]
 class BusinessGood
 {
     const string PERMISSION_BUSINESS_GOOD_VIEW   = 'BUSINESS_GOOD_VIEW';

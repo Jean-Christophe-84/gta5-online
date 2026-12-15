@@ -3,12 +3,10 @@
 namespace App\Controller\BountyTarget;
 
 use App\Entity\BountyTarget;
-use App\Entity\User;
 use App\Helper\BountyTargetHelper;
 use App\Helper\ConfigurationHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -26,8 +24,7 @@ class UpdateController extends AbstractController
     #[Route(path: '/bounty-target/update', name: 'update_bounty-target', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function update(
-        BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        Request            $request
+        BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request
     ): Response {
         if (!$this->isGranted(BountyTarget::PERMISSION_BOUNTY_TARGET_DONE)) {
             return new JsonResponse(
@@ -41,23 +38,8 @@ class UpdateController extends AbstractController
             );
         }
 
-        /** @var User $user */
-        $user = $this->getUser();
-
         try {
-            $sql        = "
-                INSERT INTO bounty_target_user (user_id, bounty_target_id, done, created_at, created_by_id, updated_at, updated_by_id)
-                VALUES (:userId, :bountyTargetId, :done, :updatedAt, :userId, :updatedAt, :userId)
-                ON DUPLICATE KEY UPDATE done = :done, updated_at = :updatedAt, updated_by_id = :userId
-            ";
-            $parameters = [
-                'bountyTargetId' => $bountyTarget['id'],
-                'done'           => (int)(bool)$request->request->get('done'),
-                'updatedAt'      => date('Y-m-d H:i:s'),
-                'userId'         => $user->id
-            ];
-
-            $entityManager->getConnection()->executeStatement($sql, $parameters);
+            $bountyTargetHelper->updateDone($bountyTarget['id'], (bool)$request->request->get('done'));
 
             $parameters = $bountyTargetHelper->getParameters($bountyTargetHelper->getFilter());
 
