@@ -94,6 +94,11 @@ reset: ## Reset data project from backup/gta5_online.sql (FILE=backup/history/�
 	ddev import-db --file=$(or $(FILE),backup/gta5_online.sql)
 	$(MAKE) purge
 
+## —— PHPStan ———————————————————————————————————————————————————————————————
+phpstan: ## Static analysis of src and tests (level in phpstan.dist.neon)
+	$(DDEV_EXEC) php bin/console cache:warmup --env=dev --quiet
+	$(DDEV_EXEC) vendor/bin/phpstan analyse --memory-limit=1G
+
 ## —— Rector ————————————————————————————————————————————————————————————————
 rector-list:
 	$(DDEV_EXEC) $(RECTOR) process --dry-run

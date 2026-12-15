@@ -156,12 +156,12 @@ class BountyTargetTest extends AppWebTestCase
         $this->client->request('GET', '/bounty-target/filter?search=' . urlencode($mission) . '&page=1');
         $response = json_decode($this->client->getResponse()->getContent(), true);
 
-        $this->assertSame(
+        $this->assertCount(
             (int)$this->fetchOne(
                 'SELECT COUNT(*) FROM bounty_target INNER JOIN bounty_mission_locale ON bounty_mission_locale.bounty_mission_id = bounty_target.bounty_mission_id
                  WHERE bounty_mission_locale.name = ?', [$mission]
             ),
-            count($response['bountyTargets'])
+            $response['bountyTargets']
         );
 
         $this->client->request('GET', '/bounty-target/filter?search=&page=1');

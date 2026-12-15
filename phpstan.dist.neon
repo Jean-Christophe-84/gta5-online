@@ -1,0 +1,21 @@
+includes:
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-doctrine/rules.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-symfony/rules.neon
+
+parameters:
+    level: 1
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - tests/Fixtures
+    tmpDir: var/cache/phpstan
+    doctrine:
+        objectManagerLoader: tests/PHPStan/object-manager.php
+    symfony:
+        consoleApplicationLoader: tests/PHPStan/console-application.php
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
