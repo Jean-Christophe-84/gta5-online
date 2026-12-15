@@ -2,9 +2,10 @@
 
 namespace App\Entity;
 
+use App\Repository\UserStatisticRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: UserStatisticRepository::class)]
 #[ORM\Table(name: 'user_statistic')]
 class UserStatistic
 {

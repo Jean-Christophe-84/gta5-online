@@ -3,12 +3,12 @@
 namespace App\Helper;
 
 use App\Entity\User;
+use App\Repository\UserRepository;
 use DateMalformedStringException;
 use DateTime;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -42,8 +42,8 @@ readonly class UserHelper
 
     public function __construct(
         private ConfigurationHelper   $configurationHelper, private EntityManagerInterface $entityManager, private MailerInterface $mailer,
-        private ParameterBagInterface $parameterBag, private RateLimiterFactoryInterface $accountMailRecipientLimiter, private RequestStack $requestStack,
-        private Security              $security, private UrlGeneratorInterface $urlGenerator
+        private ParameterBagInterface $parameterBag, private RateLimiterFactoryInterface $accountMailRecipientLimiter,
+        private RequestStack          $requestStack, private UrlGeneratorInterface $urlGenerator, private UserRepository $userRepository
     ) {
     }
 
@@ -52,29 +52,7 @@ readonly class UserHelper
      */
     public function anonymize(User $user): void
     {
-        $connection = $this->entityManager->getConnection();
-        $id         = $user->id;
-
-        foreach (self::USER_TABLES as $table) {
-            $connection->executeStatement('DELETE FROM ' . $table . ' WHERE user_id = :id', ['id' => $id]);
-        }
-
-        $connection->executeStatement(
-            'DELETE FROM login_error WHERE email IN (:mail, :username)', ['mail' => $user->getMail(), 'username' => $user->getUsername()]
-        );
-        $connection->executeStatement(
-            "UPDATE user SET lastname = :name, firstname = :name, mail = :mail, username = :username, password = :password, salt = NULL, active = 0,
-             roles = :roles, last_activity = NULL, verify_mail = 0, verify_code = '', verify_code_expires_at = NULL, verify_attempts = 0, personal_datas = 0,
-             inactivity_warned_at = NULL WHERE id = :id",
-            [
-                'id'       => $id,
-                'mail'     => 'user-' . $id . '@' . self::ANONYMIZED_DOMAIN,
-                'name'     => 'anonymized',
-                'password' => bin2hex(random_bytes(32)),
-                'roles'    => json_encode(['ROLE_USER']),
-                'username' => 'anonymized-' . $id
-            ]
-        );
+        $this->userRepository->anonymize($user, self::USER_TABLES, self::ANONYMIZED_DOMAIN);
 
         $this->entityManager->refresh($user);
     }
@@ -100,7 +78,18 @@ readonly class UserHelper
         return false;
     }
 
-    public function getFilter(bool $defaultFilter = false)
+    /**
+     * @param array<string, mixed> $filter
+     * @throws DoctrineDBALException
+     */
+    public function countUsers(array $filter): int
+    {
+        return $this->userRepository->countList($filter, $this->getLocaleId());
+    }
+    /**
+     * @return array<string, mixed>
+     */
+    public function getFilter(bool $defaultFilter = false): array
     {
         if ($defaultFilter || !$filter = $this->requestStack->getSession()->get('user')) {
             return [
@@ -117,142 +106,58 @@ readonly class UserHelper
     }
 
     /**
+     * @param array<string, mixed> $filter
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
     public function getFilterActives(array $filter): array
     {
-        $hasValues = false;
-
-        $query = "
-            SELECT user.active, COUNT(DISTINCT user.id) AS numberUsers
-            FROM user
-            LEFT JOIN group_gta ON user.group_gta_id = group_gta.id
-            LEFT JOIN group_gta_locale ON group_gta_locale.group_gta_id = group_gta.id AND group_gta_locale.locale_id = :localeId
-        ";
-
-        if ($filter['groupGtaId'] !== 0) {
-            $query     .= " WHERE group_gta.id = :groupGtaId";
-            $hasValues = true;
-        }
-
-        if ($filter['role'] !== '0') {
-            $query .= $hasValues ? " AND user.roles LIKE :role" : " WHERE user.roles LIKE :role";
-        }
-
-        $query .= " GROUP BY user.active ORDER BY user.active";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
-
-        if ($filter['groupGtaId'] !== 0) {
-            $statement->bindValue('groupGtaId', $filter['groupGtaId']);
-        }
-
-        if ($filter['role'] !== '0') {
-            $statement->bindValue('role', '%' . $filter['role'] . '%');
-        }
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->userRepository->findFilterActives($filter, $this->getLocaleId());
     }
 
     /**
+     * @param array<string, mixed> $filter
+     * @return list<array<string, mixed>>|int
      * @throws DoctrineDBALException
      */
     public function getFilterGroupGtaIds(array $filter): array|int
     {
-        $query = "
-            SELECT group_gta_locale.name, user.id, COUNT(DISTINCT user.id) AS numberUsers
-            FROM user
-            LEFT JOIN group_gta ON user.group_gta_id = group_gta.id
-            LEFT JOIN group_gta_locale ON group_gta_locale.group_gta_id = group_gta.id AND group_gta_locale.locale_id = :localeId
-            WHERE group_gta.id IS NOT NULL
-        ";
-
-        if ($filter['active'] !== null) {
-            $query .= " AND user.active = :active";
-        }
-
-        if ($filter['role'] !== '0') {
-            $query .= " AND user.roles LIKE :role";
-        }
-
-        $query .= " GROUP BY group_gta.id ORDER BY group_gta_locale.name";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
-
-        if ($filter['active'] !== null) {
-            $statement->bindValue('active', $filter['active']);
-        }
-
-        if ($filter['role'] !== '0') {
-            $statement->bindValue('role', '%' . $filter['role'] . '%');
-        }
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->userRepository->findFilterGroupGtaIds($filter, $this->getLocaleId());
     }
 
     /**
+     * @param array<string, mixed> $filter
+     * @return list<array<string, mixed>>|int
      * @throws DoctrineDBALException
      */
     public function getFilterRoles(array $filter): array|int
     {
-        $hasValues = false;
-
-        $query = "
-            SELECT user.roles, user.id, COUNT(DISTINCT user.id) AS numberUsers
-            FROM user
-            LEFT JOIN group_gta ON user.group_gta_id = group_gta.id
-            LEFT JOIN group_gta_locale ON group_gta_locale.group_gta_id = group_gta.id AND group_gta_locale.locale_id = :localeId
-        ";
-
-        if ($filter['groupGtaId'] !== 0) {
-            $query     .= " WHERE group_gta.id = :groupGtaId";
-            $hasValues = true;
-        }
-
-        if ($filter['active'] !== null) {
-            $query .= $hasValues ? " AND user.active = :active" : " WHERE user.active = :active";
-        }
-
-        $query .= " GROUP BY user.roles ORDER BY user.roles";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
-
-        if ($filter['groupGtaId'] !== 0) {
-            $statement->bindValue('groupGtaId', $filter['groupGtaId']);
-        }
-
-        if ($filter['active'] !== null) {
-            $statement->bindValue('active', $filter['active']);
-        }
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->userRepository->findFilterRoles($filter, $this->getLocaleId());
     }
 
     /**
      * @throws DoctrineDBALException
      */
+    /**
+     * @return list<User>
+     * @throws DoctrineDBALException
+     */
     public function getInactiveUsersToAnonymize(): array
     {
-        return $this->findUsers(
-            'COALESCE(last_activity, created_at) < :limit AND inactivity_warned_at IS NOT NULL AND inactivity_warned_at < :warned',
-            ['limit' => $this->getDate(self::INACTIVITY_LIMIT), 'warned' => $this->getDate(self::INACTIVITY_WARNING)]
+        return $this->userRepository->findInactiveToAnonymize(
+            $this->getDate(self::INACTIVITY_LIMIT), $this->getDate(self::INACTIVITY_WARNING), self::ANONYMIZED_DOMAIN
         );
     }
 
     /**
+     * @return list<User>
      * @throws DoctrineDBALException
      */
     public function getInactiveUsersToWarn(): array
     {
         $limit = new DateTime('- ' . self::INACTIVITY_LIMIT)->modify('+ ' . self::INACTIVITY_WARNING)->format('Y-m-d H:i:s');
 
-        return $this->findUsers(
-            'COALESCE(last_activity, created_at) < :limit AND (inactivity_warned_at IS NULL OR inactivity_warned_at < COALESCE(last_activity, created_at))',
-            ['limit' => $limit]
-        );
+        return $this->userRepository->findInactiveToWarn($limit, self::ANONYMIZED_DOMAIN);
     }
 
     public function getPasswordMessage(string $password, string $lastname, string $firstname, string $username, string $mail): ?string
@@ -283,31 +188,21 @@ readonly class UserHelper
     }
 
     /**
+     * @return array<string, mixed>
      * @throws DoctrineDBALException
      */
     public function getPersonalDatas(User $user): array
     {
-        $connection = $this->entityManager->getConnection();
-        $account    = $connection->fetchAssociative(
-            'SELECT lastname, firstname, mail, username, roles, last_activity, verify_mail, personal_datas, created_at, updated_at FROM user WHERE id = :id',
-            ['id' => $user->id]
-        );
+        $datas = $this->userRepository->findPersonalDatas($user, self::USER_TABLES);
 
-        $account['roles'] = json_decode($account['roles'], true);
-
-        $datas = ['account' => $account];
-
-        foreach (self::USER_TABLES as $table) {
-            $datas[$table] = $connection->fetchAllAssociative('SELECT * FROM ' . $table . ' WHERE user_id = :id', ['id' => $user->id]);
-        }
-
-        $datas['login_error'] = $connection->fetchAllAssociative(
-            'SELECT * FROM login_error WHERE email IN (:mail, :username)', ['mail' => $user->getMail(), 'username' => $user->getUsername()]
-        );
+        $datas['account']['roles'] = json_decode($datas['account']['roles'], true);
 
         return $datas;
     }
 
+    /**
+     * @param list<string>|string|null $object
+     */
     public function getRole(array|string|null $object): string
     {
         if (is_string($object)) {
@@ -326,6 +221,9 @@ readonly class UserHelper
         return implode("<br/>", $roles);
     }
 
+    /**
+     * @return list<string>
+     */
     public function getRoles(): array
     {
         return ['ROLE_ADMIN', 'ROLE_USER'];
@@ -336,126 +234,37 @@ readonly class UserHelper
      */
     public function getTotalNames(bool $defaultFilter = false): string
     {
-        return $this->configurationHelper->formatNumber($this->getUsers($this->getFilter($defaultFilter), true));
+        return $this->configurationHelper->formatNumber($this->countUsers($this->getFilter($defaultFilter)));
     }
 
     /**
+     * @throws DoctrineDBALException
+     */
+    /**
+     * @return list<User>
      * @throws DoctrineDBALException
      */
     public function getUnverifiedUsers(): array
     {
-        return $this->findUsers('verify_mail = 0 AND created_at < :limit', ['limit' => $this->getDate(self::UNVERIFIED_LIMIT)]);
-    }
-
-    public function getUser(int $userId): array|false
-    {
-        $query = "
-            SELECT user.id, user.lastname, user.firstname, user.mail, user.username, user.active, group_gta.id AS groupGtaId, user.roles
-            FROM user
-            LEFT JOIN group_gta ON user.group_gta_id = group_gta.id
-            WHERE user.id = :userId
-            GROUP BY user.id
-        ";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('userId', $userId);
-
-        return $statement->executeQuery()->fetchAssociative();
+        return $this->userRepository->findUnverified($this->getDate(self::UNVERIFIED_LIMIT), self::ANONYMIZED_DOMAIN);
     }
 
     /**
+     * @return array<string, mixed>|false
+     */
+    public function getUser(int $userId): array|false
+    {
+        return $this->userRepository->findOneRow($userId);
+    }
+
+    /**
+     * @param array<string, mixed> $filter
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
-    public function getUsers(array $filter, string $count = ''): array|int
+    public function getUsers(array $filter): array
     {
-        $perPage = $this->parameterBag->get('per_page');
-        $values  = $filter['search'] ? explode(' ', $filter['search']) : [];
-
-        if ($count !== '') {
-            $query = "SELECT COUNT(DISTINCT user.id) AS count";
-        } else {
-            $query = "SELECT user.id, user.lastname, user.firstname, user.mail, user.username, user.active, group_gta_locale.name AS groupGtaName, user.roles";
-        }
-
-        $query .= "
-            FROM user
-            LEFT JOIN group_gta ON group_gta.id = user.group_gta_id
-            LEFT JOIN group_gta_locale ON group_gta.id = group_gta_locale.group_gta_id AND group_gta_locale.locale_id = :localeId
-        ";
-
-        $parameters = [];
-
-        if ($values === []) {
-            $conditions = [];
-
-            if (!empty($filter['groupGtaId'])) {
-                $conditions[]             = "user.group_gta_id = :groupGtaId";
-                $parameters['groupGtaId'] = (int)$filter['groupGtaId'];
-            }
-
-            if (isset($filter['active'])) {
-                $conditions[]         = "user.active = :active";
-                $parameters['active'] = (int)$filter['active'];
-            }
-
-            if (!empty($filter['role'])) {
-                $conditions[]       = "JSON_CONTAINS(user.roles, JSON_QUOTE(:role))";
-                $parameters['role'] = (string)$filter['role'];
-            }
-
-            $query .= $conditions === [] ? "" : " WHERE " . implode(' AND ', $conditions);
-        }
-
-        foreach ($values as $key => $value) {
-            if ($key) {
-                $query .= "
-                        AND (
-                            user.lastname LIKE :search_" . $key . "
-                            OR user.firstname LIKE :search_" . $key . "
-                            OR user.mail LIKE :search_" . $key . "
-                            OR user.username LIKE :search_" . $key . "
-                            OR group_gta_locale.name LIKE :search_" . $key . "
-                            OR user.roles LIKE :search_" . $key . "
-                        )
-                    ";
-            } else {
-                $query .= "
-                        WHERE (
-                            user.lastname LIKE :search_" . $key . "
-                            OR user.firstname LIKE :search_" . $key . "
-                            OR user.mail LIKE :search_" . $key . "
-                            OR user.username LIKE :search_" . $key . "
-                            OR group_gta_locale.name LIKE :search_" . $key . "
-                            OR user.roles LIKE :search_" . $key . "
-                        )
-                    ";
-            }
-        }
-
-        $query .= $count !== '' ? "" : " GROUP BY user.id";
-
-        if ($count === '' && !empty($filter['order'])) {
-            $query .= $this->configurationHelper->getOrderBy($query, $filter['order']);
-        }
-
-        $query .= $count !== '' ? "" : " LIMIT " . $perPage . " OFFSET " . ($perPage * ($filter['page'] - 1));
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
-
-        foreach ($values as $key => $value) {
-            $statement->bindValue('search_' . $key, '%' . $value . '%');
-        }
-
-        foreach ($parameters as $key => $value) {
-            $statement->bindValue($key, $value);
-        }
-
-        if ($count) {
-            return $statement->executeQuery()->fetchAssociative()['count'] ?? 0;
-        }
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->userRepository->findList($filter, $this->getLocaleId(), $this->configurationHelper->getPerPage());
     }
 
     /**
@@ -467,9 +276,7 @@ readonly class UserHelper
             return false;
         }
 
-        return !$this->entityManager->getConnection()->fetchOne(
-            "SELECT COUNT(*) FROM user WHERE active = 1 AND roles LIKE '%ROLE_ADMIN%' AND id <> :id", ['id' => $user->id]
-        );
+        return !$this->userRepository->countOtherActiveAdmins($user->id);
     }
 
     public function invalidateCode(User $user): void
@@ -535,14 +342,9 @@ readonly class UserHelper
     /**
      * @throws DoctrineDBALException
      */
-    private function findUsers(string $condition, array $parameters): array
+    public function updateActive(int $userId, bool $active): void
     {
-        $ids = $this->entityManager->getConnection()->fetchFirstColumn(
-            'SELECT id FROM user WHERE ' . $condition . " AND mail NOT LIKE :anonymized AND roles NOT LIKE '%ROLE_ADMIN%'",
-            [...$parameters, 'anonymized' => '%@' . self::ANONYMIZED_DOMAIN]
-        );
-
-        return $this->entityManager->getRepository(User::class)->findBy(['id' => $ids]);
+        $this->userRepository->updateActive($userId, $active, $this->configurationHelper->getUser()->id);
     }
 
     /**
@@ -553,12 +355,21 @@ readonly class UserHelper
         return new DateTime('- ' . $duration)->format('Y-m-d H:i:s');
     }
 
+    private function getLocaleId(): int
+    {
+        return $this->configurationHelper->getUser()->getLocale()->id;
+    }
+
+    /**
+     * @param array<int|string, mixed> $parameters
+     */
     private function getSiteUrl(string $route, array $parameters = []): string
     {
         return rtrim($this->parameterBag->get('url_site'), '/') . $this->urlGenerator->generate($route, $parameters);
     }
 
     /**
+     * @param array<string, mixed> $mailContext
      * @throws DoctrineDBALException|TransportExceptionInterface
      */
     private function sendMail(User $user, string $template, string $subject, array $mailContext): void
@@ -577,11 +388,13 @@ readonly class UserHelper
     }
 
     /**
+     * @param array<string, mixed> $filter
+     * @return array<string, mixed>
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array
     {
-        if ($filter['page'] > 1 && $this->getUsers($filter, true) <= ($filter['page'] - 1) * $this->parameterBag->get('per_page')) {
+        if ($filter['page'] > 1 && $this->countUsers($filter) <= ($filter['page'] - 1) * $this->configurationHelper->getPerPage()) {
             $filter['page'] = 1;
 
             $this->requestStack->getSession()->set('user', $filter);

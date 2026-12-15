@@ -2,19 +2,28 @@
 
 namespace App\Helper;
 
+use App\Repository\LoginErrorRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 readonly class LoginErrorHelper
 {
     public function __construct(
-        private ConfigurationHelper $configurationHelper, private EntityManagerInterface $entityManager, private ParameterBagInterface $parameterBag,
-        private RequestStack        $requestStack
+        private ConfigurationHelper $configurationHelper, private LoginErrorRepository $loginErrorRepository, private RequestStack $requestStack
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $filter
+     * @throws DoctrineDBALException
+     */
+    public function countLoginErrors(array $filter): int
+    {
+        return $this->loginErrorRepository->countList($filter);
+    }
+    /**
+     * @return array<string, mixed>
+     */
     public function getFilter(bool $defaultFilter = false): array
     {
         if ($defaultFilter || !$filter = $this->requestStack->getSession()->get('loginError')) {
@@ -25,42 +34,13 @@ readonly class LoginErrorHelper
     }
 
     /**
+     * @param array<string, mixed> $filter
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
-    public function getLoginErrors(array $filter, string $count = ''): array|int
+    public function getLoginErrors(array $filter): array
     {
-        $perPage = $this->parameterBag->get('per_page');
-        $values  = $filter['search'] ? explode(' ', $filter['search']) : [];
-
-        if ($count !== '') {
-            $query = "SELECT COUNT(login_error.id) AS count";
-        } else {
-            $query = "SELECT login_error.id, login_error.email, login_error.date, login_error.ip";
-        }
-
-        $query .= " FROM login_error";
-
-        foreach ($values as $key => $value) {
-            $query .= ($key ? " AND" : " WHERE") . " (login_error.email LIKE :search_" . $key . " OR login_error.ip LIKE :search_" . $key . ")";
-        }
-
-        if ($count === '' && !empty($filter['order'])) {
-            $query .= $this->configurationHelper->getOrderBy($query, $filter['order']);
-        }
-
-        $query .= $count !== '' ? "" : " LIMIT " . $perPage . " OFFSET " . ($perPage * ($filter['page'] - 1));
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-
-        foreach ($values as $key => $value) {
-            $statement->bindValue('search_' . $key, '%' . $value . '%');
-        }
-
-        if ($count) {
-            return $statement->executeQuery()->fetchAssociative()['count'] ?? 0;
-        }
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->loginErrorRepository->findList($filter, $this->configurationHelper->getPerPage());
     }
 
     /**
@@ -68,15 +48,17 @@ readonly class LoginErrorHelper
      */
     public function getTotalNames(bool $defaultFilter = false): string
     {
-        return $this->configurationHelper->formatNumber($this->getLoginErrors($this->getFilter($defaultFilter), true));
+        return $this->configurationHelper->formatNumber($this->countLoginErrors($this->getFilter($defaultFilter)));
     }
 
     /**
+     * @param array<string, mixed> $filter
+     * @return array<string, mixed>
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array
     {
-        if ($filter['page'] > 1 && $this->getLoginErrors($filter, true) <= ($filter['page'] - 1) * $this->parameterBag->get('per_page')) {
+        if ($filter['page'] > 1 && $this->countLoginErrors($filter) <= ($filter['page'] - 1) * $this->configurationHelper->getPerPage()) {
             $filter['page'] = 1;
 
             $this->requestStack->getSession()->set('loginError', $filter);

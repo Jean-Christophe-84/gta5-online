@@ -2,11 +2,11 @@
 
 namespace App\Helper;
 
+use App\Repository\UserStatisticRepository;
 use DateInterval;
 use DateTime;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 readonly class UserStatisticHelper
@@ -22,10 +22,13 @@ readonly class UserStatisticHelper
     ];
 
     public function __construct(
-        private ConfigurationHelper $configurationHelper, private EntityManagerInterface $entityManager, private RequestStack $requestStack
+        private ConfigurationHelper $configurationHelper, private RequestStack $requestStack, private UserStatisticRepository $userStatisticRepository
     ) {
     }
 
+    /**
+     * @return array{start: string, end: string}
+     */
     public function getFilter(): array
     {
         $filter = $this->requestStack->getSession()->get('userStatistic');
@@ -34,6 +37,8 @@ readonly class UserStatisticHelper
     }
 
     /**
+     * @param array<string, mixed> $filter
+     * @return array{categories: list<string>, data: list<int>}
      * @throws DoctrineDBALException
      */
     public function getStatistics(array $filter): array
@@ -56,17 +61,7 @@ readonly class UserStatisticHelper
 
         [$key, $condition, $format, $duration] = self::PERIODS[$granularity];
 
-        $query = "
-            SELECT " . $key . " AS period, number_users AS numberUsers
-            FROM user_statistic
-            WHERE " . $condition . " AND " . $key . " BETWEEN :start AND :end
-        ";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('start', $start->format($format));
-        $statement->bindValue('end', $end->format($format));
-
-        $numberUsers = array_column($statement->executeQuery()->fetchAllAssociative(), 'numberUsers', 'period');
+        $numberUsers = $this->userStatisticRepository->findNumberUsers($key, $condition, $start->format($format), $end->format($format));
         $categories  = [];
         $data        = [];
         $interval    = new DateInterval($duration);

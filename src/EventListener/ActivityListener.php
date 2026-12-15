@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\EventListener;
 
 use App\Entity\User;
+use App\Repository\UserRepository;
 use App\Service\AfterResponse;
 use DateTime;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
@@ -19,7 +19,7 @@ readonly class ActivityListener
     const int REFRESH_DELAY = 60;
 
     public function __construct(
-        private AfterResponse $afterResponse, private BackupListener $backupListener, private EntityManagerInterface $entityManager, private Security $security
+        private AfterResponse $afterResponse, private BackupListener $backupListener, private Security $security, private UserRepository $userRepository
     ) {
     }
 
@@ -35,10 +35,6 @@ readonly class ActivityListener
 
         $userId = $user->id;
 
-        $this->afterResponse->add(fn() => $this->backupListener->ignore(
-            fn() => $this->entityManager->getConnection()->executeStatement(
-                'UPDATE user SET last_activity = :lastActivity WHERE id = :userId', ['lastActivity' => date('Y-m-d H:i:s'), 'userId' => $userId]
-            )
-        ));
+        $this->afterResponse->add(fn() => $this->backupListener->ignore(fn() => $this->userRepository->updateLastActivity($userId)));
     }
 }
