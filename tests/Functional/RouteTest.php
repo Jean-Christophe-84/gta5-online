@@ -10,6 +10,10 @@ class RouteTest extends AppWebTestCase
 {
     const string EXCLUDED_POST_ROUTES = '/^(delete_account_user|launch_command_.+|logout|stop_command_.+|switch_locale)$/';
 
+    const string INLINE_HANDLER = '/<[^>]*\\son[a-z]+=\\\\?["\']/i';
+
+    const string INLINE_SCRIPT = '/<script(?![^>]*\\b(?:src=|type=\\\\?"application\\/json))[^>]*>/i';
+
     const string MASKED_EXCEPTION = '/(à la ligne|at line) \d+ (du fichier|of file)/';
 
     const string PUBLIC_ROUTES = '/^(check_reset_password_user|check_verify_mail_user|forgot_password_user|legal_mentions|login|register_user|resend_verify_mail_user|reset_password_user|switch_locale|verify_mail_user)$/';
@@ -126,6 +130,8 @@ class RouteTest extends AppWebTestCase
         }
 
         $this->assertSame(0, preg_match(self::MASKED_EXCEPTION, $content), $name . ' : exception masquée : ' . mb_substr($content, 0, 500));
+        $this->assertSame(0, preg_match(self::INLINE_HANDLER, $content, $matches), $name . ' : gestionnaire en ligne ' . ($matches[0] ?? ''));
+        $this->assertSame(0, preg_match(self::INLINE_SCRIPT, $content, $matches), $name . ' : script en ligne ' . ($matches[0] ?? ''));
     }
 
     private function generateUrl(string $name): string

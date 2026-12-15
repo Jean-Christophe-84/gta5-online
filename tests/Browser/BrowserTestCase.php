@@ -83,7 +83,7 @@ abstract class BrowserTestCase extends PantherTestCase
         $errors = [];
 
         foreach ($client->getWebDriver()->manage()->getLog('browser') as $log) {
-            if ($log['level'] === 'SEVERE' && !str_contains($log['message'], 'challenges.cloudflare.com')) {
+            if ($log['level'] === 'SEVERE' && !str_starts_with($log['message'], 'https://challenges.cloudflare.com')) {
                 $errors[] = $log['message'];
             }
         }

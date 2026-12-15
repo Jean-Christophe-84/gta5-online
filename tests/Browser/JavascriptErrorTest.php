@@ -28,6 +28,27 @@ class JavascriptErrorTest extends BrowserTestCase
     /**
      * @throws DoctrineDBALException
      */
+    public function testContentSecurityPolicyBlocksInlineHandlers(): void
+    {
+        $client = $this->getBrowserClient(false);
+
+        $this->visit($client, '/login');
+        $client->executeScript(
+            "const button = document.createElement('button');
+
+             button.setAttribute('onclick', 'window.inlineHandlerRan = true;');
+             document.body.append(button);
+             button.click();"
+        );
+        usleep(300000);
+
+        $this->assertNull($client->executeScript('return window.inlineHandlerRan ?? null;'));
+        $this->assertNotEmpty(array_filter($this->getConsoleErrors($client), fn(string $error): bool => str_contains($error, 'Content Security Policy')));
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
     public function testErrorsAreDetected(): void
     {
         $client = $this->getBrowserClient(false);

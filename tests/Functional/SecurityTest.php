@@ -4,6 +4,27 @@ namespace App\Tests\Functional;
 
 class SecurityTest extends AppWebTestCase
 {
+    public function testContentSecurityPolicyForbidsInlineScripts(): void
+    {
+        foreach (['/login' => false, '/' => true] as $url => $logged) {
+            if ($logged) {
+                $this->loginAs(1, 'ROLE_ADMIN');
+            }
+
+            $this->client->request('GET', $url);
+
+            $policy = (string)$this->client->getResponse()->headers->get('Content-Security-Policy');
+
+            preg_match("/script-src ([^;]+)/", $policy, $scriptSources);
+
+            $this->assertStringContainsString("default-src 'self'", $policy, $url);
+            $this->assertStringContainsString("object-src 'none'", $policy, $url);
+            $this->assertStringContainsString("frame-ancestors 'none'", $policy, $url);
+            $this->assertStringContainsString("'self'", $scriptSources[1] ?? '', $url);
+            $this->assertStringNotContainsString('unsafe', $scriptSources[1] ?? '', $url);
+        }
+    }
+
     public function testMutationRouteRejectsGet(): void
     {
         $this->loginAs(1, 'ROLE_ADMIN');
