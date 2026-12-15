@@ -3,7 +3,6 @@
 namespace App\Controller\Vehicle;
 
 use App\Entity\Configuration;
-use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleHelper;
@@ -29,19 +28,7 @@ class IndexController extends AbstractController
             throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
         }
 
-        /** @var User $user */
-        $user = $this->getUser();
-
-        $query = "
-            INSERT INTO vehicle_user (user_id, vehicle_id, created_at, created_by_id, updated_at, updated_by_id)
-            SELECT :userId, vehicle.id, :createdAt, :userId, :createdAt, :userId FROM vehicle
-            WHERE NOT EXISTS (SELECT 1 FROM vehicle_user WHERE user_id = :userId AND vehicle_id = vehicle.id)
-        ";
-
-        $statement = $entityManager->getConnection()->prepare($query);
-        $statement->bindValue('createdAt', date('Y-m-d H:i:s'));
-        $statement->bindValue('userId', $user->id);
-        $statement->executeStatement();
+        $vehicleHelper->addMissingUserRows();
 
         $filter = $vehicleHelper->getFilter();
 

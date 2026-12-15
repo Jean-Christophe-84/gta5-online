@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Integration;
 
 use App\Helper\PropertyHelper;
+use App\Helper\VehicleHelper;
 use App\Helper\WeaponHelper;
 use App\Repository\PropertyListRepository;
+use App\Repository\VehicleListRepository;
 use App\Repository\WeaponListRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -28,6 +30,7 @@ class ListCountTest extends KernelTestCase
     public static function listProvider(): iterable
     {
         yield 'propriétés' => [PropertyHelper::class, PropertyListRepository::class];
+        yield 'véhicules' => [VehicleHelper::class, VehicleListRepository::class];
         yield 'armes' => [WeaponHelper::class, WeaponListRepository::class];
     }
 
