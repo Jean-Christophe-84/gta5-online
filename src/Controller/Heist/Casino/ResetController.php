@@ -37,15 +37,7 @@ class ResetController extends AbstractController
             /** @var User $user */
             $user = $this->getUser();
 
-            $sql = "
-                UPDATE heist_casino
-                SET heist_casino.first_time_in_week = NULL, heist_casino.main_loot_id = NULL, heist_casino.difficulty = NULL, heist_casino.approach = NULL,
-                    heist_casino.hacker_id = NULL, heist_casino.driver_id = NULL, heist_casino.gunman_id = NULL, heist_casino.updated_at = :updatedAt,
-                    heist_casino.updated_by_id = :userId
-                WHERE heist_casino.user_id = :userId
-            ";
-
-            $entityManager->getConnection()->executeStatement($sql, ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $user->id]);
+            $heistCasinoHelper->reset();
 
             $heistCasino = $entityManager->getRepository(HeistCasino::class)->findOneBy(['user' => $user]);
 

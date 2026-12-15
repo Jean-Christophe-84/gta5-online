@@ -7,9 +7,10 @@ namespace App\Entity;
 use App\Entity\Traits\InfoUpdateTrait;
 use App\Enum\HeistCasinoApproach;
 use App\Enum\HeistCasinoDifficulty;
+use App\Repository\HeistCasinoRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: HeistCasinoRepository::class)]
 #[ORM\Table(name: 'heist_casino')]
 class HeistCasino
 {

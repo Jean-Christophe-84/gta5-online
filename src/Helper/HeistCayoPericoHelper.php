@@ -4,9 +4,8 @@ namespace App\Helper;
 
 use App\Entity\HeistCayoPerico;
 use App\Enum\HeistCayoPericoDifficulty;
+use App\Repository\HeistCayoPericoRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 
 readonly class HeistCayoPericoHelper
 {
@@ -20,10 +19,14 @@ readonly class HeistCayoPericoHelper
 
     private const float SCORE_MAXIMUM_WEIGHT = 0.000001;
 
-    public function __construct(private ConfigurationHelper $configurationHelper, private EntityManagerInterface $entityManager, private Security $security)
+    public function __construct(private ConfigurationHelper $configurationHelper, private HeistCayoPericoRepository $heistCayoPericoRepository)
     {
     }
 
+    /**
+     * @param array<string, mixed> $loot
+     * @return array<string, mixed>
+     */
     public function applyBonusSecondaryLoot(array $loot, float $bonusSecondaryLoot): array
     {
         $loot['priceMaximum'] *= $bonusSecondaryLoot;
@@ -32,6 +35,10 @@ readonly class HeistCayoPericoHelper
         return $loot;
     }
 
+    /**
+     * @param array<int|string, array<string, mixed>> $loots
+     * @return array<int|string, array<string, mixed>>
+     */
     public function buildPossibleLoots(array $loots, int $players): array
     {
         $possibleLoots = [];
@@ -73,6 +80,9 @@ readonly class HeistCayoPericoHelper
         return $possibleLoots;
     }
 
+    /**
+     * @return list<HeistCayoPericoDifficulty>
+     */
     public function getDifficulties(): array
     {
         return [
@@ -82,64 +92,30 @@ readonly class HeistCayoPericoHelper
     }
 
     /**
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
     public function getHeistCayoPericoMainLoots(): array
     {
-        $query = "
-            SELECT heist_cayo_perico_main_loot.id, heist_cayo_perico_main_loot_locale.name, heist_cayo_perico_main_loot.price,
-                   heist_cayo_perico_main_loot.percentage_first_heist_week AS percentageFirstWeek,
-                   heist_cayo_perico_main_loot.percentage_other_heist_week AS percentageOtherWeek,
-                   heist_cayo_perico_main_loot.percentage_bonus_secondary_loot AS percentageBonusSecondaryLoot
-            FROM heist_cayo_perico_main_loot
-            LEFT JOIN heist_cayo_perico_main_loot_locale
-                ON heist_cayo_perico_main_loot_locale.heist_cayo_perico_main_loot_id = heist_cayo_perico_main_loot.id
-                AND heist_cayo_perico_main_loot_locale.locale_id = :localeId
-            ORDER BY heist_cayo_perico_main_loot.price DESC
-        ";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->heistCayoPericoRepository->findMainLoots($this->configurationHelper->getUser()->getLocale()->id);
     }
 
     /**
+     * @return array<string, mixed>
      * @throws DoctrineDBALException
      */
     public function getHeistCayoPericoSecondaryLoot(string $heistCayoPericoSecondaryLootName): array
     {
-        $query = "
-            SELECT heist_cayo_perico_secondary_loot.id, heist_cayo_perico_secondary_loot.name, heist_cayo_perico_secondary_loot.price_minimum AS priceMinimum,
-                   heist_cayo_perico_secondary_loot.price_maximum AS priceMaximum, heist_cayo_perico_secondary_loot.percentage_bag AS percentageBag
-            FROM heist_cayo_perico_secondary_loot
-            WHERE heist_cayo_perico_secondary_loot.name = :heistCayoPericoSecondaryLootName
-        ";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('heistCayoPericoSecondaryLootName', $heistCayoPericoSecondaryLootName);
-
-        return $statement->executeQuery()->fetchAssociative();
+        return $this->heistCayoPericoRepository->findSecondaryLoot($heistCayoPericoSecondaryLootName);
     }
 
     /**
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
     public function getHeistCayoPericoSecondaryLoots(): array
     {
-        $query = "
-            SELECT heist_cayo_perico_secondary_loot.id, heist_cayo_perico_secondary_loot.name, heist_cayo_perico_secondary_loot.price_minimum AS priceMinimum,
-                   heist_cayo_perico_secondary_loot.price_maximum AS priceMaximum, heist_cayo_perico_secondary_loot.percentage_bag AS percentageBag,
-                   (heist_cayo_perico_secondary_loot.price_minimum * 100 / heist_cayo_perico_secondary_loot.percentage_bag) AS priceMinimumTotal,
-                   (heist_cayo_perico_secondary_loot.price_maximum * 100 / heist_cayo_perico_secondary_loot.percentage_bag) AS priceMaximumTotal
-            FROM heist_cayo_perico_secondary_loot
-            ORDER BY (heist_cayo_perico_secondary_loot.price_minimum * 100 / heist_cayo_perico_secondary_loot.percentage_bag) DESC,
-                     (heist_cayo_perico_secondary_loot.price_maximum * 100 / heist_cayo_perico_secondary_loot.percentage_bag) DESC
-        ";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->heistCayoPericoRepository->findSecondaryLoots();
     }
 
     /**
@@ -153,11 +129,15 @@ readonly class HeistCayoPericoHelper
 
         return match ($place) {
             'difficulty'   => HeistCayoPericoDifficulty::tryFrom($value) !== null,
-            'main_loot_id' => (bool)$this->entityManager->getConnection()->fetchOne('SELECT 1 FROM heist_cayo_perico_main_loot WHERE id = ?', [$value]),
+            'main_loot_id' => $this->heistCayoPericoRepository->hasMainLoot($value),
             default        => ctype_digit($value) && strlen($value) <= 9
         };
     }
 
+    /**
+     * @param array<int|string, array<string, mixed>> $possibleLoots
+     * @return array<string, mixed>
+     */
     public function optimizeDistribution(array $possibleLoots, int $playersCount): array
     {
         $classes = $this->buildLootClasses($possibleLoots);
@@ -178,6 +158,7 @@ readonly class HeistCayoPericoHelper
     }
 
     /**
+     * @return array<string, mixed>
      * @throws DoctrineDBALException
      */
     public function optimizeProfits(HeistCayoPerico $heistCayoPerico, int $players): array
@@ -802,6 +783,27 @@ readonly class HeistCayoPericoHelper
         ];
     }
 
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function reset(): void
+    {
+        $this->heistCayoPericoRepository->reset($this->configurationHelper->getUser()->id);
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function updateChoice(string $place, ?string $value): void
+    {
+        $this->heistCayoPericoRepository->updateChoice($this->configurationHelper->getUser()->id, $place, $value);
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     * @param array<string, mixed> $class
+     * @return array<string, mixed>
+     */
     private function addTakenPiece(array $state, array $class, string $classKey, float $percentageBag, string $type, ?float $remainderSize = null): array
     {
         $ratio = $percentageBag / $class['percentageBag'];
@@ -815,6 +817,11 @@ readonly class HeistCayoPericoHelper
         return $state;
     }
 
+    /**
+     * @param array<int|string, array<string, mixed>> $classes
+     * @param list<array<string, mixed>> $plans
+     * @return array<string, mixed>
+     */
     private function buildDistribution(array $classes, array $plans): array
     {
         $availableNames = array_map(static fn(array $class): array => $class['names'], $classes);
@@ -880,6 +887,10 @@ readonly class HeistCayoPericoHelper
         ];
     }
 
+    /**
+     * @param array<int|string, array<string, mixed>> $possibleLoots
+     * @return array<int|string, array<string, mixed>>
+     */
     private function buildLootClasses(array $possibleLoots): array
     {
         $classes = [];
@@ -904,6 +915,12 @@ readonly class HeistCayoPericoHelper
         return $classes;
     }
 
+    /**
+     * @param array<int|string, mixed> $remainders
+     * @param array<string, mixed> $state
+     * @param array<int|string, int> $stock
+     * @return array<string, mixed>
+     */
     private function buildPlayerPlan(array $remainders, array $state, array $stock): array
     {
         usort(
@@ -922,6 +939,13 @@ readonly class HeistCayoPericoHelper
         ];
     }
 
+    /**
+     * @param array<int|string, array<string, mixed>> $classes
+     * @param list<array<string, mixed>> $plans
+     * @param array<int|string, mixed> $remainders
+     * @param array<string, mixed> $state
+     * @param array<int|string, int> $stock
+     */
     private function buildPlayerPlans(array $classes, int $classIndex, array &$plans, int $remainderIndex, array $remainders, array $state, array $stock): void
     {
         $classKeys = array_keys($classes);
@@ -1038,6 +1062,11 @@ readonly class HeistCayoPericoHelper
         }
     }
 
+    /**
+     * @param array<int|string, array<string, mixed>> $classes
+     * @param array<int|string, mixed> $remainders
+     * @param array<int|string, int> $stock
+     */
     private function estimateMaximumScore(array $classes, float $percentageBag, array $remainders, array $stock): float
     {
         $pieces = [];
@@ -1096,6 +1125,13 @@ readonly class HeistCayoPericoHelper
         return $priceMinimum + $priceMaximum * self::SCORE_MAXIMUM_WEIGHT;
     }
 
+    /**
+     * @param array<int|string, array<string, mixed>> $classes
+     * @param array<string, mixed> $memo
+     * @param array<int|string, mixed> $remainders
+     * @param array<int|string, int> $stock
+     * @return array<string, mixed>
+     */
     private function searchBestDistribution(array $classes, array &$memo, int $playersLeft, array $remainders, array $stock, float $threshold): array
     {
         if ($playersLeft === 0) {

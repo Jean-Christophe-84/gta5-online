@@ -5,18 +5,20 @@ namespace App\Helper;
 use App\Entity\HeistCasino;
 use App\Enum\HeistCasinoApproach;
 use App\Enum\HeistCasinoDifficulty;
+use App\Repository\HeistCasinoRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 
 readonly class HeistCasinoHelper
 {
     public function __construct(
-        private ConfigurationHelper $configurationHelper, private EntityManagerInterface $entityManager, private Security $security,
-        private VehicleHelper       $vehicleHelper, private WeaponHelper $weaponHelper
+        private ConfigurationHelper $configurationHelper, private HeistCasinoRepository $heistCasinoRepository, private VehicleHelper $vehicleHelper,
+        private WeaponHelper        $weaponHelper
     ) {
     }
 
+    /**
+     * @return list<HeistCasinoApproach>
+     */
     public function getApproaches(): array
     {
         return [
@@ -34,6 +36,9 @@ readonly class HeistCasinoHelper
         return $this->configurationHelper->mbUcfirst($this->configurationHelper->getTranslateLocale(HeistCasinoApproach::from($approach)));
     }
 
+    /**
+     * @return list<HeistCasinoDifficulty>
+     */
     public function getDifficulties(): array
     {
         return [
@@ -43,22 +48,12 @@ readonly class HeistCasinoHelper
     }
 
     /**
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
     public function getHeistCasinoDrivers(): array
     {
-        $query = "
-            SELECT heist_casino_driver.id, heist_casino_driver.name, heist_casino_driver.percent,
-                   GROUP_CONCAT(DISTINCT heist_casino_driver_vehicle.vehicle_id ORDER BY heist_casino_driver_vehicle.position SEPARATOR '+') AS heistCasinoDriverVehicles
-            FROM heist_casino_driver
-            LEFT JOIN heist_casino_driver_vehicle ON heist_casino_driver_vehicle.heist_casino_driver_id = heist_casino_driver.id
-            GROUP BY heist_casino_driver.id
-            ORDER BY heist_casino_driver.percent DESC
-        ";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-
-        if (!empty($heistCasinoDrivers = $statement->executeQuery()->fetchAllAssociative())) {
+        if (!empty($heistCasinoDrivers = $this->heistCasinoRepository->findDrivers())) {
             foreach ($heistCasinoDrivers as $keyHeistCasinoDriver => $heistCasinoDriver) {
                 $heistCasinoDriverVehicles = explode('+', $heistCasinoDriver['heistCasinoDriverVehicles']);
 
@@ -78,7 +73,7 @@ readonly class HeistCasinoHelper
 
                     $first = false;
 
-                    $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] .= htmlspecialchars($this->vehicleHelper->getNameAndAverageVehicle($heistCasinoDriverVehicle), ENT_QUOTES);
+                    $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] .= htmlspecialchars($this->vehicleHelper->getNameAndAverageVehicle((int)$heistCasinoDriverVehicle), ENT_QUOTES);
                 }
 
                 $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] .= '</td></tr>';
@@ -89,65 +84,30 @@ readonly class HeistCasinoHelper
     }
 
     /**
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
     public function getHeistCasinoHackers(): array
     {
-        $query = "
-            SELECT heist_casino_hacker.id, heist_casino_hacker.name, heist_casino_hacker.percent, heist_casino_hacker.time_if_not_detected AS timeIfNotDetected,
-                   heist_casino_hacker.time_if_detected AS timeIfDetected
-            FROM heist_casino_hacker
-            GROUP BY heist_casino_hacker.id
-            ORDER BY heist_casino_hacker.percent DESC
-        ";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->heistCasinoRepository->findHackers();
     }
 
     /**
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
     public function getHeistCasinoMainLoots(): array
     {
-        $query = "
-            SELECT heist_casino_main_loot.id, heist_casino_main_loot_locale.name, heist_casino_main_loot.price
-            FROM heist_casino_main_loot
-            LEFT JOIN heist_casino_main_loot_locale
-                ON heist_casino_main_loot_locale.heist_casino_main_loot_id = heist_casino_main_loot.id
-                AND heist_casino_main_loot_locale.locale_id = :localeId
-            ORDER BY heist_casino_main_loot.price DESC
-        ";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->heistCasinoRepository->findMainLoots($this->configurationHelper->getUser()->getLocale()->id);
     }
 
     /**
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
     public function getHeistCasinoGunmen(): array
     {
-        $query = "
-            SELECT heist_casino_gunman.id, heist_casino_gunman.name, heist_casino_gunman.percent,
-                   GROUP_CONCAT(DISTINCT CONCAT(heist_casino_gunman_weapon.weapon_id, ':', heist_casino_gunman_weapon.approach)
-                   ORDER BY CASE heist_casino_gunman_weapon.approach WHEN :approachCunning THEN 1 WHEN :approachStealthy THEN 2 WHEN :approachBrutal THEN 3 ELSE 99 END,
-                            heist_casino_gunman_weapon.position SEPARATOR '+') AS heistCasinoGunmanWeapons
-            FROM heist_casino_gunman
-            LEFT JOIN heist_casino_gunman_weapon ON heist_casino_gunman_weapon.heist_casino_gunman_id = heist_casino_gunman.id
-            GROUP BY heist_casino_gunman.id
-            ORDER BY heist_casino_gunman.percent DESC
-        ";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('approachCunning', HeistCasinoApproach::CUNNING->value);
-        $statement->bindValue('approachStealthy', HeistCasinoApproach::STEALTHY->value);
-        $statement->bindValue('approachBrutal', HeistCasinoApproach::BRUTAL->value);
-
-        if (!empty($heistCasinoGunmen = $statement->executeQuery()->fetchAllAssociative())) {
+        if (!empty($heistCasinoGunmen = $this->heistCasinoRepository->findGunmen())) {
             foreach ($heistCasinoGunmen as $keyHeistCasinoGunman => $heistCasinoGunman) {
                 $heistCasinoGunmanWeapons = explode('+', $heistCasinoGunman['heistCasinoGunmanWeapons']);
 
@@ -184,7 +144,7 @@ readonly class HeistCasinoHelper
 
                     $first = false;
 
-                    $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= htmlspecialchars($this->weaponHelper->getNameAndAverageWeapon($heistCasinoGunmanWeaponWeaponId), ENT_QUOTES);
+                    $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= htmlspecialchars($this->weaponHelper->getNameAndAverageWeapon((int)$heistCasinoGunmanWeaponWeaponId), ENT_QUOTES);
                 }
             }
         }
@@ -204,14 +164,15 @@ readonly class HeistCasinoHelper
         return match ($place) {
             'approach'           => HeistCasinoApproach::tryFrom($value) !== null,
             'difficulty'         => HeistCasinoDifficulty::tryFrom($value) !== null,
-            'driver_id', 'gunman_id', 'hacker_id', 'main_loot_id' => (bool)$this->entityManager->getConnection()->fetchOne(
-                'SELECT 1 FROM heist_casino_' . substr($place, 0, -3) . ' WHERE id = ?', [$value]
-            ),
+            'driver_id', 'gunman_id', 'hacker_id', 'main_loot_id' => $this->heistCasinoRepository->hasCrewOrLoot($place, $value),
             'first_time_in_week' => in_array($value, ['0', '1'], true),
             default              => false
         };
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function optimizeProfits(HeistCasino $heistCasino): array
     {
         if ($heistCasino->getDifficulty() == HeistCasinoDifficulty::NORMAL) {
@@ -233,5 +194,21 @@ readonly class HeistCasinoHelper
             'amountEliteChallenge' => $amountEliteChallenge,
             'total'                => $heistCasino->getMainLoot()?->getPrice() * $percentDifficulty
         ];
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function reset(): void
+    {
+        $this->heistCasinoRepository->reset($this->configurationHelper->getUser()->id);
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function updateChoice(string $place, ?string $value): void
+    {
+        $this->heistCasinoRepository->updateChoice($this->configurationHelper->getUser()->id, $place, $value);
     }
 }

@@ -7,17 +7,20 @@ use App\Enum\HeistKortzCenterDifficulty;
 use App\Enum\HeistKortzCenterMaterial;
 use App\Enum\HeistKortzCenterVehicle;
 use App\Enum\HeistKortzCenterWeapon;
+use App\Repository\HeistKortzCenterRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 
 readonly class HeistKortzCenterHelper
 {
     public function __construct(
-        private ConfigurationHelper $configurationHelper, private EntityManagerInterface $entityManager, private Security $security
+        private ConfigurationHelper $configurationHelper, private HeistKortzCenterRepository $heistKortzCenterRepository
     ) {
     }
 
+    /**
+     * @param array<int|string, array<string, mixed>> $loots
+     * @return array<int|string, array<string, mixed>>
+     */
     public function buildPossibleLoots(array $loots): array
     {
         $possibleLoots = [];
@@ -46,6 +49,9 @@ readonly class HeistKortzCenterHelper
         return $possibleLoots;
     }
 
+    /**
+     * @return list<HeistKortzCenterDifficulty>
+     */
     public function getDifficulties(): array
     {
         return [
@@ -55,70 +61,26 @@ readonly class HeistKortzCenterHelper
     }
 
     /**
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
     public function getHeistKortzCenterMainLoots(): array
     {
-        $query = "
-            SELECT heist_kortz_center_main_loot.id, heist_kortz_center_main_loot_locale.name, heist_kortz_center_main_loot.price
-            FROM heist_kortz_center_main_loot
-            LEFT JOIN heist_kortz_center_main_loot_locale
-                ON heist_kortz_center_main_loot_locale.heist_kortz_center_main_loot_id = heist_kortz_center_main_loot.id
-                AND heist_kortz_center_main_loot_locale.locale_id = :localeId
-            ORDER BY heist_kortz_center_main_loot_locale.name
-        ";
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->heistKortzCenterRepository->findMainLoots($this->configurationHelper->getUser()->getLocale()->id);
     }
 
     /**
+     * @return list<array<string, mixed>>
      * @throws DoctrineDBALException
      */
     public function getHeistKortzCenterSecondaryLoots(int $userId, ?bool $active = null, bool $solo = false): array
     {
-        $query = "
-            SELECT heist_kortz_center_secondary_loot.id,
-                   MAX(IF(heist_kortz_center_heist_kortz_center_secondary_loot.user_id IS NOT NULL, heist_kortz_center_secondary_loot_name_locale.name, NULL)) AS name,
-                   MAX(heist_kortz_center_heist_kortz_center_secondary_loot.price) AS price, heist_kortz_center_secondary_loot.percentage_bag AS percentageBag,
-                   heist_kortz_center_secondary_loot.type, MAX(heist_kortz_center_heist_kortz_center_secondary_loot.active) AS active,
-                   MAX(heist_kortz_center_heist_kortz_center_secondary_loot.buyer_request) AS buyerRequest,
-                   GROUP_CONCAT(DISTINCT heist_kortz_center_secondary_loot_name.id ORDER BY heist_kortz_center_secondary_loot_name_locale.name ASC SEPARATOR '+') AS heistKortzCenterSecondaryLootNameIds,
-                   GROUP_CONCAT(DISTINCT heist_kortz_center_secondary_loot_name_locale.name ORDER BY heist_kortz_center_secondary_loot_name_locale.name ASC SEPARATOR '+') AS heistKortzCenterSecondaryLootNameNames
-            FROM heist_kortz_center_secondary_loot
-            LEFT JOIN heist_kortz_center_secondary_loot_name
-                ON heist_kortz_center_secondary_loot_name.heist_kortz_center_secondary_loot_id = heist_kortz_center_secondary_loot.id
-            LEFT JOIN heist_kortz_center_secondary_loot_name_locale
-                ON heist_kortz_center_secondary_loot_name_locale.heist_kortz_center_secondary_loot_name_id = heist_kortz_center_secondary_loot_name.id
-                AND heist_kortz_center_secondary_loot_name_locale.locale_id = :localeId
-            LEFT JOIN heist_kortz_center_heist_kortz_center_secondary_loot
-                ON heist_kortz_center_heist_kortz_center_secondary_loot.heist_kortz_center_secondary_loot_name_id = heist_kortz_center_secondary_loot_name.id
-                AND heist_kortz_center_heist_kortz_center_secondary_loot.user_id = :userId
-        ";
-
-        if ($solo) {
-            $query .= " WHERE heist_kortz_center_secondary_loot.id NOT BETWEEN 7 AND 13";
-        }
-
-        $query .= " GROUP BY heist_kortz_center_secondary_loot.id";
-
-        if ($active !== null) {
-            $query .= " HAVING active = :active";
-        }
-
-        $statement = $this->entityManager->getConnection()->prepare($query);
-        $statement->bindValue('localeId', $this->security->getUser()->getLocale()->id);
-        $statement->bindValue('userId', $userId);
-
-        if ($active !== null) {
-            $statement->bindValue('active', $active);
-        }
-
-        return $statement->executeQuery()->fetchAllAssociative();
+        return $this->heistKortzCenterRepository->findSecondaryLoots($userId, $this->configurationHelper->getUser()->getLocale()->id, $active, $solo);
     }
 
+    /**
+     * @return list<HeistKortzCenterMaterial>
+     */
     public function getMaterials(): array
     {
         return [
@@ -129,6 +91,9 @@ readonly class HeistKortzCenterHelper
         ];
     }
 
+    /**
+     * @return list<HeistKortzCenterVehicle>
+     */
     public function getVehicles(): array
     {
         return [
@@ -138,6 +103,9 @@ readonly class HeistKortzCenterHelper
         ];
     }
 
+    /**
+     * @return list<HeistKortzCenterWeapon>
+     */
     public function getWeapons(): array
     {
         return [
@@ -154,9 +122,7 @@ readonly class HeistKortzCenterHelper
     {
         return match ($type) {
             'active', 'buyer_request'                   => in_array($value, ['0', '1'], true),
-            'heist_kortz_center_secondary_loot_name_id' => $value !== null && (bool)$this->entityManager->getConnection()->fetchOne(
-                'SELECT 1 FROM heist_kortz_center_secondary_loot_name WHERE id = ? AND heist_kortz_center_secondary_loot_id = ?', [$value, $secondaryLootId]
-            ),
+            'heist_kortz_center_secondary_loot_name_id' => $value !== null && $this->heistKortzCenterRepository->hasSecondaryLootName($value, $secondaryLootId),
             'price'                                     => $value === null || ctype_digit($value),
             default                                     => false
         };
@@ -174,7 +140,7 @@ readonly class HeistKortzCenterHelper
         return match ($place) {
             'difficulty'         => HeistKortzCenterDifficulty::tryFrom($value) !== null,
             'first_time_in_week' => in_array($value, ['0', '1'], true),
-            'main_loot_id'       => (bool)$this->entityManager->getConnection()->fetchOne('SELECT 1 FROM heist_kortz_center_main_loot WHERE id = ?', [$value]),
+            'main_loot_id'       => $this->heistKortzCenterRepository->hasMainLoot($value),
             'material'           => HeistKortzCenterMaterial::tryFrom($value) !== null,
             'vehicle'            => HeistKortzCenterVehicle::tryFrom($value) !== null,
             'weapon'             => HeistKortzCenterWeapon::tryFrom($value) !== null,
@@ -183,6 +149,7 @@ readonly class HeistKortzCenterHelper
     }
 
     /**
+     * @return array<string, mixed>
      * @throws DoctrineDBALException
      */
     public function optimizeProfits(HeistKortzCenter $heistKortzCenter, int $players): array
@@ -256,6 +223,10 @@ readonly class HeistKortzCenterHelper
         ];
     }
 
+    /**
+     * @param array<int|string, array<string, mixed>> $routeLoots
+     * @return array<string, mixed>
+     */
     public function optimizeRoad(array $routeLoots, int $playersCount): array
     {
         $players    = [];
@@ -298,6 +269,35 @@ readonly class HeistKortzCenterHelper
         ];
     }
 
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function reset(): void
+    {
+        $this->heistKortzCenterRepository->reset($this->configurationHelper->getUser()->id);
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function updateChoice(string $place, ?string $value): void
+    {
+        $this->heistKortzCenterRepository->updateChoice($this->configurationHelper->getUser()->id, $place, $value);
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function updateSecondaryLoot(int $secondaryLootId, string $type, ?string $value): void
+    {
+        $this->heistKortzCenterRepository->updateSecondaryLoot($this->configurationHelper->getUser()->id, $secondaryLootId, $type, $value);
+    }
+
+    /**
+     * @param array<int|string, mixed> $assignment
+     * @param array<int|string, array<string, mixed>> $loots
+     * @param array<int|string, mixed> $players
+     */
     private function assignLoots(array &$assignment, array $loots, array &$players): void
     {
         if ($loots === []) {
@@ -355,6 +355,10 @@ readonly class HeistKortzCenterHelper
         }
     }
 
+    /**
+     * @param array<string, mixed> $firstDistribution
+     * @param array<string, mixed> $secondDistribution
+     */
     private function compareDistributionProfitability(array $firstDistribution, array $secondDistribution): int
     {
         $firstProfitability  = $firstDistribution['price'] / $firstDistribution['percentageBag'];
@@ -367,6 +371,12 @@ readonly class HeistKortzCenterHelper
         return $secondProfitability <=> $firstProfitability;
     }
 
+    /**
+     * @param array<int|string, array<string, mixed>> $loots
+     * @param array<int|string, mixed> $players
+     * @param array<string, mixed> $memo
+     * @return array<string, mixed>
+     */
     private function computeBestValue(array $loots, int $index, array $players, array &$memo): array
     {
         if ($index >= count($loots)) {
@@ -431,6 +441,10 @@ readonly class HeistKortzCenterHelper
         };
     }
 
+    /**
+     * @param array<string, mixed> $candidate
+     * @param array<string, mixed> $reference
+     */
     private function isValueBetter(array $candidate, array $reference): bool
     {
         return $candidate['price'] > $reference['price'] + 0.00001

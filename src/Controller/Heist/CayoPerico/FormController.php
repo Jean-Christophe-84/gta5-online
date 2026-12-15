@@ -63,14 +63,7 @@ class FormController extends AbstractController
                 throw new BadRequestHttpException('Invalid value "' . $value . '" for "' . $place . '"');
             }
 
-            $sql        = "
-                UPDATE heist_cayo_perico
-                SET heist_cayo_perico." . $place . " = :value, heist_cayo_perico.updated_at = :updatedAt, heist_cayo_perico.updated_by_id = :userId
-                WHERE heist_cayo_perico.user_id = :userId
-            ";
-            $parameters = ['value' => $value, 'updatedAt' => date('Y-m-d H:i:s'), 'userId' => $user->id];
-
-            $entityManager->getConnection()->executeStatement($sql, $parameters);
+            $heistCayoPericoHelper->updateChoice($place, $value);
 
             $heistCayoPerico = $entityManager->getRepository(HeistCayoPerico::class)->findOneBy(['user' => $user]);
 

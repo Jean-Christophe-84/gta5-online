@@ -37,24 +37,7 @@ class ResetController extends AbstractController
             /** @var User $user */
             $user = $this->getUser();
 
-            $sql = "
-                UPDATE heist_kortz_center
-                SET heist_kortz_center.first_time_in_week = NULL, heist_kortz_center.difficulty = NULL, heist_kortz_center.material = NULL,
-                    heist_kortz_center.weapon = NULL, heist_kortz_center.vehicle = NULL, heist_kortz_center.main_loot_id = NULL,
-                    heist_kortz_center.updated_at = :updatedAt, heist_kortz_center.updated_by_id = :userId
-                WHERE heist_kortz_center.user_id = :userId
-            ";
-
-            $entityManager->getConnection()->executeStatement($sql, ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $user->id]);
-
-            $sql = "
-                UPDATE heist_kortz_center_heist_kortz_center_secondary_loot
-                SET heist_kortz_center_heist_kortz_center_secondary_loot.active = '0', heist_kortz_center_heist_kortz_center_secondary_loot.buyer_request = '0',
-                    heist_kortz_center_heist_kortz_center_secondary_loot.updated_at = :updatedAt, heist_kortz_center_heist_kortz_center_secondary_loot.updated_by_id = :userId
-                WHERE heist_kortz_center_heist_kortz_center_secondary_loot.user_id = :userId
-            ";
-
-            $entityManager->getConnection()->executeStatement($sql, ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $user->id]);
+            $heistKortzCenterHelper->reset();
 
             $heistKortzCenter = $entityManager->getRepository(HeistKortzCenter::class)->findOneBy(['user' => $user]);
 

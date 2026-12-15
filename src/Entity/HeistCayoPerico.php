@@ -6,9 +6,10 @@ namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
 use App\Enum\HeistCayoPericoDifficulty;
+use App\Repository\HeistCayoPericoRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: HeistCayoPericoRepository::class)]
 #[ORM\Table(name: 'heist_cayo_perico')]
 class HeistCayoPerico
 {

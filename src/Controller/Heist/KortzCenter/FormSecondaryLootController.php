@@ -59,18 +59,7 @@ class FormSecondaryLootController extends AbstractController
                 throw new BadRequestHttpException('Invalid value "' . $value . '" for "' . $type . '"');
             }
 
-            $sql        = "
-                UPDATE heist_kortz_center_heist_kortz_center_secondary_loot
-                INNER JOIN heist_kortz_center_secondary_loot_name
-                    ON heist_kortz_center_heist_kortz_center_secondary_loot.heist_kortz_center_secondary_loot_name_id = heist_kortz_center_secondary_loot_name.id
-                SET heist_kortz_center_heist_kortz_center_secondary_loot." . $type . " = :value, heist_kortz_center_heist_kortz_center_secondary_loot.updated_at = :updatedAt,
-                    heist_kortz_center_heist_kortz_center_secondary_loot.updated_by_id = :userId
-                WHERE heist_kortz_center_secondary_loot_name.heist_kortz_center_secondary_loot_id = :id
-                AND heist_kortz_center_heist_kortz_center_secondary_loot.user_id = :userId
-            ";
-            $parameters = ['value' => $value, 'updatedAt' => date('Y-m-d H:i:s'), 'userId' => $user->id, 'id' => $request->request->get('id')];
-
-            $entityManager->getConnection()->executeStatement($sql, $parameters);
+            $heistKortzCenterHelper->updateSecondaryLoot((int)$request->request->get('id'), $type, $value);
 
             $heistKortzCenter = $entityManager->getRepository(HeistKortzCenter::class)->findOneBy(['user' => $user]);
 

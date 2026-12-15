@@ -9,9 +9,10 @@ use App\Enum\HeistKortzCenterDifficulty;
 use App\Enum\HeistKortzCenterMaterial;
 use App\Enum\HeistKortzCenterVehicle;
 use App\Enum\HeistKortzCenterWeapon;
+use App\Repository\HeistKortzCenterRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: HeistKortzCenterRepository::class)]
 #[ORM\Table(name: 'heist_kortz_center')]
 class HeistKortzCenter
 {

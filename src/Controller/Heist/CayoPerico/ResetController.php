@@ -37,24 +37,7 @@ class ResetController extends AbstractController
             /** @var User $user */
             $user = $this->getUser();
 
-            $sql = "
-                UPDATE heist_cayo_perico
-                SET heist_cayo_perico.difficulty = NULL, heist_cayo_perico.cocaine_zone_one = 0, heist_cayo_perico.weed_zone_one = 0,
-                    heist_cayo_perico.cash_zone_one = 0, heist_cayo_perico.cocaine_zone_three = 0, heist_cayo_perico.weed_zone_three = 0,
-                    heist_cayo_perico.cash_zone_three = 0, heist_cayo_perico.cocaine_zone_six = 0, heist_cayo_perico.weed_zone_six = 0,
-                    heist_cayo_perico.cash_zone_six = 0, heist_cayo_perico.main_loot_id = NULL, heist_cayo_perico.gold_main_basement = 0,
-                    heist_cayo_perico.cocaine_main_basement = 0, heist_cayo_perico.weed_main_basement = 0, heist_cayo_perico.artwork_main_basement = 0,
-                    heist_cayo_perico.cash_main_basement = 0, heist_cayo_perico.artwork_main_desktop = 0, heist_cayo_perico.gold_main_west = 0,
-                    heist_cayo_perico.cocaine_main_west = 0, heist_cayo_perico.weed_main_west = 0, heist_cayo_perico.artwork_main_west = 0,
-                    heist_cayo_perico.cash_main_west = 0, heist_cayo_perico.gold_main_north = 0, heist_cayo_perico.cocaine_main_north = 0,
-                    heist_cayo_perico.weed_main_north = 0, heist_cayo_perico.artwork_main_north = 0, heist_cayo_perico.cash_main_north = 0,
-                    heist_cayo_perico.gold_main_south = 0, heist_cayo_perico.cocaine_main_south = 0, heist_cayo_perico.weed_main_south = 0,
-                    heist_cayo_perico.artwork_main_south = 0, heist_cayo_perico.cash_main_south = 0,
-                    heist_cayo_perico.updated_at = :updatedAt, heist_cayo_perico.updated_by_id = :userId
-                WHERE heist_cayo_perico.user_id = :userId
-            ";
-
-            $entityManager->getConnection()->executeStatement($sql, ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $user->id]);
+            $heistCayoPericoHelper->reset();
 
             $heistCayoPerico = $entityManager->getRepository(HeistCayoPerico::class)->findOneBy(['user' => $user]);
 
