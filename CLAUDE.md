@@ -66,7 +66,7 @@ make backup                                                        # sauvegarder
 
 **Traductions.**
 - Les libellés d'interface sont dans `translations/messages+intl-icu.{fr,en}.yml` (ICU), via `ConfigurationHelper::getTranslateLocale()` et les filtres Twig de `src/Twig/`.
-- Les données de référence sont traduites par des entités `*Locale` (`VehicleLocale`, `PropertyLocale`...) liées à `Locale`. `ConfigurationHelper::translate()` utilise DeepL.
+- Les données de référence sont traduites par des entités `*Locale` (`VehicleLocale`, `PropertyLocale`...) liées à `Locale`. `ConfigurationHelper::translate()` utilise DeepL (paquet `deepl/deepl-php`).
 
 **Audit.** `Entity/Traits/InfoUpdateTrait` (`createdBy/At`, `updatedBy/At`) est rempli par `EventListener/InfoUpdateListener`.
 
