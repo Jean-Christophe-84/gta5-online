@@ -2,6 +2,7 @@
 
 namespace App\Tests\Integration;
 
+use App\Enum\BackgroundJob;
 use App\Repository\ConfigurationRepository;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -24,12 +25,15 @@ class ConfigurationRepositoryTest extends KernelTestCase
         $previous = $configuration->getPercentageVehicles();
 
         try {
-            $configuration->setPercentageVehicles('42');
+            $configuration->setPercentage(BackgroundJob::VEHICLES, 42);
             $repository->save($configuration);
 
             $this->assertSame(42, (int)$connection->fetchOne('SELECT percentage_vehicles FROM configuration WHERE id = 1'));
+            $this->assertSame(42, $configuration->getPercentage(BackgroundJob::VEHICLES));
+            $this->assertSame(42, $configuration->getPercentageVehicles());
+            $this->assertSame(0, $configuration->getPercentage(BackgroundJob::WEAPONS));
         } finally {
-            $configuration->setPercentageVehicles($previous);
+            $configuration->setPercentage(BackgroundJob::VEHICLES, $previous);
             $repository->save($configuration);
         }
     }

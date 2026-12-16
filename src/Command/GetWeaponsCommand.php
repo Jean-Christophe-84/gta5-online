@@ -13,6 +13,7 @@ use App\Entity\WeaponManufacturer;
 use App\Entity\WeaponWeapon;
 use App\Entity\WeaponWeaponAcquisition;
 use App\Entity\WeaponWeaponClass;
+use App\Enum\BackgroundJob;
 use App\Helper\WeaponHelper;
 use App\Repository\ConfigurationRepository;
 use App\Service\GtaBaseImporter;
@@ -63,7 +64,7 @@ class GetWeaponsCommand extends Command
             $this->processWeaponItem($url, $localesDb);
 
             if ($numberDatas > 0 && round(($i / $numberDatas) * 100) > 0) {
-                $configuration->setPercentageWeapons(round(($i / $numberDatas) * 100));
+                $configuration->setPercentage(BackgroundJob::WEAPONS, (int)round(($i / $numberDatas) * 100));
             }
 
             $this->configurationRepository->save($configuration);
@@ -75,7 +76,7 @@ class GetWeaponsCommand extends Command
 
         $progressBar->finish();
 
-        $configuration->setPercentageWeapons(0);
+        $configuration->setPercentage(BackgroundJob::WEAPONS, 0);
 
         $this->configurationRepository->save($configuration);
 

@@ -9,6 +9,7 @@
 parameters:
     backup_directory: '%kernel.project_dir%/backup'
     backup_name: 'gta5_online'
+    command_run_directory: '%kernel.project_dir%/var/run'
     deepl_auth_key: '%env(DEEPL_AUTH_KEY)%'
     per_page: '%env(PER_PAGE)%'
     mailer_domain: '%env(MAILER_DOMAIN)%'
@@ -33,3 +34,4 @@ services:
 when@test:
     parameters:
         backup_directory: '%kernel.project_dir%/var/backup_test'
+        command_run_directory: '%kernel.project_dir%/var/run_test'

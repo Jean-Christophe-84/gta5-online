@@ -18,6 +18,7 @@ use App\Entity\VehicleStorageLocation;
 use App\Entity\VehicleVehicle;
 use App\Entity\VehicleVehicleAcquisition;
 use App\Entity\VehicleVehicleClass;
+use App\Enum\BackgroundJob;
 use App\Helper\VehicleHelper;
 use App\Repository\ConfigurationRepository;
 use App\Service\GtaBaseImporter;
@@ -68,7 +69,7 @@ class GetVehiclesCommand extends Command
             $this->processVehicleItem($url, $localesDb);
 
             if ($numberDatas > 0 && round(($i / $numberDatas) * 100) > 0) {
-                $configuration->setPercentageVehicles(round(($i / $numberDatas) * 100));
+                $configuration->setPercentage(BackgroundJob::VEHICLES, (int)round(($i / $numberDatas) * 100));
             }
 
             $this->configurationRepository->save($configuration);
@@ -80,7 +81,7 @@ class GetVehiclesCommand extends Command
 
         $progressBar->finish();
 
-        $configuration->setPercentageVehicles(0);
+        $configuration->setPercentage(BackgroundJob::VEHICLES, 0);
 
         $this->configurationRepository->save($configuration);
 

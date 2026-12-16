@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Enum\BackgroundJob;
 use App\Repository\ConfigurationRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -33,51 +34,45 @@ class Configuration
 
     use InfoUpdateTrait;
 
-    public function getPercentageVehicles(): ?string
+    public function getPercentage(BackgroundJob $backgroundJob): int
+    {
+        return match ($backgroundJob) {
+            BackgroundJob::PROPERTIES => $this->percentageProperties,
+            BackgroundJob::PROMOTIONS => $this->percentagePromotions,
+            BackgroundJob::VEHICLES   => $this->percentageVehicles,
+            BackgroundJob::WEAPONS    => $this->percentageWeapons
+        };
+    }
+
+    public function setPercentage(BackgroundJob $backgroundJob, int $percentage): static
+    {
+        match ($backgroundJob) {
+            BackgroundJob::PROPERTIES => $this->percentageProperties = $percentage,
+            BackgroundJob::PROMOTIONS => $this->percentagePromotions = $percentage,
+            BackgroundJob::VEHICLES   => $this->percentageVehicles   = $percentage,
+            BackgroundJob::WEAPONS    => $this->percentageWeapons    = $percentage
+        };
+
+        return $this;
+    }
+
+    public function getPercentageVehicles(): int
     {
         return $this->percentageVehicles;
     }
 
-    public function setPercentageVehicles(?string $percentageVehicles): static
-    {
-        $this->percentageVehicles = $percentageVehicles;
-
-        return $this;
-    }
-
-    public function getPercentageProperties(): ?string
+    public function getPercentageProperties(): int
     {
         return $this->percentageProperties;
     }
 
-    public function setPercentageProperties(?string $percentageProperties): static
-    {
-        $this->percentageProperties = $percentageProperties;
-
-        return $this;
-    }
-
-    public function getPercentageWeapons(): ?string
+    public function getPercentageWeapons(): int
     {
         return $this->percentageWeapons;
     }
 
-    public function setPercentageWeapons(?string $percentageWeapons): static
-    {
-        $this->percentageWeapons = $percentageWeapons;
-
-        return $this;
-    }
-
-    public function getPercentagePromotions(): ?string
+    public function getPercentagePromotions(): int
     {
         return $this->percentagePromotions;
-    }
-
-    public function setPercentagePromotions(?string $percentagePromotions): static
-    {
-        $this->percentagePromotions = $percentagePromotions;
-
-        return $this;
     }
 }

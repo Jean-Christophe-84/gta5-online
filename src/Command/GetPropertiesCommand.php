@@ -10,6 +10,7 @@ use App\Entity\PropertyLocale;
 use App\Entity\PropertyLocation;
 use App\Entity\PropertyPropertyAcquisition;
 use App\Entity\PropertyType;
+use App\Enum\BackgroundJob;
 use App\Helper\PropertyHelper;
 use App\Repository\ConfigurationRepository;
 use App\Service\GtaBaseImporter;
@@ -58,7 +59,7 @@ class GetPropertiesCommand extends Command
             $this->processPropertyItem($url, $localesDb);
 
             if ($numberDatas > 0 && round(($i / $numberDatas) * 100) > 0) {
-                $configuration->setPercentageProperties(round(($i / $numberDatas) * 100));
+                $configuration->setPercentage(BackgroundJob::PROPERTIES, (int)round(($i / $numberDatas) * 100));
             }
 
             $this->configurationRepository->save($configuration);
@@ -70,7 +71,7 @@ class GetPropertiesCommand extends Command
 
         $progressBar->finish();
 
-        $configuration->setPercentageProperties(0);
+        $configuration->setPercentage(BackgroundJob::PROPERTIES, 0);
 
         $this->configurationRepository->save($configuration);
 

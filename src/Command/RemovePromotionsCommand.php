@@ -11,6 +11,7 @@ use App\Entity\VehicleVehicleAcquisition;
 use App\Entity\Weapon;
 use App\Entity\WeaponAcquisition;
 use App\Entity\WeaponWeaponAcquisition;
+use App\Enum\BackgroundJob;
 use App\Repository\ConfigurationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -86,7 +87,7 @@ class RemovePromotionsCommand extends Command
                 }
 
                 if ($numberDatas > 0 && round(($i / $numberDatas) * 100) > 0) {
-                    $configuration->setPercentagePromotions(round(($i / $numberDatas) * 100));
+                    $configuration->setPercentage(BackgroundJob::PROMOTIONS, (int)round(($i / $numberDatas) * 100));
                 }
 
                 $this->configurationRepository->save($configuration);
@@ -109,7 +110,7 @@ class RemovePromotionsCommand extends Command
                 ->execute();
         }
 
-        $configuration->setPercentagePromotions(0);
+        $configuration->setPercentage(BackgroundJob::PROMOTIONS, 0);
 
         $this->configurationRepository->save($configuration);
 
