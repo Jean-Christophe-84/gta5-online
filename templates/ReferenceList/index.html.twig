@@ -1,6 +1,8 @@
 {% extends "layout.html.twig" %}
 
-{% block title %}{{ 'vehicle_acquisitions'|translateLocale|mbUcfirst }} - {{ parent() }}{% endblock %}
+{% set canDelete = reference.permission is not null and is_granted(reference.permission ~ '_DELETE') %}
+
+{% block title %}{{ reference.title|translateLocale|mbUcfirst }} - {{ parent() }}{% endblock %}
 
 {% block body %}
     <div class="content">
@@ -14,11 +16,11 @@
             </a>
         </div>
         <div class="include filters">
-            {{ include('VehicleAcquisition/_partial/filter.html.twig') }}
+            {{ include([reference.directory ~ '/_partial/filter.html.twig', 'ReferenceList/_partial/filter.html.twig']) }}
         </div>
-        {% if is_granted('VEHICLE_ACQUISITION_ADD') %}
-            <div class="add-button" id="addVehicleAcquisition">
-                <button class="btn btn-primary" data-modal-open="#vehicleAcquisitionModal">
+        {% if reference.permission is null or is_granted(reference.permission ~ '_ADD') %}
+            <div class="add-button" id="add{{ reference.directory }}">
+                <button class="btn btn-primary" data-modal-open="#{{ reference.name }}Modal">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
                         <!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.-->
                         <path fill="#FFFFFF" d="M352 128C352 110.3 337.7 96 320 96C302.3 96 288 110.3 288 128L288 288L128 288C110.3 288 96 302.3 96 320C96 337.7 110.3 352 128 352L288 352L288 512C288 529.7 302.3 544 320 544C337.7 544 352 529.7 352 512L352 352L512 352C529.7 352 544 337.7 544 320C544 302.3 529.7 288 512 288L352 288L352 128z" />
@@ -26,22 +28,22 @@
                 </button>
             </div>
         {% endif %}
-        <div class="table-scroll vehicleAcquisitions">
-            {{ include('VehicleAcquisition/_partial/template.html.twig') }}
+        <div class="table-scroll {{ reference.plural }}">
+            {{ include([reference.directory ~ '/_partial/template.html.twig', 'ReferenceList/_partial/template.html.twig']) }}
         </div>
-        <div class="modal" id="vehicleAcquisitionModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="vehicleAcquisitionModalTitle">
+        <div class="modal" id="{{ reference.name }}Modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="{{ reference.name }}ModalTitle">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h2 class="modal-title" id="vehicleAcquisitionModalTitle"></h2>
+                        <h2 class="modal-title" id="{{ reference.name }}ModalTitle"></h2>
                         <button type="button" class="btn-close" aria-label="{{ 'close'|translateLocale|mbUcfirst }}" data-modal-close></button>
                     </div>
                     <div class="modal-body"></div>
                     <div class="modal-footer">
                         <div class="submit">
-                            <button class="btn btn-success" data-click="formVehicleAcquisition">{{ 'validate'|translateLocale|mbUcfirst }}</button>
-                            {% if is_granted('VEHICLE_ACQUISITION_DELETE') %}
-                                <button class="btn btn-danger" data-delete-confirm data-click="deleteVehicleAcquisition">{{ 'confirm'|translateLocale|mbUcfirst }}</button>
+                            <button class="btn btn-success" data-reference-submit>{{ 'validate'|translateLocale|mbUcfirst }}</button>
+                            {% if canDelete %}
+                                <button class="btn btn-danger" data-delete-confirm data-reference-delete>{{ 'confirm'|translateLocale|mbUcfirst }}</button>
                             {% endif %}
                             <button class="btn btn-secondary" data-modal-close>{{ 'cancel'|translateLocale|mbUcfirst }}</button>
                         </div>
@@ -53,19 +55,26 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="application/json" id="vehicle-acquisition-config">{{ {
-        canDelete: is_granted('VEHICLE_ACQUISITION_DELETE'),
-        labels: {
-            addAVehicleAcquisition: 'add_a_vehicle_acquisition'|translateLocale|mbUcfirst,
-            deleteTheVehicleAcquisition: 'delete_the_vehicle_acquisition'|translateLocale|mbUcfirst,
-            editTheVehicleAcquisition: 'edit_the_vehicle_acquisition'|translateLocale|mbUcfirst,
-            error: 'a_technical_error_occurred'|translateLocale|mbUcfirst ~ '.',
+    <script type="application/json" id="reference-list-config">{{ {
+        canDelete: canDelete,
+        labels   : {
+            add             : ('add_a_' ~ reference.label)|translateLocale|mbUcfirst,
+            delete          : canDelete ? ('delete_the_' ~ reference.label)|translateLocale|mbUcfirst : null,
+            edit            : ('edit_the_' ~ reference.label)|translateLocale|mbUcfirst,
+            error           : ('a_technical_error_occurred'|translateLocale|mbUcfirst) ~ '.',
             removeAllFilters: 'remove_all_filters'|translateLocale|mbUcfirst,
-            returnMenu: 'return_to_main_menu'|translateLocale|mbUcfirst
+            returnMenu      : 'return_to_main_menu'|translateLocale|mbUcfirst
         },
-        page: filter['page'],
-        urls: {delete: path('delete_vehicle-acquisition'), filter: path('filter_vehicle-acquisition'), form: path('form_vehicle-acquisition'), get: path('get_vehicle-acquisition')},
-        vehicleAcquisitions: vehicleAcquisitions
+        list     : attribute(_context, reference.plural),
+        listKey  : reference.plural,
+        name     : reference.name,
+        page     : filter.page,
+        urls     : {
+            delete: canDelete ? path('delete_' ~ reference.route) : null,
+            filter: path('filter_' ~ reference.route),
+            form  : path('form_' ~ reference.route),
+            get   : path('get_' ~ reference.route)
+        }
     }|json_encode|raw }}</script>
-    <script src="{{ asset('js/vehicle-acquisition.js') }}"></script>
+    <script src="{{ asset('js/reference-list.js') }}"></script>
 {% endblock %}

@@ -15,6 +15,7 @@
             <input type="checkbox" name="default" id="default" value="1"{% if groupGta and groupGta.default %} checked{% endif %} class="stylized" />
         </div>
     </div>
+    <input type="hidden" name="permissionIds[]" value="" />
     <input type="hidden" name="id" value="{{ groupGta ? groupGta.id : '' }}" />
 </div>
 <div class="group">

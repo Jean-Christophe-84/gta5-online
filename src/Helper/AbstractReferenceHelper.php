@@ -97,6 +97,11 @@ abstract readonly class AbstractReferenceHelper
         return $this->getRepository()->getTable();
     }
 
+    public function getNameSortKey(): string
+    {
+        return $this->getRepository()->getNameSortKey();
+    }
+
     /**
      * @return array<string, mixed>|false
      * @throws DoctrineDBALException
@@ -104,6 +109,11 @@ abstract readonly class AbstractReferenceHelper
     public function getOne(int $id): array|false
     {
         return $this->getRepository()->findOne($id, $this->getLocaleId());
+    }
+
+    public function getPermission(): ?string
+    {
+        return strtoupper($this->getName());
     }
 
     /**

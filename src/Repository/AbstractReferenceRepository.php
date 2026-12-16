@@ -80,7 +80,12 @@ abstract class AbstractReferenceRepository extends AbstractRepository
      */
     public function getDefaultOrder(): array
     {
-        return [str_replace('.', '-', $this->getNameColumn()) => 'ASC'];
+        return [$this->getNameSortKey() => 'ASC'];
+    }
+
+    public function getNameSortKey(): string
+    {
+        return str_replace('.', '-', $this->getNameColumn());
     }
 
     public function getTable(): string

@@ -1,0 +1,30 @@
+<table class="{{ reference.plural }}">
+    <thead>
+        <tr>
+            {% block headers %}
+                {{ include('ReferenceList/_partial/header.html.twig', {label: 'name', sortKey: reference.nameSortKey}) }}
+            {% endblock %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in attribute(_context, reference.plural) %}
+            <tr id="{{ reference.name }}_{{ row.id }}">
+                {% block cells %}
+                    <td data-sort-value="{{ row.name }}" class="name">
+                        <div class="cell">{{ row.name }}</div>
+                        {{ include('ReferenceList/_partial/actions.html.twig') }}
+                    </td>
+                {% endblock %}
+            </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <th>
+                <div class="pagination">
+                    {{ include('Widget/pagination.html.twig') }}
+                </div>
+            </th>
+        </tr>
+    </tfoot>
+</table>

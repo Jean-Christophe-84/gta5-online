@@ -27,6 +27,11 @@ readonly class GroupGtaHelper extends AbstractReferenceHelper
         return ['permissions' => $this->getPermissions($row ? (int)$row['id'] : null)];
     }
 
+    public function getPermission(): ?string
+    {
+        return null;
+    }
+
     /**
      * @return array{actions: string[], bundles: array<string, array<string, array{id: int, active: bool}>>}
      * @throws DoctrineDBALException
@@ -39,8 +44,8 @@ readonly class GroupGtaHelper extends AbstractReferenceHelper
         $bundles = [];
 
         foreach ($rows as $row) {
-            $action                            = substr($row['attribute'], strlen($row['bundle']) + 1);
-            $actions[$action]                  = true;
+            $action                           = substr($row['attribute'], strlen($row['bundle']) + 1);
+            $actions[$action]                 = true;
             $bundles[$row['bundle']][$action] = ['id' => (int)$row['id'], 'active' => (bool)$row['active']];
         }
 

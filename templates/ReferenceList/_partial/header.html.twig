@@ -1,0 +1,5 @@
+<th role="button" data-sort-key="{{ sortKey }}" data-sortable
+    {% if filter['order'][sortKey] is defined %} class="is-sorted" data-sort-dir="{{ filter['order'][sortKey]|lower }}"{% endif %}>
+    <div class="cell"><label>{{ label|translateLocale|mbUcfirst }}</label></div>
+    {{ include('_partial/arrows.html.twig', {sortKey: sortKey}) }}
+</th>

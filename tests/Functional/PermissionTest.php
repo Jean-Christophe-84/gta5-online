@@ -7,6 +7,7 @@ use App\Security\Voter\PermissionVoter;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
@@ -112,7 +113,8 @@ class PermissionTest extends AppWebTestCase
             $modal = new Crawler(json_decode($this->client->getResponse()->getContent(), true)['template']);
 
             $this->assertSame(['', 'Voir', 'Ajouter', 'Modifier', 'Supprimer'], array_slice($modal->filter('table.permissions thead th')->each(fn(Crawler $th) => trim($th->text())), 0, 5));
-            $this->assertCount((int)$this->fetchOne('SELECT COUNT(*) FROM permission'), $modal->filter('input[name="permissionIds[]"]'));
+            $this->assertCount((int)$this->fetchOne('SELECT COUNT(*) FROM permission'), $modal->filter('input[type="checkbox"][name="permissionIds[]"]'));
+            $this->assertSame([''], $modal->filter('input[type="hidden"][name="permissionIds[]"]')->each(fn(Crawler $input) => $input->attr('value')));
             $this->assertCount(count($before), $modal->filter('input[name="permissionIds[]"][checked]'));
 
             $kept = array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM permission WHERE attribute IN ("VEHICLE_VIEW", "WEAPON_VIEW") ORDER BY id'));
@@ -142,6 +144,34 @@ class PermissionTest extends AppWebTestCase
         $this->assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, null, ['ROLE_ADMIN']));
         $this->assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, null, ['VEHICLE_VIEW']));
         $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, null, ['VEHICLE_EDIT']));
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function testPermissionVoterKeepsTheGroupPermissionsUntilReset(): void
+    {
+        $this->loginAs(4);
+
+        $voter = static::getContainer()->get(PermissionVoter::class);
+        $voter->reset();
+        $token = new UsernamePasswordToken(static::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->find(self::USER_ID), 'main');
+
+        try {
+            $this->assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, null, ['VEHICLE_VIEW']));
+
+            $this->setPermission('VEHICLE_VIEW', 4, false);
+
+            $this->assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, null, ['VEHICLE_VIEW']), 'Permissions lues une seule fois par requête');
+
+            $voter->reset();
+
+            $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, null, ['VEHICLE_VIEW']));
+            $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(new NullToken(), null, ['VEHICLE_VIEW']));
+            $this->assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(new NullToken(), null, ['ROLE_USER']));
+        } finally {
+            $this->setPermission('VEHICLE_VIEW', 4, true);
+        }
     }
 
     /**

@@ -110,8 +110,8 @@ readonly class ReferenceListResponder
         }
 
         $row      = $id ? $helper->getOne($id) : null;
-        $template = $this->twig->render(
-            $this->getTemplateDirectory($helper) . '/_partial/body.html.twig', [...$helper->getBodyParameters($row), $this->getCamelName($helper) => $row]
+        $template = $this->render(
+            $helper, '_partial/body.html.twig', [...$helper->getBodyParameters($row), $this->getCamelName($helper) => $row]
         );
 
         if ($delete) {
@@ -133,8 +133,9 @@ readonly class ReferenceListResponder
         $filter = $helper->getFilter();
 
         return new Response(
-            $this->twig->render(
-                $this->getTemplateDirectory($helper) . '/index.html.twig',
+            $this->render(
+                $helper,
+                'index.html.twig',
                 [
                     ...$helper->getFilterParameters($filter),
                     'filter'                      => $filter,
@@ -179,13 +180,10 @@ readonly class ReferenceListResponder
         return new JsonResponse(
             [
                 ...$data,
-                'filter'   => $this->twig->render(
-                    $this->getTemplateDirectory($helper) . '/_partial/filter.html.twig', [...$helper->getFilterParameters($filter), 'filter' => $filter]
-                ),
+                'filter'   => $this->render($helper, '_partial/filter.html.twig', [...$helper->getFilterParameters($filter), 'filter' => $filter]),
                 $plural    => $list,
-                'template' => $this->twig->render(
-                    $this->getTemplateDirectory($helper) . '/_partial/template.html.twig',
-                    ['filter' => $filter, $plural => $list, 'totalNames' => $helper->getTotalNames()]
+                'template' => $this->render(
+                    $helper, '_partial/template.html.twig', ['filter' => $filter, $plural => $list, 'totalNames' => $helper->getTotalNames()]
                 )
             ]
         );
@@ -196,8 +194,37 @@ readonly class ReferenceListResponder
         return new EnglishInflector()->pluralize($this->getCamelName($helper))[0];
     }
 
+    /**
+     * @return array{directory: string, label: string, name: string, nameSortKey: string, permission: ?string, plural: string, route: string, title: string}
+     */
+    private function getReference(AbstractReferenceHelper $helper): array
+    {
+        $plural = $this->getPluralName($helper);
+
+        return [
+            'directory'   => $this->getTemplateDirectory($helper),
+            'label'       => $helper->getName(),
+            'name'        => $this->getCamelName($helper),
+            'nameSortKey' => $helper->getNameSortKey(),
+            'permission'  => $helper->getPermission(),
+            'plural'      => $plural,
+            'route'       => str_replace('_', '-', $helper->getName()),
+            'title'       => new UnicodeString($plural)->snake()->toString()
+        ];
+    }
+
     private function getTemplateDirectory(AbstractReferenceHelper $helper): string
     {
         return ucfirst($this->getCamelName($helper));
+    }
+
+    /**
+     * @param array<int|string, mixed> $parameters
+     * @throws LoaderError|RuntimeError|SyntaxError
+     */
+    private function render(AbstractReferenceHelper $helper, string $file, array $parameters): string
+    {
+        return $this->twig->resolveTemplate([$this->getTemplateDirectory($helper) . '/' . $file, 'ReferenceList/' . $file])
+            ->render([...$parameters, 'reference' => $this->getReference($helper)]);
     }
 }
