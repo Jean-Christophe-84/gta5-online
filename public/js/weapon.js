@@ -202,8 +202,8 @@ function formWeapon() {
             + '&accuracy=' + accuracy.value
             + '&rangeWeapon=' + rangeWeapon.value
             + '&clipSize=' + clipSize.value
-            + '&realLifeWeapon=' + realLifeWeapon.value
-            + '&url=' + (url ? url.value : '')
+            + '&realLifeWeapon=' + encodeURIComponent(realLifeWeapon.value)
+            + '&url=' + (url ? encodeURIComponent(url.value) : '')
             + urlWeaponAcquisitionIds
             + urlCustomizationIds
             + '&unlockRank=' + unlockRank.value

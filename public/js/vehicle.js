@@ -251,8 +251,8 @@ function formVehicle() {
             + '&acceleration=' + acceleration.value
             + '&braking=' + braking.value
             + '&handling=' + handling.value
-            + '&url=' + (url ? url.value : '')
-            + '&realLifeVehicle=' + realLifeVehicle.value
+            + '&url=' + (url ? encodeURIComponent(url.value) : '')
+            + '&realLifeVehicle=' + encodeURIComponent(realLifeVehicle.value)
             + urlVehicleAcquisitionIds
             + urlStorageLocationIds
             + urlDeliveryMethodIds

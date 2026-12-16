@@ -168,7 +168,7 @@ function formProperty() {
             + '&discountedPercentage=' + discountedPercentage.value
             + '&capacityVehicles=' + capacityVehicles.value
             + '&capacityBicycles=' + capacityBicycles.value
-            + '&url=' + (url ? url.value : '')
+            + '&url=' + (url ? encodeURIComponent(url.value) : '')
             + urlPropertyAcquisitionIds
             + urlPropertyTwoIds
             + '&comment=' + encodeURIComponent(comment.value)
