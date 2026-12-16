@@ -25,28 +25,19 @@ class ScenarioTest extends BrowserTestCase
     /**
      * @throws DoctrineDBALException
      */
-    public function testGroupPermissionsCanAllBeUncheckedByTheModal(): void
+    #[DataProvider('viewportProvider')]
+    public function testHeistChoiceIsSavedWithTomSelect(string $viewport): void
     {
-        $connection = $this->getConnection();
-        $before = $connection->fetchAllKeyValue('SELECT permission_id, active FROM permission_group_gta WHERE group_gta_id = 4');
+        $this->getConnection()->executeStatement('UPDATE heist_casino SET difficulty = NULL WHERE user_id = ?', [self::USER_ID]);
 
-        try {
-            $client = $this->getBrowserClient(true, 'desktop');
+        $client = $this->getBrowserClient(true, $viewport);
 
-            $this->visit($client, '/group-gtas');
-            $client->executeScript("document.getElementById('formGroupGta_4').click();");
-            $this->waitForAjax($client, 'modale du groupe');
-            $client->executeScript("document.querySelectorAll('#groupGtaModal input[type=\"checkbox\"][name=\"permissionIds[]\"]:checked').forEach(input => input.click());");
-            $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#groupGtaModal [data-reference-submit]'))->click();
-            $this->waitForAjax($client, 'enregistrement du groupe');
+        $this->visit($client, '/heist/casino');
+        $this->chooseInTomSelect($client, 'difficulty', 'hard');
+        $this->waitForAjax($client, 'difficulté du Casino');
 
-            $this->assertNoJavascriptError($client, 'permissions du groupe');
-            $this->assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM permission_group_gta WHERE group_gta_id = 4 AND active = 1'));
-        } finally {
-            foreach ($before as $permissionId => $active) {
-                $connection->update('permission_group_gta', ['active' => $active], ['group_gta_id' => 4, 'permission_id' => $permissionId]);
-            }
-        }
+        $this->assertNoJavascriptError($client, 'braquage du Casino');
+        $this->assertSame('hard', $this->getConnection()->fetchOne('SELECT difficulty FROM heist_casino WHERE user_id = ?', [self::USER_ID]));
     }
 
     /**
@@ -100,24 +91,6 @@ class ScenarioTest extends BrowserTestCase
      * @throws DoctrineDBALException
      */
     #[DataProvider('viewportProvider')]
-    public function testHeistChoiceIsSavedWithTomSelect(string $viewport): void
-    {
-        $this->getConnection()->executeStatement('UPDATE heist_casino SET difficulty = NULL WHERE user_id = ?', [self::USER_ID]);
-
-        $client = $this->getBrowserClient(true, $viewport);
-
-        $this->visit($client, '/heist/casino');
-        $this->chooseInTomSelect($client, 'difficulty', 'hard');
-        $this->waitForAjax($client, 'difficulté du Casino');
-
-        $this->assertNoJavascriptError($client, 'braquage du Casino');
-        $this->assertSame('hard', $this->getConnection()->fetchOne('SELECT difficulty FROM heist_casino WHERE user_id = ?', [self::USER_ID]));
-    }
-
-    /**
-     * @throws DoctrineDBALException
-     */
-    #[DataProvider('viewportProvider')]
     public function testOwnershipIsSavedByTheCheckbox(string $viewport): void
     {
         $weaponId = (int) $this->getConnection()->fetchOne(
@@ -140,6 +113,145 @@ class ScenarioTest extends BrowserTestCase
             'SELECT owned FROM weapon_user WHERE user_id = ? AND weapon_id = ?', [self::USER_ID, $weaponId]
         ));
         $this->assertTrue((bool) $client->executeScript("return document.getElementById('weaponOwned_$weaponId').checked;"));
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    #[DataProvider('viewportProvider')]
+    public function testReferenceIsAddedByTheModal(string $viewport): void
+    {
+        $name = 'Personnalisation Panther '.$viewport;
+
+        $this->getConnection()->executeStatement('DELETE FROM customization_locale WHERE name = ?', [$name]);
+
+        $client = $this->getBrowserClient(true, $viewport);
+
+        $this->visit($client, '/customizations');
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#addCustomization button'))->click();
+        $this->waitForAjax($client, 'modale d\'ajout');
+
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal input[name="name"]'))->sendKeys($name);
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal .modal-footer .btn-success'))->click();
+        $this->waitForAjax($client, 'enregistrement');
+
+        $this->assertNoJavascriptError($client, 'ajout d\'une personnalisation');
+        $this->assertTrue((bool) $client->executeScript("return document.getElementById('alert-success').classList.contains('show');"));
+        $this->assertFalse((bool) $client->executeScript("return document.getElementById('customizationModal').classList.contains('is-open');"));
+        $this->assertSame(1, (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization_locale WHERE name = ?', [$name]));
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    #[DataProvider('viewportProvider')]
+    public function testReferenceWithoutNameShowsTheError(string $viewport): void
+    {
+        $count = (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization');
+        $client = $this->getBrowserClient(true, $viewport);
+
+        $this->visit($client, '/customizations');
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#addCustomization button'))->click();
+        $this->waitForAjax($client, 'modale d\'ajout');
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal .modal-footer .btn-success'))->click();
+        $this->waitForAjax($client, 'enregistrement refusé');
+
+        $this->assertTrue((bool) $client->executeScript("return document.querySelector('#customizationModal #error_name').classList.contains('show');"));
+        $this->assertTrue((bool) $client->executeScript("return document.getElementById('customizationModal').classList.contains('is-open');"));
+        $this->assertSame($count, (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization'));
+
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal .modal-footer [data-modal-close]'))->click();
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function testReferenceIsAddedEditedAndDeletedWithItsCheckbox(): void
+    {
+        $name = 'Classe Panther';
+        $renamed = 'Classe Panther modifiée';
+
+        $this->deleteReferenceByName('vehicle_class', $name);
+        $this->deleteReferenceByName('vehicle_class', $renamed);
+
+        $client = $this->getBrowserClient(true, 'desktop');
+
+        $this->visit($client, '/vehicle-classes');
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#addVehicleClass button'))->click();
+        $this->waitForAjax($client, 'modale d\'ajout');
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal input[name="name"]'))->sendKeys($name);
+        $client->executeScript("document.querySelector('#vehicleClassModal input[name=\"bicycle\"]').click();");
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal [data-reference-submit]'))->click();
+        $this->waitForAjax($client, 'ajout');
+
+        $id = (int) $this->getConnection()->fetchOne('SELECT vehicle_class_id FROM vehicle_class_locale WHERE name = ?', [$name]);
+
+        $this->assertGreaterThan(0, $id);
+        $this->assertSame(1, (int) $this->getConnection()->fetchOne('SELECT bicycle FROM vehicle_class WHERE id = ?', [$id]));
+
+        $client->executeScript("document.getElementById('formVehicleClass_".$id."').click();");
+        $this->waitForAjax($client, 'modale d\'édition');
+        $this->assertStringContainsString($name, $client->executeScript("return document.getElementById('vehicleClassModalTitle').textContent;"));
+
+        $input = $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal input[name="name"]'));
+        $input->clear();
+        $input->sendKeys($renamed);
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal [data-reference-submit]'))->click();
+        $this->waitForAjax($client, 'modification');
+
+        $this->assertSame($renamed, $this->getConnection()->fetchOne('SELECT name FROM vehicle_class_locale WHERE vehicle_class_id = ? AND locale_id = 1', [$id]));
+        $this->assertSame(1, (int) $this->getConnection()->fetchOne('SELECT bicycle FROM vehicle_class WHERE id = ?', [$id]));
+
+        $client->executeScript("document.getElementById('deleteVehicleClass_".$id."').click();");
+        $this->waitForAjax($client, 'modale de suppression');
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal [data-reference-delete]'))->click();
+        $this->waitForAjax($client, 'suppression');
+
+        $this->assertNoJavascriptError($client, 'classe de véhicule');
+        $this->assertFalse($this->getConnection()->fetchOne('SELECT 1 FROM vehicle_class WHERE id = ?', [$id]));
+        $this->assertFalse((bool) $client->executeScript("return document.getElementById('vehicleClassModal').classList.contains('is-open');"));
+    }
+
+    public function testLocaleSwitcherOpensAndClosesWithEscape(): void
+    {
+        $client = $this->getBrowserClient(true, 'desktop');
+
+        $this->visit($client, '/');
+
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#localeSwitcher .locale-switcher__toggle'))->click();
+        $this->assertTrue((bool)$client->executeScript("return document.getElementById('localeSwitcher').classList.contains('is-open');"));
+        $this->assertSame('true', $client->executeScript("return document.querySelector('#localeSwitcher .locale-switcher__toggle').getAttribute('aria-expanded');"));
+
+        $client->getWebDriver()->switchTo()->activeElement()->sendKeys(WebDriverKeys::ESCAPE);
+        $this->assertFalse((bool)$client->executeScript("return document.getElementById('localeSwitcher').classList.contains('is-open');"));
+        $this->assertNoJavascriptError($client, 'sélecteur de langue');
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    public function testGroupPermissionsCanAllBeUncheckedByTheModal(): void
+    {
+        $connection = $this->getConnection();
+        $before = $connection->fetchAllKeyValue('SELECT permission_id, active FROM permission_group_gta WHERE group_gta_id = 4');
+
+        try {
+            $client = $this->getBrowserClient(true, 'desktop');
+
+            $this->visit($client, '/group-gtas');
+            $client->executeScript("document.getElementById('formGroupGta_4').click();");
+            $this->waitForAjax($client, 'modale du groupe');
+            $client->executeScript("document.querySelectorAll('#groupGtaModal input[type=\"checkbox\"][name=\"permissionIds[]\"]:checked').forEach(input => input.click());");
+            $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#groupGtaModal [data-reference-submit]'))->click();
+            $this->waitForAjax($client, 'enregistrement du groupe');
+
+            $this->assertNoJavascriptError($client, 'permissions du groupe');
+            $this->assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM permission_group_gta WHERE group_gta_id = 4 AND active = 1'));
+        } finally {
+            foreach ($before as $permissionId => $active) {
+                $connection->update('permission_group_gta', ['active' => $active], ['group_gta_id' => 4, 'permission_id' => $permissionId]);
+            }
+        }
     }
 
     /**
@@ -192,101 +304,220 @@ class ScenarioTest extends BrowserTestCase
         }
     }
 
-    /**
-     * @throws DoctrineDBALException
-     */
-    #[DataProvider('viewportProvider')]
-    public function testReferenceIsAddedByTheModal(string $viewport): void
+    public function testAccountModalsOfTheLoginPageShowTheirErrors(): void
     {
-        $name = 'Personnalisation Panther '.$viewport;
+        $client = $this->getBrowserClient(false, 'desktop');
 
-        $this->getConnection()->executeStatement('DELETE FROM customization_locale WHERE name = ?', [$name]);
+        $this->visit($client, '/login');
 
-        $client = $this->getBrowserClient(true, $viewport);
+        $client->executeScript("document.querySelector('.login-links button:last-child').click();");
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#registerModal .modal-footer .btn-success'))->click();
 
-        $this->visit($client, '/customizations');
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#addCustomization button'))->click();
-        $this->waitForAjax($client, 'modale d\'ajout');
+        $this->assertSame(
+            6,
+            (int)$client->executeScript("return document.querySelectorAll('#registerModal .error.show').length;")
+        );
 
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal input[name="name"]'))->sendKeys($name);
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal .modal-footer .btn-success'))->click();
-        $this->waitForAjax($client, 'enregistrement');
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#registerModal .modal-footer [data-modal-close]'))->click();
+        $client->executeScript("document.querySelector('.login-links button:first-child').click();");
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#forgotPasswordModal .modal-footer .btn-success'))->click();
 
-        $this->assertNoJavascriptError($client, 'ajout d\'une personnalisation');
-        $this->assertTrue((bool) $client->executeScript("return document.getElementById('alert-success').classList.contains('show');"));
-        $this->assertFalse((bool) $client->executeScript("return document.getElementById('customizationModal').classList.contains('is-open');"));
-        $this->assertSame(1, (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization_locale WHERE name = ?', [$name]));
+        $this->assertTrue((bool)$client->executeScript("return document.getElementById('error_forgotPasswordMail').classList.contains('show');"));
+        $this->assertNoJavascriptError($client, 'modales de la page de connexion');
     }
 
     /**
      * @throws DoctrineDBALException
      */
-    public function testReferenceIsAddedEditedAndDeletedWithItsCheckbox(): void
+    public function testAccountDeletionWithAWrongPasswordIsRefused(): void
     {
-        $name = 'Classe Panther';
-        $renamed = 'Classe Panther modifiée';
-
-        $this->deleteReferenceByName('vehicle_class', $name);
-        $this->deleteReferenceByName('vehicle_class', $renamed);
-
         $client = $this->getBrowserClient(true, 'desktop');
 
-        $this->visit($client, '/vehicle-classes');
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#addVehicleClass button'))->click();
-        $this->waitForAjax($client, 'modale d\'ajout');
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal input[name="name"]'))->sendKeys($name);
-        $client->executeScript("document.querySelector('#vehicleClassModal input[name=\"bicycle\"]').click();");
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal [data-reference-submit]'))->click();
-        $this->waitForAjax($client, 'ajout');
+        $this->visit($client, '/user/account');
+        $client->getWebDriver()->findElement(WebDriverBy::id('deleteAccountPassword'))->sendKeys('mauvais mot de passe');
+        $client->executeScript("document.querySelector('[data-click=\"deleteAccount\"]').click();");
+        $this->waitForAjax($client, 'suppression du compte');
 
-        $id = (int) $this->getConnection()->fetchOne('SELECT vehicle_class_id FROM vehicle_class_locale WHERE name = ?', [$name]);
-
-        $this->assertGreaterThan(0, $id);
-        $this->assertSame(1, (int) $this->getConnection()->fetchOne('SELECT bicycle FROM vehicle_class WHERE id = ?', [$id]));
-
-        $client->executeScript("document.getElementById('formVehicleClass_".$id."').click();");
-        $this->waitForAjax($client, 'modale d\'édition');
-        $this->assertStringContainsString($name, $client->executeScript("return document.getElementById('vehicleClassModalTitle').textContent;"));
-
-        $input = $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal input[name="name"]'));
-        $input->clear();
-        $input->sendKeys($renamed);
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal [data-reference-submit]'))->click();
-        $this->waitForAjax($client, 'modification');
-
-        $this->assertSame($renamed, $this->getConnection()->fetchOne('SELECT name FROM vehicle_class_locale WHERE vehicle_class_id = ? AND locale_id = 1', [$id]));
-        $this->assertSame(1, (int) $this->getConnection()->fetchOne('SELECT bicycle FROM vehicle_class WHERE id = ?', [$id]));
-
-        $client->executeScript("document.getElementById('deleteVehicleClass_".$id."').click();");
-        $this->waitForAjax($client, 'modale de suppression');
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal [data-reference-delete]'))->click();
-        $this->waitForAjax($client, 'suppression');
-
-        $this->assertNoJavascriptError($client, 'classe de véhicule');
-        $this->assertFalse($this->getConnection()->fetchOne('SELECT 1 FROM vehicle_class WHERE id = ?', [$id]));
-        $this->assertFalse((bool) $client->executeScript("return document.getElementById('vehicleClassModal').classList.contains('is-open');"));
+        $this->assertNoJavascriptError($client, 'suppression du compte');
+        $this->assertTrue((bool)$client->executeScript("return document.getElementById('alert-danger').classList.contains('show');"));
+        $this->assertStringEndsWith('/user/account', $client->getCurrentURL());
+        $this->assertSame(1, (int)$this->getConnection()->fetchOne('SELECT active FROM user WHERE id = ?', [self::USER_ID]));
     }
 
     /**
      * @throws DoctrineDBALException
      */
-    #[DataProvider('viewportProvider')]
-    public function testReferenceWithoutNameShowsTheError(string $viewport): void
+    public function testUserIsAddedActivatedAndStatisticsAreShown(): void
     {
-        $count = (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization');
-        $client = $this->getBrowserClient(true, $viewport);
+        $connection = $this->getConnection();
+        $mail       = 'panther-user@example.com';
 
-        $this->visit($client, '/customizations');
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#addCustomization button'))->click();
-        $this->waitForAjax($client, 'modale d\'ajout');
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal .modal-footer .btn-success'))->click();
-        $this->waitForAjax($client, 'enregistrement refusé');
+        try {
+            $client = $this->getBrowserClient(true, 'desktop');
 
-        $this->assertTrue((bool) $client->executeScript("return document.querySelector('#customizationModal #error_name').classList.contains('show');"));
-        $this->assertTrue((bool) $client->executeScript("return document.getElementById('customizationModal').classList.contains('is-open');"));
-        $this->assertSame($count, (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization'));
+            $this->visit($client, '/users');
+            $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#addUser button'))->click();
+            $this->waitForAjax($client, 'modale d\'ajout');
+            $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#userModal .modal-footer .btn-success'))->click();
 
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal .modal-footer [data-modal-close]'))->click();
+            $this->assertSame(6, (int)$client->executeScript("return document.querySelectorAll('#userModal .error.show').length;"));
+
+            foreach (['lastname' => 'Panther', 'firstname' => 'Utilisateur', 'mail' => $mail, 'password' => 'Vice-City-2026!', 'username' => 'panther_user'] as $name => $value) {
+                $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#userModal input[name="' . $name . '"]'))->sendKeys($value);
+            }
+
+            $this->chooseInTomSelect($client, 'groupGtaId', '2');
+            $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#userModal .modal-footer .btn-success'))->click();
+            $this->waitForAjax($client, 'ajout de l\'utilisateur');
+
+            $userId = (int)$connection->fetchOne('SELECT id FROM user WHERE mail = ?', [$mail]);
+
+            $this->assertGreaterThan(0, $userId);
+            $this->assertSame('ROLE_USER', json_decode((string)$connection->fetchOne('SELECT roles FROM user WHERE id = ?', [$userId]), true)[0]);
+            $this->assertSame(0, (int)$connection->fetchOne('SELECT active FROM user WHERE id = ?', [$userId]));
+
+            $client->getWebDriver()->findElement(WebDriverBy::id('filterSearch'))->sendKeys('panther_user');
+            $this->waitForAjax($client, 'recherche de l\'utilisateur');
+            $client->executeScript("document.getElementById('userActive_" . $userId . "').click();");
+            $this->waitForAjax($client, 'activation de l\'utilisateur');
+
+            $this->assertSame(1, (int)$connection->fetchOne('SELECT active FROM user WHERE id = ?', [$userId]));
+
+            $client->getWebDriver()->findElement(WebDriverBy::id('showUserStatistics'))->click();
+            $this->waitForAjax($client, 'statistiques');
+            $this->chooseInTomSelect($client, 'userStatisticPeriod', 'yesterday');
+            $this->waitForAjax($client, 'statistiques d\'hier');
+
+            $this->assertNoJavascriptError($client, 'utilisateurs');
+            $this->assertSame('yesterday', $client->executeScript("return document.getElementById('userStatisticPeriod').value;"));
+            $this->assertSame(
+                $client->executeScript("return document.getElementById('userStatisticStart').value;"),
+                $client->executeScript("return document.getElementById('userStatisticEnd').value;")
+            );
+            $this->assertTrue((bool)$client->executeScript("return document.querySelector('#userStatisticChart .highcharts-series') !== null;"));
+        } finally {
+            $connection->delete('user', ['mail' => $mail]);
+        }
+    }
+
+    /**
+     * @param array<string, string> $fields
+     * @param array<string, string> $tomSelects
+     * @throws DoctrineDBALException
+     */
+    #[DataProvider('itemProvider')]
+    public function testItemIsAddedAndDeletedByTheModal(
+        string $page, string $entity, string $idQuery, array $fields, string $checkQuery, string $checkValue, array $tomSelects = []
+    ): void {
+        $connection = $this->getConnection();
+        $name       = ucfirst($entity) . ' Panther';
+        $modal      = '#' . $entity . 'Modal';
+        $class      = ucfirst($entity);
+
+        try {
+            $client = $this->getBrowserClient(true, 'desktop');
+
+            $this->visit($client, $page);
+            $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#add' . $class . ' button'))->click();
+            $this->waitForAjax($client, 'modale d\'ajout');
+            $client->getWebDriver()->findElement(WebDriverBy::cssSelector($modal . ' .modal-footer .btn-success'))->click();
+
+            $this->assertTrue((bool)$client->executeScript("return document.querySelector('$modal #error_name').classList.contains('show');"));
+
+            foreach (['input[name="name"]' => $name, ...$fields] as $selector => $value) {
+                $client->getWebDriver()->findElement(WebDriverBy::cssSelector($modal . ' ' . $selector))->sendKeys($value);
+            }
+
+            foreach ($tomSelects as $selectId => $valueQuery) {
+                $this->chooseInTomSelect($client, $selectId, (string)$connection->fetchOne($valueQuery));
+            }
+
+            $client->getWebDriver()->findElement(WebDriverBy::cssSelector($modal . ' .modal-footer .btn-success'))->click();
+            $this->waitForAjax($client, 'ajout');
+
+            $id = (int)$connection->fetchOne($idQuery, [$name]);
+
+            $this->assertGreaterThan(0, $id);
+            $this->assertSame($checkValue, $connection->fetchOne($checkQuery, [$id]));
+
+            $client->getWebDriver()->findElement(WebDriverBy::id('filterSearch'))->sendKeys($name);
+            $this->assertTrue($this->waitFor($client, "document.getElementById('delete" . $class . '_' . $id . "') !== null"), 'recherche');
+            $client->executeScript("document.getElementById('delete" . $class . '_' . $id . "').click();");
+            $this->waitForAjax($client, 'modale de suppression');
+            $client->getWebDriver()->findElement(WebDriverBy::cssSelector($modal . ' [data-delete-confirm]'))->click();
+            $this->waitForAjax($client, 'suppression');
+
+            $this->assertNoJavascriptError($client, $page);
+            $this->assertFalse($connection->fetchOne('SELECT id FROM ' . $entity . ' WHERE id = ?', [$id]));
+        } finally {
+            foreach ($connection->fetchFirstColumn($idQuery, [$name]) as $id) {
+                foreach ([$entity . '_user', $entity . '_locale'] as $table) {
+                    $connection->delete($table, [$entity . '_id' => $id]);
+                }
+
+                $connection->delete($entity, ['id' => $id]);
+            }
+        }
+    }
+
+    /**
+     * @return iterable<string, list<mixed>>
+     */
+    public static function itemProvider(): iterable
+    {
+        yield 'armes' => [
+            '/weapons', 'weapon', 'SELECT weapon_id FROM weapon_locale WHERE name = ?', ['input[name="realLifeWeapon"]' => 'Colt & Wesson #2'], 'SELECT real_life_weapon FROM weapon WHERE id = ?', 'Colt & Wesson #2'
+        ];
+        yield 'propriétés' => [
+            '/properties', 'property', 'SELECT id FROM property WHERE name = ?', ['input[name="price"]' => '1000', 'textarea[name="comment"]' => 'Garage & bureau #1'],
+            'SELECT comment FROM property_locale WHERE property_id = ? AND locale_id = 1', 'Garage & bureau #1'
+        ];
+        yield 'véhicules' => [
+            '/vehicles', 'vehicle', 'SELECT id FROM vehicle WHERE name = ?', ['input[name="realLifeVehicle"]' => 'Ford & Co #3'],
+            'SELECT real_life_vehicle FROM vehicle WHERE id = ?', 'Ford & Co #3', ['titleUpdateId'            => 'SELECT MIN(id) FROM title_update']
+        ];
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    #[DataProvider('backgroundJobProvider')]
+    public function testBackgroundJobProgressIsShownAndStopped(string $page, string $name, string $column): void
+    {
+        $connection = $this->getConnection();
+
+        $connection->executeStatement('UPDATE configuration SET ' . $column . ' = 42');
+
+        try {
+            $client = $this->getBrowserClient(true, 'desktop');
+
+            $this->visit($client, $page);
+
+            $loader = 'configuration-loader-' . strtolower($name);
+
+            $this->assertTrue($this->waitFor($client, "document.getElementById('{$loader}__text').textContent.includes('42')"), 'progression affichée');
+            $this->assertTrue((bool)$client->executeScript("return document.getElementById('stopCommand$name').classList.contains('is-visible');"));
+
+            $client->getWebDriver()->findElement(WebDriverBy::id('stopCommand' . $name))->click();
+            $this->waitForAjax($client, 'arrêt de la commande');
+
+            $this->assertTrue($this->waitFor($client, "document.getElementById('launchCommand$name').classList.contains('is-visible')"), 'lancement de nouveau proposé');
+            $this->assertNoJavascriptError($client, 'commande ' . $name);
+            $this->assertFalse((bool)$client->executeScript("return document.getElementById('$loader').classList.contains('is-visible');"));
+            $this->assertSame(0, (int)$connection->fetchOne('SELECT ' . $column . ' FROM configuration'));
+        } finally {
+            $connection->executeStatement('UPDATE configuration SET ' . $column . ' = 0');
+        }
+    }
+
+    /**
+     * @return iterable<string, list<mixed>>
+     */
+    public static function backgroundJobProvider(): iterable
+    {
+        yield 'armes' => ['/weapons', 'Weapon', 'percentage_weapons'];
+        yield 'propriétés' => ['/properties', 'Property', 'percentage_properties'];
+        yield 'véhicules' => ['/vehicles', 'Vehicle', 'percentage_vehicles'];
     }
 
     /**
