@@ -10,7 +10,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -22,7 +21,7 @@ class FilterController extends AbstractController
      */
     #[Route(path: '/vehicle/filter', name: 'filter_vehicle')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
-    public function filter(ConfigurationHelper $configurationHelper, Request $request, RequestStack $requestStack, VehicleHelper $vehicleHelper): Response
+    public function filter(ConfigurationHelper $configurationHelper, Request $request, VehicleHelper $vehicleHelper): Response
     {
         if (!$this->isGranted(Vehicle::PERMISSION_VEHICLE_VIEW)) {
             return new JsonResponse(
@@ -30,35 +29,7 @@ class FilterController extends AbstractController
             );
         }
 
-        $filter['vehicleManufacturerId']    = (int)$request->query->get('vehicleManufacturerId');
-        $filter['titleUpdateId']            = (int)$request->query->get('titleUpdateId');
-        $filter['owned']                    = $request->query->get('owned') !== "null" ? (bool)$request->query->get('owned') : null;
-        $filter['propertyId']               = (int)$request->query->get('propertyId');
-        $filter['wantedPropertyId']         = (int)$request->query->get('wantedPropertyId');
-        $filter['seats']                    = (int)$request->query->get('seats');
-        $filter['vehicleClassIds']          = $request->query->all('vehicleClassIds');
-        $filter['vehicleAcquisitionIds']    = $request->query->all('vehicleAcquisitionIds');
-        $filter['storageLocationIds']       = $request->query->all('storageLocationIds');
-        $filter['search']                   = (string)$request->query->get('search');
-        $filter['vehicleTwo']               = (int)$request->query->get('vehicleTwo');
-        $filter['optimized']                = $request->query->get('optimized') !== "null" ? (bool)$request->query->get('optimized') : null;
-        $filter['evolution']                = (int)$request->query->get('evolution');
-        $filter['wantedProperty']           =
-            $request->query->get('wantedProperty') !== "null" ? (bool)$request->query->get('wantedProperty') : null;
-        $filter['notVehicleClassIds']       = $request->query->all('notVehicleClassIds');
-        $filter['notVehicleAcquisitionIds'] = $request->query->all('notVehicleAcquisitionIds');
-        $filter['notStorageLocationIds']    = $request->query->all('notStorageLocationIds');
-        $filter['page']                     = max(1, (int)$request->query->get('page'));
-
-        if (!$request->query->get('orderNew')) {
-            $filter['order'] = $vehicleHelper->getFilter()['order'];
-        }
-
-        foreach ($request->query->all('orders') as $key => $order) {
-            $filter['order'][$key] = strtoupper($order);
-        }
-
-        $requestStack->getSession()->set('vehicle', $filter);
+        $vehicleHelper->saveFilter($request->query);
 
         $parameters = $vehicleHelper->getParameters($vehicleHelper->getFilter());
 

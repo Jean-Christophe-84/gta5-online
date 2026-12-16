@@ -3,6 +3,8 @@
 namespace App\Helper;
 
 use App\Entity\Vehicle;
+use App\Helper\Traits\ListFilterTrait;
+use App\Repository\AbstractListRepository;
 use App\Repository\VehicleListRepository;
 use App\Repository\VehicleRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -11,6 +13,12 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 readonly class VehicleHelper
 {
+    use ListFilterTrait;
+
+    private const array FILTER_ORDER = ['vehicle-name' => 'ASC'];
+
+    private const string FILTER_SESSION = 'vehicle';
+
     public function __construct(
         private ConfigurationHelper $configurationHelper, private PropertyHelper $propertyHelper, private RequestStack $requestStack,
         private Security            $security, private VehicleListRepository $vehicleListRepository, private VehicleRepository $vehicleRepository
@@ -86,97 +94,12 @@ readonly class VehicleHelper
         );
     }
 
-    /**
-     * @return array<string, mixed>
-     * @throws DoctrineDBALException
-     */
-    public function getFilter(bool $defaultFilter = false): array
-    {
-        $default = [
-            'vehicleManufacturerId'    => 0,
-            'titleUpdateId'            => 0,
-            'owned'                    => null,
-            'propertyId'               => 0,
-            'wantedPropertyId'         => 0,
-            'seats'                    => 0,
-            'vehicleClassIds'          => [],
-            'vehicleAcquisitionIds'    => [],
-            'storageLocationIds'       => [],
-            'search'                   => '',
-            'vehicleTwo'               => 0,
-            'optimized'                => null,
-            'evolution'                => 0,
-            'wantedProperty'           => null,
-            'notVehicleClassIds'       => [],
-            'notVehicleAcquisitionIds' => [],
-            'notStorageLocationIds'    => [],
-            'page'                     => 1,
-            'order'                    => ['vehicle-name' => 'ASC']
-        ];
-        $filter  = $this->requestStack->getSession()->get('vehicle');
 
-        return $defaultFilter || !$filter || array_diff_key($default, $filter) ? $default : $this->keepPageInRange($filter);
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return array<string, mixed>
-     * @throws DoctrineDBALException
-     */
-    public function getFilterEvolutions(array $filter, int $evolution): array
-    {
-        return $this->vehicleListRepository->findFilterEvolutions($filter, $evolution, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterNotStorageLocationIds(array $filter): array|int
-    {
-        return $this->vehicleListRepository->findFilterNotStorageLocationIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterNotVehicleAcquisitionIds(array $filter): array|int
-    {
-        return $this->vehicleListRepository->findFilterNotVehicleAcquisitionIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterNotVehicleClassIds(array $filter): array|int
-    {
-        return $this->vehicleListRepository->findFilterNotVehicleClassIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function getFilterOptimizeds(array $filter): array
-    {
-        return $this->vehicleListRepository->findFilterOptimizeds($filter, $this->getUserId(), $this->getLocaleId());
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function getFilterOwneds(array $filter): array
-    {
-        return $this->vehicleListRepository->findFilterOwneds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
     /**
      * @param array<string, mixed> $filter
@@ -191,85 +114,13 @@ readonly class VehicleHelper
         );
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterSeats(array $filter): array|int
-    {
-        return $this->vehicleListRepository->findFilterSeats($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterStorageLocationIds(array $filter): array|int
-    {
-        return $this->vehicleListRepository->findFilterStorageLocationIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterTitleUpdateIds(array $filter): array|int
-    {
-        return $this->vehicleListRepository->findFilterTitleUpdateIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterVehicleAcquisitionIds(array $filter): array|int
-    {
-        return $this->vehicleListRepository->findFilterVehicleAcquisitionIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterVehicleClassIds(array $filter): array|int
-    {
-        return $this->vehicleListRepository->findFilterVehicleClassIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterVehicleManufacturerIds(array $filter): array|int
-    {
-        return $this->vehicleListRepository->findFilterVehicleManufacturerIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return array<string, mixed>
-     * @throws DoctrineDBALException
-     */
-    public function getFilterVehicleTwos(array $filter, int $vehicleTwo): array
-    {
-        return $this->vehicleListRepository->findFilterVehicleTwos($filter, $vehicleTwo, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function getFilterWantedProperties(array $filter): array
-    {
-        return $this->vehicleListRepository->findFilterWantedProperties($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
     /**
      * @param array<string, mixed> $filter
@@ -302,44 +153,15 @@ readonly class VehicleHelper
     public function getParameters(array $filter): array
     {
         return [
-            'filter'                         => $filter,
-            'filterEvolutions'               => array_map(
-                fn(int $evolution): array => ['evolution' => $evolution] + $this->getFilterEvolutions($filter, $evolution),
-                [
-                    Vehicle::FILTER_EVOLUTION_YES,
-                    Vehicle::FILTER_EVOLUTION_YES_WITH_OTHERS,
-                    Vehicle::FILTER_EVOLUTION_NO_WITH_OTHERS,
-                    Vehicle::FILTER_EVOLUTION_NO
-                ]
-            ),
-            'filterOwneds'                   => $this->getFilterOwneds($filter),
-            'filterNotStorageLocationIds'    => $this->getFilterNotStorageLocationIds($filter),
-            'filterNotVehicleAcquisitionIds' => $this->getFilterNotVehicleAcquisitionIds($filter),
-            'filterNotVehicleClassIds'       => $this->getFilterNotVehicleClassIds($filter),
-            'filterOptimizeds'               => $this->getFilterOptimizeds($filter),
-            'filterPropertyIds'              => $this->getFilterPropertyIds($filter),
-            'filterWantedProperties'         => $this->getFilterWantedProperties($filter),
-            'filterWantedPropertyIds'        => $this->getFilterWantedPropertyIds($filter),
-            'filterSeats'                    => $this->getFilterSeats($filter),
-            'filterStorageLocationIds'       => $this->getFilterStorageLocationIds($filter),
-            'filterTitleUpdateIds'           => $this->getFilterTitleUpdateIds($filter),
-            'filterVehicleAcquisitionIds'    => $this->getFilterVehicleAcquisitionIds($filter),
-            'filterVehicleClassIds'          => $this->getFilterVehicleClassIds($filter),
-            'filterVehicleManufacturerIds'   => $this->getFilterVehicleManufacturerIds($filter),
-            'filterVehicleTwos'              => array_map(
-                fn(int $vehicleTwo): array => ['vehicleTwo' => $vehicleTwo] + $this->getFilterVehicleTwos($filter, $vehicleTwo),
-                [
-                    Vehicle::FILTER_VEHICLE_TWO_YES,
-                    Vehicle::FILTER_VEHICLE_TWO_YES_WITH_OTHERS,
-                    Vehicle::FILTER_VEHICLE_TWO_NO_WITH_OTHERS,
-                    Vehicle::FILTER_VEHICLE_TWO_NO
-                ]
-            ),
-            'properties'                     => $this->getProperties(),
-            'wantedProperties'               => $this->getWantedProperties(),
-            'summary'                        => $this->security->isGranted(Vehicle::PERMISSION_VEHICLE_OWN) ? $this->getSummary($filter) : null,
-            'totalNames'                     => $this->getTotalNames(),
-            'vehicles'                       => $this->getVehicles($filter)
+            'filter'                  => $filter,
+            ...$this->vehicleListRepository->findFilters($filter, $this->getUserId(), $this->getLocaleId()),
+            'filterPropertyIds'       => $this->getFilterPropertyIds($filter),
+            'filterWantedPropertyIds' => $this->getFilterWantedPropertyIds($filter),
+            'properties'              => $this->getProperties(),
+            'wantedProperties'        => $this->getWantedProperties(),
+            'summary'                 => $this->security->isGranted(Vehicle::PERMISSION_VEHICLE_OWN) ? $this->getSummary($filter) : null,
+            'totalNames'              => $this->getTotalNames(),
+            'vehicles'                => $this->getVehicles($filter)
         ];
     }
 
@@ -478,6 +300,14 @@ readonly class VehicleHelper
         }
 
         return $properties;
+    }
+
+    /**
+     * @return AbstractListRepository<Vehicle>
+     */
+    private function getListRepository(): AbstractListRepository
+    {
+        return $this->vehicleListRepository;
     }
 
     private function getLocaleId(): int

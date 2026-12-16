@@ -7,31 +7,10 @@ if (weaponConfig.backgroundJob) {
 tippy(document.getElementById('addWeapon'), {content: weaponConfig.labels.add});
 tippy(document.getElementById('removeAllFilters'), {content: weaponConfig.labels.removeAllFilters});
 
-let filterWeaponManufacturerId;
-let filterTitleUpdateId;
-let filterOwned;
-let filterWeaponTwo;
-let filterEvolution;
-let filterWeaponClassIds;
-let filterWeaponAcquisitionIds;
-let filterSearch;
-let filterNotWeaponClassIds;
-let filterNotWeaponAcquisitionIds;
-let filterNotStorageLocationIds;
-let reloadTimerId;
-
 function removeAllFilters() {
     showLoader();
 
-    fetch(weaponConfig.urls.filter
-        + '?weaponManufacturerId=0'
-        + '&titleUpdateId=0'
-        + '&owned=null'
-        + '&weaponTwo=0'
-        + '&evolution=0'
-        + '&search='
-        + '&page=' + weaponConfig.page
-    )
+    fetch(weaponConfig.urls.filter + '?page=' + weaponConfig.page)
     .then(response => response.json())
     .then(data => {
         refreshList(data);
@@ -50,50 +29,7 @@ function removeAllFilters() {
 function reloadFilter(urlOrder = '', page = null) {
     showLoader();
 
-    let urlWeaponClassIds          = '';
-    let urlWeaponAcquisitionIds    = '';
-    let urlNotWeaponClassIds       = '';
-    let urlNotWeaponAcquisitionIds = '';
-    let urlPage                    = (page !== null) ? '&page=' + page : '&page=' + weaponConfig.page;
-
-    if (filterWeaponClassIds) {
-        filterWeaponClassIds.tomselect.items.forEach(weaponClassId => {
-            urlWeaponClassIds += '&weaponClassIds[]=' + weaponClassId;
-        });
-    }
-
-    if (filterWeaponAcquisitionIds) {
-        filterWeaponAcquisitionIds.tomselect.items.forEach(weaponAcquisitionId => {
-            urlWeaponAcquisitionIds += '&weaponAcquisitionIds[]=' + weaponAcquisitionId;
-        });
-    }
-
-    if (filterNotWeaponClassIds) {
-        filterNotWeaponClassIds.tomselect.items.forEach(notWeaponClassId => {
-            urlNotWeaponClassIds += '&notWeaponClassIds[]=' + notWeaponClassId;
-        });
-    }
-
-    if (filterNotWeaponAcquisitionIds) {
-        filterNotWeaponAcquisitionIds.tomselect.items.forEach(notWeaponAcquisitionId => {
-            urlNotWeaponAcquisitionIds += '&notWeaponAcquisitionIds[]=' + notWeaponAcquisitionId;
-        });
-    }
-
-    fetch(weaponConfig.urls.filter
-        + '?weaponManufacturerId=' + filterWeaponManufacturerId.value
-        + '&titleUpdateId=' + filterTitleUpdateId.value
-        + '&owned=' + filterOwned.value
-        + '&weaponTwo=' + filterWeaponTwo.value
-        + '&evolution=' + filterEvolution.value
-        + urlWeaponClassIds
-        + urlWeaponAcquisitionIds
-        + '&search=' + filterSearch.value
-        + urlNotWeaponClassIds
-        + urlNotWeaponAcquisitionIds
-        + urlPage
-        + urlOrder
-    )
+    fetch(weaponConfig.urls.filter + '?' + getFilterQuery() + '&page=' + (page !== null ? page : weaponConfig.page) + urlOrder)
     .then(response => response.json())
     .then(data => {
         refreshList(data);
@@ -113,64 +49,7 @@ checkFilter();
 checkWeapons(weaponConfig.weapons);
 
 function checkFilter() {
-    filterWeaponManufacturerId    = document.getElementById('filterWeaponManufacturerId');
-    filterTitleUpdateId           = document.getElementById('filterTitleUpdateId');
-    filterOwned                   = document.getElementById('filterOwned');
-    filterWeaponTwo               = document.getElementById('filterWeaponTwo');
-    filterEvolution               = document.getElementById('filterEvolution');
-    filterWeaponClassIds          = document.getElementById('filterWeaponClassIds');
-    filterWeaponAcquisitionIds    = document.getElementById('filterWeaponAcquisitionIds');
-    filterSearch                  = document.getElementById('filterSearch');
-    filterNotWeaponClassIds       = document.getElementById('filterNotWeaponClassIds');
-    filterNotWeaponAcquisitionIds = document.getElementById('filterNotWeaponAcquisitionIds');
-
-    new TomSelect("#filterWeaponManufacturerId", { maxOptions: null });
-    new TomSelect("#filterTitleUpdateId", { maxOptions: null });
-    if (weaponConfig.canOwn) {
-        new TomSelect("#filterOwned", { maxOptions: null });
-    }
-    new TomSelect("#filterWeaponTwo", { maxOptions: null });
-    new TomSelect("#filterEvolution", { maxOptions: null });
-    new TomSelect("#filterWeaponClassIds", { maxOptions: null, plugins: ['remove_button'] });
-    new TomSelect("#filterWeaponAcquisitionIds", { maxOptions: null, plugins: ['remove_button'] });
-    new TomSelect("#filterNotWeaponClassIds", { maxOptions: null, plugins: ['remove_button'] });
-    new TomSelect("#filterNotWeaponAcquisitionIds", { maxOptions: null, plugins: ['remove_button'] });
-
-    filterWeaponManufacturerId.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterTitleUpdateId.addEventListener('change', () => {
-        reloadFilter();
-    });
-    if (weaponConfig.canOwn) {
-        filterOwned.addEventListener('change', () => {
-            reloadFilter();
-        });
-    }
-    filterWeaponTwo.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterEvolution.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterWeaponClassIds.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterWeaponAcquisitionIds.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterSearch.addEventListener("input", () => {
-        clearTimeout(reloadTimerId);
-        reloadTimerId = setTimeout(() => {
-            reloadFilter();
-        }, 500);
-    });
-    filterNotWeaponClassIds.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterNotWeaponAcquisitionIds.addEventListener('change', () => {
-        reloadFilter();
-    });
+    initListFilters(() => reloadFilter());
 }
 
 function checkWeapons(weapons) {

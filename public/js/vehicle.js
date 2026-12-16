@@ -7,42 +7,10 @@ if (vehicleConfig.backgroundJob) {
 tippy(document.getElementById('addVehicle'), {content: vehicleConfig.labels.add});
 tippy(document.getElementById('removeAllFilters'), {content: vehicleConfig.labels.removeAllFilters});
 
-let filterVehicleManufacturerId;
-let filterTitleUpdateId;
-let filterOwned;
-let filterPropertyId;
-let filterWantedPropertyId;
-let filterSeats;
-let filterVehicleClassIds;
-let filterVehicleAcquisitionIds;
-let filterStorageLocationIds;
-let filterSearch;
-let filterVehicleTwo;
-let filterOptimized;
-let filterEvolution;
-let filterWantedProperty;
-let filterNotVehicleClassIds;
-let filterNotVehicleAcquisitionIds;
-let filterNotStorageLocationIds;
-let reloadTimerId;
-
 function removeAllFilters() {
     showLoader();
 
-    fetch(vehicleConfig.urls.filter
-        + '?vehicleManufacturerId=0'
-        + '&titleUpdateId=0'
-        + '&owned=null'
-        + '&propertyId=0'
-        + '&wantedPropertyId=0'
-        + '&seats=0'
-        + '&search='
-        + '&vehicleTwo=0'
-        + '&optimized=null'
-        + '&evolution=0'
-        + '&wantedProperty=null'
-        + '&page=' + vehicleConfig.page
-    )
+    fetch(vehicleConfig.urls.filter + '?page=' + vehicleConfig.page)
     .then(response => response.json())
     .then(data => {
         refreshList(data);
@@ -61,71 +29,7 @@ function removeAllFilters() {
 function reloadFilter(urlOrder = '', page = null) {
     showLoader();
 
-    let urlVehicleClassIds          = '';
-    let urlVehicleAcquisitionIds    = '';
-    let urlStorageLocationIds       = '';
-    let urlNotVehicleClassIds       = '';
-    let urlNotVehicleAcquisitionIds = '';
-    let urlNotStorageLocationIds    = '';
-    let urlPage                     = (page !== null) ? '&page=' + page : '&page=' + vehicleConfig.page;
-
-    if (filterVehicleClassIds) {
-        filterVehicleClassIds.tomselect.items.forEach(vehicleClassId => {
-            urlVehicleClassIds += '&vehicleClassIds[]=' + vehicleClassId;
-        });
-    }
-
-    if (filterVehicleAcquisitionIds) {
-        filterVehicleAcquisitionIds.tomselect.items.forEach(vehicleAcquisitionId => {
-            urlVehicleAcquisitionIds += '&vehicleAcquisitionIds[]=' + vehicleAcquisitionId;
-        });
-    }
-
-    if (filterStorageLocationIds) {
-        filterStorageLocationIds.tomselect.items.forEach(storageLocationId => {
-            urlStorageLocationIds += '&storageLocationIds[]=' + storageLocationId;
-        });
-    }
-
-    if (filterNotVehicleClassIds) {
-        filterNotVehicleClassIds.tomselect.items.forEach(notVehicleClassId => {
-            urlNotVehicleClassIds += '&notVehicleClassIds[]=' + notVehicleClassId;
-        });
-    }
-
-    if (filterNotVehicleAcquisitionIds) {
-        filterNotVehicleAcquisitionIds.tomselect.items.forEach(notVehicleAcquisitionId => {
-            urlNotVehicleAcquisitionIds += '&notVehicleAcquisitionIds[]=' + notVehicleAcquisitionId;
-        });
-    }
-
-    if (filterNotStorageLocationIds) {
-        filterNotStorageLocationIds.tomselect.items.forEach(notStorageLocationId => {
-            urlNotStorageLocationIds += '&notStorageLocationIds[]=' + notStorageLocationId;
-        });
-    }
-
-    fetch(vehicleConfig.urls.filter
-        + '?vehicleManufacturerId=' + filterVehicleManufacturerId.value
-        + '&titleUpdateId=' + filterTitleUpdateId.value
-        + '&owned=' + filterOwned.value
-        + '&propertyId=' + filterPropertyId.value
-        + '&wantedPropertyId=' + filterWantedPropertyId.value
-        + '&seats=' + filterSeats.value
-        + urlVehicleClassIds
-        + urlVehicleAcquisitionIds
-        + urlStorageLocationIds
-        + '&search=' + filterSearch.value
-        + '&vehicleTwo=' + filterVehicleTwo.value
-        + '&optimized=' + filterOptimized.value
-        + '&evolution=' + filterEvolution.value
-        + '&wantedProperty=' + filterWantedProperty.value
-        + urlNotVehicleClassIds
-        + urlNotVehicleAcquisitionIds
-        + urlNotStorageLocationIds
-        + urlPage
-        + urlOrder
-    )
+    fetch(vehicleConfig.urls.filter + '?' + getFilterQuery() + '&page=' + (page !== null ? page : vehicleConfig.page) + urlOrder)
     .then(response => response.json())
     .then(data => {
         refreshList(data);
@@ -145,103 +49,7 @@ checkFilter();
 checkVehicles(vehicleConfig.vehicles);
 
 function checkFilter() {
-    filterVehicleManufacturerId    = document.getElementById('filterVehicleManufacturerId');
-    filterTitleUpdateId            = document.getElementById('filterTitleUpdateId');
-    filterOwned                    = document.getElementById('filterOwned');
-    filterPropertyId               = document.getElementById('filterPropertyId');
-    filterWantedPropertyId         = document.getElementById('filterWantedPropertyId');
-    filterSeats                    = document.getElementById('filterSeats');
-    filterVehicleClassIds          = document.getElementById('filterVehicleClassIds');
-    filterVehicleAcquisitionIds    = document.getElementById('filterVehicleAcquisitionIds');
-    filterStorageLocationIds       = document.getElementById('filterStorageLocationIds');
-    filterSearch                   = document.getElementById('filterSearch');
-    filterVehicleTwo               = document.getElementById('filterVehicleTwo');
-    filterOptimized                = document.getElementById('filterOptimized');
-    filterEvolution                = document.getElementById('filterEvolution');
-    filterWantedProperty           = document.getElementById('filterWantedProperty');
-    filterNotVehicleClassIds       = document.getElementById('filterNotVehicleClassIds');
-    filterNotVehicleAcquisitionIds = document.getElementById('filterNotVehicleAcquisitionIds');
-    filterNotStorageLocationIds    = document.getElementById('filterNotStorageLocationIds');
-
-    new TomSelect("#filterVehicleManufacturerId", { maxOptions: null });
-    new TomSelect("#filterTitleUpdateId", { maxOptions: null });
-    if (vehicleConfig.canOwn) {
-        new TomSelect("#filterOwned", { maxOptions: null });
-        new TomSelect("#filterPropertyId", { labelField: 'text', maxOptions: null, searchField: ['text', 'search'], valueField: 'value' });
-        new TomSelect("#filterWantedPropertyId", { labelField: 'text', maxOptions: null, searchField: ['text', 'search'], valueField: 'value' });
-    }
-    new TomSelect("#filterSeats", { maxOptions: null });
-    new TomSelect("#filterVehicleClassIds", { maxOptions: null, plugins: ['remove_button'] });
-    new TomSelect("#filterVehicleAcquisitionIds", { maxOptions: null, plugins: ['remove_button'] });
-    new TomSelect("#filterStorageLocationIds", { maxOptions: null, plugins: ['remove_button'] });
-    new TomSelect("#filterVehicleTwo", { maxOptions: null });
-    new TomSelect("#filterOptimized", { maxOptions: null });
-    new TomSelect("#filterEvolution", { maxOptions: null });
-    if (vehicleConfig.canOwn) {
-        new TomSelect("#filterWantedProperty", { maxOptions: null });
-    }
-    new TomSelect("#filterNotVehicleClassIds", { maxOptions: null, plugins: ['remove_button'] });
-    new TomSelect("#filterNotVehicleAcquisitionIds", { maxOptions: null, plugins: ['remove_button'] });
-    new TomSelect("#filterNotStorageLocationIds", { maxOptions: null, plugins: ['remove_button'] });
-
-    filterVehicleManufacturerId.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterTitleUpdateId.addEventListener('change', () => {
-        reloadFilter();
-    });
-    if (vehicleConfig.canOwn) {
-        filterOwned.addEventListener('change', () => {
-            reloadFilter();
-        });
-        filterPropertyId.addEventListener('change', () => {
-            reloadFilter();
-        });
-        filterWantedPropertyId.addEventListener('change', () => {
-            reloadFilter();
-        });
-    }
-    filterSeats.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterVehicleClassIds.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterVehicleAcquisitionIds.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterStorageLocationIds.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterSearch.addEventListener("input", () => {
-        clearTimeout(reloadTimerId);
-        reloadTimerId = setTimeout(() => {
-            reloadFilter();
-        }, 500);
-    });
-    filterVehicleTwo.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterOptimized.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterEvolution.addEventListener('change', () => {
-        reloadFilter();
-    });
-    if (vehicleConfig.canOwn) {
-        filterWantedProperty.addEventListener('change', () => {
-            reloadFilter();
-        });
-    }
-    filterNotVehicleClassIds.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterNotVehicleAcquisitionIds.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterNotStorageLocationIds.addEventListener('change', () => {
-        reloadFilter();
-    });
+    initListFilters(() => reloadFilter());
 }
 
 function checkVehicles(vehicles) {

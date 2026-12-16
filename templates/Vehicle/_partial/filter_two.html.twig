@@ -1,10 +1,10 @@
 <div class="filter" style="--filter-grow: 40;">
     <label class="form-label" for="filterSearch">{{ 'search'|translateLocale|mbUcfirst }} ({{ 'independent_of_other_filters'|translateLocale }})</label>
-    <input type="search" id="filterSearch" value="{{ filter.search }}" class="form-input" />
+    <input type="search" id="filterSearch" data-filter="search" value="{{ filter.search }}" class="form-input" />
 </div>
 <div class="filter" style="--filter-grow: 8;">
     <label class="form-label" for="filterVehicleTwo">{{ 'variant'|translateLocale|mbUcfirst }}</label>
-    <select id="filterVehicleTwo">
+    <select id="filterVehicleTwo" data-filter="vehicleTwo">
         <option value="0">{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
         {% for filterVehicleTwo in filterVehicleTwos %}
             <option value="{{ filterVehicleTwo.vehicleTwo }}"
@@ -14,7 +14,7 @@
 </div>
 <div class="filter" style="--filter-grow: 8;">
     <label class="form-label" for="filterOptimized">{{ 'optimized'|translateLocale|mbUcfirst }}</label>
-    <select id="filterOptimized">
+    <select id="filterOptimized" data-filter="optimized">
         <option value="null"{% if filter.optimized is same as(null) %} selected{% endif %}>{{ 'all'|translateLocale({gender: 'masculine'})|mbUcfirst }}</option>
         {% for filterOptimized in filterOptimizeds %}
             <option value="{{ filterOptimized.optimized }}"
@@ -24,7 +24,7 @@
 </div>
 <div class="filter" style="--filter-grow: 8;">
     <label class="form-label" for="filterEvolution">{{ 'evolution'|translateLocale|mbUcfirst }}</label>
-    <select id="filterEvolution">
+    <select id="filterEvolution" data-filter="evolution">
         <option value="0">{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
         {% for filterEvolution in filterEvolutions %}
             <option value="{{ filterEvolution.evolution }}"
@@ -35,7 +35,7 @@
 {% if is_granted('VEHICLE_OWN') %}
     <div class="filter" style="--filter-grow: 13;">
         <label class="form-label" for="filterWantedProperty">{{ 'wanted_property'|translateLocale|mbUcfirst }}</label>
-        <select id="filterWantedProperty">
+        <select id="filterWantedProperty" data-filter="wantedProperty">
             <option value="null"{% if filter.wantedProperty is same as(null) %} selected{% endif %}>{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
             {% for filterWantedProperty in filterWantedProperties %}
                 <option value="{{ filterWantedProperty.wantedProperty }}"
@@ -44,11 +44,11 @@
         </select>
     </div>
 {% else %}
-    <input type="hidden" id="filterWantedProperty" value="null" />
+    <input type="hidden" id="filterWantedProperty" data-filter="wantedProperty" value="null" />
 {% endif %}
 <div class="filter filter--paired filter--exclude">
     <label class="form-label" for="filterNotVehicleClassIds">{{ 'to_be_removed'|translateLocale|mbUcfirst|colon }} {{ 'class'|translateLocale }} ({{ filterNotVehicleClassIds|length }})</label>
-    <select id="filterNotVehicleClassIds" multiple data-multi-select>
+    <select id="filterNotVehicleClassIds" data-filter="notVehicleClassIds" multiple data-multi-select>
         <option value="0">{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
         {% for filterNotVehicleClassId in filterNotVehicleClassIds %}
             <option value="{{ filterNotVehicleClassId.id }}"
@@ -58,7 +58,7 @@
 </div>
 <div class="filter filter--paired filter--exclude">
     <label class="form-label" for="filterNotVehicleAcquisitionIds">{{ 'to_be_removed'|translateLocale|mbUcfirst|colon }} {{ 'acquisitions'|translateLocale }} ({{ filterNotVehicleAcquisitionIds|length }})</label>
-    <select id="filterNotVehicleAcquisitionIds" multiple data-multi-select>
+    <select id="filterNotVehicleAcquisitionIds" data-filter="notVehicleAcquisitionIds" multiple data-multi-select>
         {% if filterNotVehicleAcquisitionIds is not empty %}
             {% for filterNotVehicleAcquisitionId in filterNotVehicleAcquisitionIds %}
                 <option value="{{ filterNotVehicleAcquisitionId.id }}"
@@ -69,7 +69,7 @@
 </div>
 <div class="filter filter--paired filter--exclude">
     <label class="form-label" for="filterNotStorageLocationIds">{{ 'to_be_removed'|translateLocale|mbUcfirst|colon }} {{ 'storage'|translateLocale }} ({{ filterNotStorageLocationIds|length }})</label>
-    <select id="filterNotStorageLocationIds" multiple data-multi-select>
+    <select id="filterNotStorageLocationIds" data-filter="notStorageLocationIds" multiple data-multi-select>
         {% if filterNotStorageLocationIds is not empty %}
             {% for filterNotStorageLocationId in filterNotStorageLocationIds %}
                 <option value="{{ filterNotStorageLocationId.id }}"

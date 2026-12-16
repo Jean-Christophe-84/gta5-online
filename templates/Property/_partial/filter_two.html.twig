@@ -2,7 +2,7 @@
     <label class="form-label" for="filterPropertyAcquisitionIds">
         {{ 'acquisitions'|translateLocale|mbUcfirst }} ({{ filterPropertyAcquisitionIds|length }})
     </label>
-    <select id="filterPropertyAcquisitionIds" multiple data-multi-select>
+    <select id="filterPropertyAcquisitionIds" data-filter="propertyAcquisitionIds" multiple data-multi-select>
         {% if filterPropertyAcquisitionIds is not empty %}
             {% for filterPropertyAcquisitionId in filterPropertyAcquisitionIds %}
                 <option value="{{ filterPropertyAcquisitionId.id }}"
@@ -13,5 +13,5 @@
 </div>
 <div class="filter" style="--filter-grow: 82;">
     <label class="form-label" for="filterSearch">{{ 'search'|translateLocale|mbUcfirst }} ({{ 'independent_of_other_filters'|translateLocale }})</label>
-    <input type="search" id="filterSearch" value="{{ filter.search }}" class="form-input" />
+    <input type="search" id="filterSearch" data-filter="search" value="{{ filter.search }}" class="form-input" />
 </div>

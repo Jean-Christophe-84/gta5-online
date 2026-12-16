@@ -3,6 +3,8 @@
 namespace App\Helper;
 
 use App\Entity\Property;
+use App\Helper\Traits\ListFilterTrait;
+use App\Repository\AbstractListRepository;
 use App\Repository\PropertyListRepository;
 use App\Repository\PropertyRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -11,6 +13,12 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 readonly class PropertyHelper
 {
+    use ListFilterTrait;
+
+    private const array FILTER_ORDER = ['property-name' => 'ASC'];
+
+    private const string FILTER_SESSION = 'property';
+
     public function __construct(
         private ConfigurationHelper $configurationHelper, private PropertyListRepository $propertyListRepository,
         private PropertyRepository  $propertyRepository, private RequestStack $requestStack, private Security $security
@@ -138,131 +146,16 @@ readonly class PropertyHelper
         return ['blockers' => $this->propertyRepository->findDeletionBlockers($propertyId, $this->getLocaleId()), 'warnings' => $warnings];
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function getFilter(bool $defaultFilter = false): array
-    {
-        $default =
-            [
-                'owned'                  => null,
-                'wanted'                 => null,
-                'propertyTypeId'         => 0,
-                'businessId'             => 0,
-                'propertyAreaId'         => 0,
-                'propertyLocationId'     => 0,
-                'titleUpdateId'          => 0,
-                'capacityVehicles'       => null,
-                'capacityBicycles'       => null,
-                'propertyAcquisitionIds' => [],
-                'search'                 => '',
-                'page'                   => 1,
-                'order'                  => ['property-name' => 'ASC']
-            ];
-        $filter  = $this->requestStack->getSession()->get('property');
 
-        return $defaultFilter || !$filter || array_diff_key($default, $filter) ? $default : $this->keepPageInRange($filter);
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterBusinessIds(array $filter): array|int
-    {
-        return $this->propertyListRepository->findFilterBusinessIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterCapacityBicycles(array $filter): array|int
-    {
-        return $this->propertyListRepository->findFilterCapacityBicycles($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterCapacityVehicles(array $filter): array|int
-    {
-        return $this->propertyListRepository->findFilterCapacityVehicles($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function getFilterOwneds(array $filter): array
-    {
-        return $this->propertyListRepository->findFilterOwneds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterPropertyAcquisitionIds(array $filter): array|int
-    {
-        return $this->propertyListRepository->findFilterPropertyAcquisitionIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterPropertyAreaIds(array $filter): array|int
-    {
-        return $this->propertyListRepository->findFilterPropertyAreaIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterPropertyLocationIds(array $filter): array|int
-    {
-        return $this->propertyListRepository->findFilterPropertyLocationIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterPropertyTypeIds(array $filter): array|int
-    {
-        return $this->propertyListRepository->findFilterPropertyTypeIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterTitleUpdateIds(array $filter): array|int
-    {
-        return $this->propertyListRepository->findFilterTitleUpdateIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function getFilterWanteds(array $filter): array
-    {
-        return $this->propertyListRepository->findFilterWanteds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
     /**
      * @param array<string, mixed> $filter
@@ -272,23 +165,14 @@ readonly class PropertyHelper
     public function getParameters(array $filter): array
     {
         return [
-            'filter'                       => $filter,
-            'filterBusinessIds'            => $this->getFilterBusinessIds($filter),
-            'filterCapacityBicycles'       => $this->getFilterCapacityBicycles($filter),
-            'filterCapacityVehicles'       => $this->getFilterCapacityVehicles($filter),
-            'filterOwneds'                 => $this->getFilterOwneds($filter),
-            'filterPropertyAcquisitionIds' => $this->getFilterPropertyAcquisitionIds($filter),
-            'filterPropertyAreaIds'        => $this->getFilterPropertyAreaIds($filter),
-            'filterPropertyLocationIds'    => $this->getFilterPropertyLocationIds($filter),
-            'filterPropertyTypeIds'        => $this->getFilterPropertyTypeIds($filter),
-            'filterWanteds'                => $this->getFilterWanteds($filter),
-            'filterTitleUpdateIds'         => $this->getFilterTitleUpdateIds($filter),
-            'properties'                   => $this->getProperties($filter),
-            'summary'                      => $this->security->isGranted(Property::PERMISSION_PROPERTY_OWN) ? $this->getSummary($filter) : null,
-            'sumVehiclesPrices'            => $this->configurationHelper->formatNumber(
+            'filter'            => $filter,
+            ...$this->propertyListRepository->findFilters($filter, $this->getUserId(), $this->getLocaleId()),
+            'properties'        => $this->getProperties($filter),
+            'summary'           => $this->security->isGranted(Property::PERMISSION_PROPERTY_OWN) ? $this->getSummary($filter) : null,
+            'sumVehiclesPrices' => $this->configurationHelper->formatNumber(
                 $this->propertyListRepository->sumColumn($filter, $this->getUserId(), $this->getLocaleId(), 'vehicles_price')
             ),
-            'totalNames'                   => $this->getTotalNames()
+            'totalNames'        => $this->getTotalNames()
         ];
     }
 
@@ -393,6 +277,14 @@ readonly class PropertyHelper
         if (!$owned) {
             $this->propertyRepository->releaseSubproperties($propertyId, $this->getUserId());
         }
+    }
+
+    /**
+     * @return AbstractListRepository<Property>
+     */
+    private function getListRepository(): AbstractListRepository
+    {
+        return $this->propertyListRepository;
     }
 
     private function getLocaleId(): int

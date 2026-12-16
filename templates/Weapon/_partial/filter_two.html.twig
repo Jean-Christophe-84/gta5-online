@@ -1,10 +1,10 @@
 <div class="filter" style="--filter-grow: 55;">
     <label class="form-label" for="filterSearch">{{ 'search'|translateLocale|mbUcfirst }} ({{ 'independent_of_other_filters'|translateLocale }})</label>
-    <input type="search" id="filterSearch" value="{{ filter.search }}" class="form-input" />
+    <input type="search" id="filterSearch" data-filter="search" value="{{ filter.search }}" class="form-input" />
 </div>
 <div class="filter filter--paired filter--exclude">
     <label class="form-label" for="filterNotWeaponClassIds">{{ 'to_be_removed'|translateLocale|mbUcfirst|colon }} {{ 'classes'|translateLocale }} ({{ filterNotWeaponClassIds|length }})</label>
-    <select id="filterNotWeaponClassIds" multiple data-multi-select>
+    <select id="filterNotWeaponClassIds" data-filter="notWeaponClassIds" multiple data-multi-select>
         <option value="0">{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
         {% for filterNotWeaponClassId in filterNotWeaponClassIds %}
             <option value="{{ filterNotWeaponClassId.id }}"
@@ -16,7 +16,7 @@
     <label class="form-label" for="filterNotWeaponAcquisitionIds">
         {{ 'to_be_removed'|translateLocale|mbUcfirst|colon }} {{ 'acquisitions'|translateLocale }} ({{ filterNotWeaponAcquisitionIds|length }})
     </label>
-    <select id="filterNotWeaponAcquisitionIds" multiple data-multi-select>
+    <select id="filterNotWeaponAcquisitionIds" data-filter="notWeaponAcquisitionIds" multiple data-multi-select>
         {% if filterNotWeaponAcquisitionIds is not empty %}
             {% for filterNotWeaponAcquisitionId in filterNotWeaponAcquisitionIds %}
                 <option value="{{ filterNotWeaponAcquisitionId.id }}"

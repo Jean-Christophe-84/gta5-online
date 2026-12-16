@@ -7,35 +7,10 @@ if (propertyConfig.backgroundJob) {
 tippy(document.getElementById('addProperty'), {content: propertyConfig.labels.add});
 tippy(document.getElementById('removeAllFilters'), {content: propertyConfig.labels.removeAllFilters});
 
-let filterOwned;
-let filterWanted;
-let filterPropertyTypeId;
-let filterBusinessId;
-let filterPropertyAreaId;
-let filterPropertyLocationId;
-let filterTitleUpdateId;
-let filterCapacityVehicles;
-let filterCapacityBicycles;
-let filterPropertyAcquisitionIds;
-let filterSearch;
-let reloadTimerId;
-
 function removeAllFilters() {
     showLoader();
 
-    fetch(propertyConfig.urls.filter
-        + '?owned=null'
-        + '&wanted=null'
-        + '&propertyTypeId=0'
-        + '&businessId=0'
-        + '&propertyAreaId=0'
-        + '&propertyLocationId=0'
-        + '&titleUpdateId=0'
-        + '&capacityVehicles=null'
-        + '&capacityBicycles=null'
-        + '&search='
-        + '&page=' + propertyConfig.page
-    )
+    fetch(propertyConfig.urls.filter + '?page=' + propertyConfig.page)
     .then(response => response.json())
     .then(data => {
         refreshList(data);
@@ -54,30 +29,7 @@ function removeAllFilters() {
 function reloadFilter(urlOrder = '', page = null) {
     showLoader();
 
-    let urlPropertyAcquisitionIds = '';
-    let urlPage                   = (page !== null) ? '&page=' + page : '&page=' + propertyConfig.page;
-
-    if (filterPropertyAcquisitionIds) {
-        filterPropertyAcquisitionIds.tomselect.items.forEach(propertyAcquisitionId => {
-            urlPropertyAcquisitionIds += '&propertyAcquisitionIds[]=' + propertyAcquisitionId;
-        });
-    }
-
-    fetch(propertyConfig.urls.filter
-        + '?owned=' + filterOwned.value
-        + '&wanted=' + filterWanted.value
-        + '&propertyTypeId=' + filterPropertyTypeId.value
-        + '&businessId=' + filterBusinessId.value
-        + '&propertyAreaId=' + filterPropertyAreaId.value
-        + '&propertyLocationId=' + filterPropertyLocationId.value
-        + '&titleUpdateId=' + filterTitleUpdateId.value
-        + '&capacityVehicles=' + filterCapacityVehicles.value
-        + '&capacityBicycles=' + filterCapacityBicycles.value
-        + urlPropertyAcquisitionIds
-        + '&search=' + encodeURIComponent(filterSearch.value)
-        + urlPage
-        + urlOrder
-    )
+    fetch(propertyConfig.urls.filter + '?' + getFilterQuery() + '&page=' + (page !== null ? page : propertyConfig.page) + urlOrder)
     .then(response => response.json())
     .then(data => {
         refreshList(data);
@@ -97,70 +49,7 @@ checkFilter();
 checkProperties(propertyConfig.properties);
 
 function checkFilter() {
-    filterOwned                  = document.getElementById('filterOwned');
-    filterWanted                 = document.getElementById('filterWanted');
-    filterPropertyTypeId         = document.getElementById('filterPropertyTypeId');
-    filterBusinessId             = document.getElementById('filterBusinessId');
-    filterPropertyAreaId         = document.getElementById('filterPropertyAreaId');
-    filterPropertyLocationId     = document.getElementById('filterPropertyLocationId');
-    filterTitleUpdateId          = document.getElementById('filterTitleUpdateId');
-    filterCapacityVehicles       = document.getElementById('filterCapacityVehicles');
-    filterCapacityBicycles       = document.getElementById('filterCapacityBicycles');
-    filterPropertyAcquisitionIds = document.getElementById('filterPropertyAcquisitionIds');
-    filterSearch                 = document.getElementById('filterSearch');
-    reloadTimerId                = null;
-
-    if (propertyConfig.canOwn) {
-        new TomSelect("#filterOwned", {maxOptions: null});
-        new TomSelect("#filterWanted", {maxOptions: null});
-    }
-    new TomSelect("#filterPropertyTypeId", {maxOptions: null});
-    new TomSelect("#filterBusinessId", {maxOptions: null});
-    new TomSelect("#filterPropertyAreaId", {maxOptions: null});
-    new TomSelect("#filterPropertyLocationId", {maxOptions: null});
-    new TomSelect("#filterTitleUpdateId", {maxOptions: null});
-    new TomSelect("#filterCapacityVehicles", {maxOptions: null});
-    new TomSelect("#filterCapacityBicycles", {maxOptions: null});
-    new TomSelect("#filterPropertyAcquisitionIds", {maxOptions: null, plugins: ['remove_button']});
-
-    if (propertyConfig.canOwn) {
-        filterOwned.addEventListener('change', () => {
-            reloadFilter();
-        });
-        filterWanted.addEventListener('change', () => {
-            reloadFilter();
-        });
-    }
-    filterPropertyTypeId.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterBusinessId.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterPropertyAreaId.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterPropertyLocationId.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterTitleUpdateId.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterCapacityVehicles.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterCapacityBicycles.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterPropertyAcquisitionIds.addEventListener('change', () => {
-        reloadFilter();
-    });
-    filterSearch.addEventListener("input", () => {
-        clearTimeout(reloadTimerId);
-        reloadTimerId = setTimeout(() => {
-            reloadFilter();
-        }, 500);
-    });
+    initListFilters(() => reloadFilter());
 }
 
 function checkProperties(properties) {

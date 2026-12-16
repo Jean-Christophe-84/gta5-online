@@ -295,6 +295,54 @@ document.addEventListener('click', (event) => {
     }
 }, true);
 
+function getFilterQuery() {
+    const parameters = new URLSearchParams();
+
+    document.querySelectorAll('[data-filter]').forEach(element => {
+        const key = element.getAttribute('data-filter');
+
+        if (element.multiple) {
+            Array.from(element.selectedOptions).forEach(option => parameters.append(key + '[]', option.value));
+        } else {
+            parameters.append(key, element.value);
+        }
+    });
+
+    return parameters.toString();
+}
+
+function initListFilters(reload) {
+    let reloadTimerId;
+
+    document.querySelectorAll('[data-filter]').forEach(element => {
+        if (element.type === 'hidden') {
+            return;
+        }
+
+        if (element.type === 'search') {
+            element.addEventListener('input', () => {
+                clearTimeout(reloadTimerId);
+                reloadTimerId = setTimeout(reload, 500);
+            });
+
+            return;
+        }
+
+        const options = {maxOptions: null};
+
+        if (element.multiple) {
+            options.plugins = ['remove_button'];
+        }
+
+        if (element.hasAttribute('data-filter-search')) {
+            Object.assign(options, {labelField: 'text', searchField: ['text', 'search'], valueField: 'value'});
+        }
+
+        new TomSelect(element, options);
+        element.addEventListener('change', () => reload());
+    });
+}
+
 function refreshList(data) {
     const blocks = {
         'div.include.filters:not(.filters_two)': data.filter,

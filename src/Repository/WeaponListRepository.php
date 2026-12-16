@@ -3,17 +3,115 @@
 namespace App\Repository;
 
 use App\Entity\Weapon;
+use App\Enum\FilterType;
 use App\Service\OrderByBuilder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\DBAL\Statement;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends AbstractRepository<Weapon>
+ * @extends AbstractListRepository<Weapon>
  */
-class WeaponListRepository extends AbstractRepository
+class WeaponListRepository extends AbstractListRepository
 {
-    private const string FROM = '
+    protected const string COUNT = 'COUNT(DISTINCT weapon.id) AS numberWeapons';
+
+    protected const string ENTITY = 'weapon';
+
+    protected const array FILTERS = [
+        'evolution'               => [
+            'conditions' => [
+                Weapon::FILTER_EVOLUTION_YES             => 'weapon.evolution = 1',
+                Weapon::FILTER_EVOLUTION_YES_WITH_OTHERS => 'weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)',
+                Weapon::FILTER_EVOLUTION_NO_WITH_OTHERS  => 'weapon.evolution = 0',
+                Weapon::FILTER_EVOLUTION_NO              => 'weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)'
+            ],
+            'type'       => FilterType::Choice
+        ],
+        'notWeaponAcquisitionIds' => [
+            'column'  => 'weapon_weapon_acquisition.weapon_acquisition_id',
+            'counter' => [
+                'group'   => 'weapon_acquisition.id',
+                'notNull' => 'weapon_acquisition.id',
+                'order'   => 'weapon_acquisition_locale.name',
+                'select'  => 'weapon_acquisition_locale.name, weapon_acquisition.id'
+            ],
+            'exists'  => ['weapon_weapon_acquisition', 'weapon_acquisition_id'],
+            'type'    => FilterType::Exclude
+        ],
+        'notWeaponClassIds'       => [
+            'column'  => 'weapon_class.id',
+            'counter' => [
+                'group'   => 'weapon_class.id',
+                'notNull' => 'weapon_class.id',
+                'order'   => 'weapon_class.position',
+                'select'  => 'weapon_class_locale.name, weapon_class.id'
+            ],
+            'exists'  => ['weapon_weapon_class', 'weapon_class_id'],
+            'type'    => FilterType::Exclude
+        ],
+        'owned'                   => [
+            'column'  => 'weapon_user.owned',
+            'counter' => [
+                'group'  => 'weapon_user.owned',
+                'order'  => 'weapon_user.owned',
+                'select' => 'weapon_user.owned'
+            ],
+            'type'    => FilterType::Flag
+        ],
+        'titleUpdateId'           => [
+            'column'  => 'title_update.id',
+            'counter' => [
+                'group'   => 'title_update.id',
+                'notNull' => 'title_update.id',
+                'order'   => 'title_update.name',
+                'select'  => 'title_update.name, title_update.id'
+            ],
+            'type'    => FilterType::Id
+        ],
+        'weaponAcquisitionIds'    => [
+            'column'  => 'weapon_weapon_acquisition.weapon_acquisition_id',
+            'counter' => [
+                'group'   => 'weapon_acquisition.id',
+                'notNull' => 'weapon_acquisition.id',
+                'order'   => 'weapon_acquisition_locale.name',
+                'select'  => 'weapon_acquisition_locale.name, weapon_acquisition.id'
+            ],
+            'search'  => 'weapon_weapon_acquisition_search.weapon_acquisition_id',
+            'type'    => FilterType::Ids
+        ],
+        'weaponClassIds'          => [
+            'column'  => 'weapon_class.id',
+            'counter' => [
+                'group'   => 'weapon_class.id',
+                'notNull' => 'weapon_class.id',
+                'order'   => 'weapon_class.position',
+                'select'  => 'weapon_class_locale.name, weapon_class.id'
+            ],
+            'search'  => 'weapon_class_search.id',
+            'type'    => FilterType::Ids
+        ],
+        'weaponManufacturerId'    => [
+            'column'  => 'weapon_manufacturer.id',
+            'counter' => [
+                'group'   => 'weapon_manufacturer.id',
+                'notNull' => 'weapon_manufacturer.id',
+                'order'   => 'weapon_manufacturer.name',
+                'select'  => 'weapon_manufacturer.name, weapon_manufacturer.id'
+            ],
+            'type'    => FilterType::Id
+        ],
+        'weaponTwo'               => [
+            'conditions' => [
+                Weapon::FILTER_WEAPON_TWO_YES             => 'weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)',
+                Weapon::FILTER_WEAPON_TWO_YES_WITH_OTHERS => '(weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) OR weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon))',
+                Weapon::FILTER_WEAPON_TWO_NO_WITH_OTHERS  => 'weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)',
+                Weapon::FILTER_WEAPON_TWO_NO              => 'weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) AND weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)'
+            ],
+            'type'       => FilterType::Choice
+        ]
+    ];
+
+    protected const string FROM = '
         FROM weapon
         LEFT JOIN weapon_user ON weapon.id = weapon_user.weapon_id AND weapon_user.user_id = :userId
         LEFT JOIN weapon_manufacturer ON weapon_manufacturer.id = weapon.weapon_manufacturer_id
@@ -46,228 +144,14 @@ class WeaponListRepository extends AbstractRepository
         return (int)$this->fetchList($filter, $userId, $localeId, 0, 'id', '');
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @throws DoctrineDBALException
-     */
-    public function findFilterEvolutions(array $filter, int $evolution, int $userId, int $localeId): int
-    {
-        $query = "
-            SELECT COUNT(DISTINCT weapon.id) AS numberWeapons
-            " . self::FROM . "
-        ";
 
-        switch ($evolution) {
-            case Weapon::FILTER_EVOLUTION_YES:
-                $query .= " WHERE weapon.evolution = 1";
-                break;
-            case Weapon::FILTER_EVOLUTION_YES_WITH_OTHERS:
-                $query .= " WHERE weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)";
-                break;
-            case Weapon::FILTER_EVOLUTION_NO_WITH_OTHERS:
-                $query .= " WHERE weapon.evolution = 0";
-                break;
-            case Weapon::FILTER_EVOLUTION_NO:
-                $query .= " WHERE weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)";
-                break;
-        }
 
-        $query .= $this->getQuery($filter, 'Evolution');
 
-        $statement = $this->getConnection()->prepare($query);
 
-        $this->addValues($statement, $filter, 'Evolution', $userId, $localeId);
 
-        return $statement->executeQuery()->fetchOne();
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterNotWeaponAcquisitionIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT weapon_acquisition_locale.name, weapon_acquisition.id, COUNT(DISTINCT weapon.id) AS numberWeapons
-            " . self::FROM . "
-            WHERE weapon_acquisition.id IS NOT NULL
-        ";
 
-        $query .= $this->getQuery($filter, 'NotWeaponAcquisitionId') . " GROUP BY weapon_acquisition.id ORDER BY weapon_acquisition_locale.name";
 
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'NotWeaponAcquisitionId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterNotWeaponClassIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT weapon_class_locale.name, weapon_class.id, COUNT(DISTINCT weapon.id) AS numberWeapons
-            " . self::FROM . "
-            WHERE weapon_class.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'NotWeaponClassId') . " GROUP BY weapon_class.id ORDER BY weapon_class.position";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'NotWeaponClassId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function findFilterOwneds(array $filter, int $userId, int $localeId): array
-    {
-        $query = "
-            SELECT weapon_user.owned, COUNT(DISTINCT weapon.id) AS numberWeapons
-            " . self::FROM . "
-        ";
-
-        $query .= $this->getQuery($filter, 'Owned', true) . " GROUP BY weapon_user.owned ORDER BY weapon_user.owned";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'Owned', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterTitleUpdateIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT title_update.name, title_update.id, COUNT(DISTINCT weapon.id) AS numberWeapons
-            " . self::FROM . "
-            WHERE title_update.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'TitleUpdateId') . " GROUP BY title_update.id ORDER BY title_update.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'TitleUpdateId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterWeaponAcquisitionIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT weapon_acquisition_locale.name, weapon_acquisition.id, COUNT(DISTINCT weapon.id) AS numberWeapons
-            " . self::FROM . "
-            WHERE weapon_acquisition.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'AcquisitionId') . " GROUP BY weapon_acquisition.id ORDER BY weapon_acquisition_locale.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'AcquisitionId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterWeaponClassIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT weapon_class_locale.name, weapon_class.id, COUNT(DISTINCT weapon.id) AS numberWeapons
-            " . self::FROM . "
-            WHERE weapon_class.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'WeaponClassId') . " GROUP BY weapon_class.id ORDER BY weapon_class.position";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'WeaponClassId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterWeaponManufacturerIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT weapon_manufacturer.name, weapon_manufacturer.id, COUNT(DISTINCT weapon.id) AS numberWeapons
-            " . self::FROM . "
-            WHERE weapon_manufacturer.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'WeaponManufacturerId') . " GROUP BY weapon_manufacturer.id ORDER BY weapon_manufacturer.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'WeaponManufacturerId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @throws DoctrineDBALException
-     */
-    public function findFilterWeaponTwos(array $filter, int $weaponTwo, int $userId, int $localeId): int
-    {
-        $query = "
-            SELECT COUNT(DISTINCT weapon.id) AS numberWeapons
-            " . self::FROM . "
-        ";
-
-        switch ($weaponTwo) {
-            case Weapon::FILTER_WEAPON_TWO_YES:
-                $query .= " WHERE weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)";
-                break;
-            case Weapon::FILTER_WEAPON_TWO_YES_WITH_OTHERS:
-                $query .= " WHERE (weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) OR weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon))";
-                break;
-            case Weapon::FILTER_WEAPON_TWO_NO_WITH_OTHERS:
-                $query .= " WHERE weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)";
-                break;
-            case Weapon::FILTER_WEAPON_TWO_NO:
-                $query .= " WHERE weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) AND weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)";
-                break;
-        }
-
-        $query .= $this->getQuery($filter, 'WeaponTwo');
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'WeaponTwo', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchOne();
-    }
 
     /**
      * @param array<string, mixed> $filter
@@ -289,51 +173,6 @@ class WeaponListRepository extends AbstractRepository
         return $this->fetchList($filter, $userId, $localeId, 0, '', 'summary');
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @throws DoctrineDBALException
-     */
-    private function addValues(Statement $statement, array $filter, string $type, int $userId, int $localeId): void
-    {
-        $statement->bindValue('userId', $userId);
-        $statement->bindValue('localeId', $localeId);
-
-        if ($type !== 'WeaponManufacturerId' && $filter['weaponManufacturerId'] !== 0) {
-            $statement->bindValue('weaponManufacturerId', $filter['weaponManufacturerId']);
-        }
-
-        if ($type !== 'TitleUpdateId' && $filter['titleUpdateId'] !== 0) {
-            $statement->bindValue('titleUpdateId', $filter['titleUpdateId']);
-        }
-
-        if ($type !== 'Owned' && $filter['owned'] !== null) {
-            $statement->bindValue('owned', $filter['owned']);
-        }
-
-        if ($type !== 'WeaponClassId' && !empty($filter['weaponClassIds'])) {
-            foreach ($filter['weaponClassIds'] as $key => $weaponClassId) {
-                $statement->bindValue('weaponClassId_' . $key, $weaponClassId);
-            }
-        }
-
-        if ($type !== 'WeaponAcquisitionId' && !empty($filter['weaponAcquisitionIds'])) {
-            foreach ($filter['weaponAcquisitionIds'] as $key => $weaponAcquisitionId) {
-                $statement->bindValue('weaponAcquisitionId_' . $key, $weaponAcquisitionId);
-            }
-        }
-
-        if ($type !== 'NotWeaponClassId' && !empty($filter['notWeaponClassIds'])) {
-            foreach ($filter['notWeaponClassIds'] as $key => $notWeaponClassId) {
-                $statement->bindValue('notWeaponClassId_' . $key, $notWeaponClassId);
-            }
-        }
-
-        if ($type !== 'NotWeaponAcquisitionId' && !empty($filter['notWeaponAcquisitionIds'])) {
-            foreach ($filter['notWeaponAcquisitionIds'] as $key => $notWeaponAcquisitionId) {
-                $statement->bindValue('notWeaponAcquisitionId_' . $key, $notWeaponAcquisitionId);
-            }
-        }
-    }
 
     /**
      * @param array<string, mixed> $filter
@@ -523,113 +362,16 @@ class WeaponListRepository extends AbstractRepository
             $hasValues = true;
         }
 
-        if (!empty($filter['weaponClassIds'])) {
-            foreach ($filter['weaponClassIds'] as $key => $weaponClassId) {
-                if ($key) {
-                    $query .= " OR weapon_class_search.id = :weaponClassId_" . $key;
-                } else {
-                    if ($hasValues) {
-                        $query .= " AND (weapon_class_search.id = :weaponClassId_" . $key;
-                    } else {
-                        $query .= " WHERE (weapon_class_search.id = :weaponClassId_" . $key;
-                    }
-                }
-            }
-
-            $query     .= ")";
-            $hasValues = true;
-        }
-
-        if (!empty($filter['weaponAcquisitionIds'])) {
-            foreach ($filter['weaponAcquisitionIds'] as $key => $weaponAcquisitionId) {
-                if ($key) {
-                    $query .= " OR weapon_weapon_acquisition_search.weapon_acquisition_id = :weaponAcquisitionId_" . $key;
-                } else {
-                    if ($hasValues) {
-                        $query .= " AND (weapon_weapon_acquisition_search.weapon_acquisition_id = :weaponAcquisitionId_" . $key;
-                    } else {
-                        $query .= " WHERE (weapon_weapon_acquisition_search.weapon_acquisition_id = :weaponAcquisitionId_" . $key;
-                    }
-                }
-            }
-
-            $query .= ")";
-        }
+        $query .= $this->getSearchConditions($filter, $hasValues);
 
         $query .= ")";
 
-        if ($filter['weaponManufacturerId'] !== 0) {
-            $query .= " AND weapon_manufacturer.id = :weaponManufacturerId";
-        }
-
-        if ($filter['titleUpdateId'] !== 0) {
-            $query .= " AND title_update.id = :titleUpdateId";
-        }
+        $query .= $this->getListConditions($filter, ['owned']);
 
         if ($sum !== '' && $sum !== 'summary') {
             $query .= " AND weapon_user.owned = 1";
         } elseif ($filter['owned'] !== null) {
             $query .= " AND weapon_user.owned = :owned";
-        }
-
-        if ($filter['weaponTwo'] !== 0) {
-            switch ($filter['weaponTwo']) {
-                case Weapon::FILTER_WEAPON_TWO_YES:
-                    $query .= " AND weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)";
-                    break;
-                case Weapon::FILTER_WEAPON_TWO_YES_WITH_OTHERS:
-                    $query .= " AND (weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) OR weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon))";
-                    break;
-                case Weapon::FILTER_WEAPON_TWO_NO_WITH_OTHERS:
-                    $query .= " AND weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)";
-                    break;
-                case Weapon::FILTER_WEAPON_TWO_NO:
-                    $query .= " AND weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) AND weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)";
-                    break;
-            }
-        }
-
-        if ($filter['evolution'] !== 0) {
-            switch ($filter['evolution']) {
-                case Weapon::FILTER_EVOLUTION_YES:
-                    $query .= " AND weapon.evolution = 1";
-                    break;
-                case Weapon::FILTER_EVOLUTION_YES_WITH_OTHERS:
-                    $query .= " AND weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)";
-                    break;
-                case Weapon::FILTER_EVOLUTION_NO_WITH_OTHERS:
-                    $query .= " AND weapon.evolution = 0";
-                    break;
-                case Weapon::FILTER_EVOLUTION_NO:
-                    $query .= " AND weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)";
-                    break;
-            }
-        }
-
-        if (!empty($filter['notWeaponClassIds'])) {
-            foreach ($filter['notWeaponClassIds'] as $key => $notWeaponClassId) {
-                $query .= "
-                    AND NOT EXISTS (
-                        SELECT 1
-                        FROM weapon_weapon_class weapon_weapon_class_not
-                        WHERE weapon_weapon_class_not.weapon_id = weapon.id
-                        AND weapon_weapon_class_not.weapon_class_id = :notWeaponClassId_" . $key . "
-                    )
-                ";
-            }
-        }
-
-        if (!empty($filter['notWeaponAcquisitionIds'])) {
-            foreach ($filter['notWeaponAcquisitionIds'] as $key => $notWeaponAcquisitionId) {
-                $query .= "
-                    AND NOT EXISTS (
-                        SELECT 1
-                        FROM weapon_weapon_acquisition weapon_weapon_acquisition_not
-                        WHERE weapon_weapon_acquisition_not.weapon_id = weapon.id
-                        AND weapon_weapon_acquisition_not.weapon_acquisition_id = :notWeaponAcquisitionId_" . $key . "
-                    )
-                ";
-            }
         }
 
         $query .= $count !== '' || $sum !== '' ? "" : " GROUP BY weapon.id";
@@ -668,44 +410,14 @@ class WeaponListRepository extends AbstractRepository
         $statement->bindValue('userId', $userId);
         $statement->bindValue('localeId', $localeId);
 
-        if ($filter['weaponManufacturerId'] !== 0) {
-            $statement->bindValue('weaponManufacturerId', $filter['weaponManufacturerId']);
-        }
-
-        if ($filter['titleUpdateId'] !== 0) {
-            $statement->bindValue('titleUpdateId', $filter['titleUpdateId']);
-        }
+        $this->bindFilterValues($statement, $filter, ['owned']);
 
         if (($sum === '' || $sum === 'summary') && $filter['owned'] !== null) {
             $statement->bindValue('owned', $filter['owned']);
         }
 
-        if (!empty($filter['weaponClassIds'])) {
-            foreach ($filter['weaponClassIds'] as $key => $weaponClassId) {
-                $statement->bindValue('weaponClassId_' . $key, $weaponClassId);
-            }
-        }
-
-        if (!empty($filter['weaponAcquisitionIds'])) {
-            foreach ($filter['weaponAcquisitionIds'] as $key => $weaponAcquisitionId) {
-                $statement->bindValue('weaponAcquisitionId_' . $key, $weaponAcquisitionId);
-            }
-        }
-
         foreach ($values as $key => $value) {
             $statement->bindValue('search_' . $key, '%' . $value . '%');
-        }
-
-        if (!empty($filter['notWeaponClassIds'])) {
-            foreach ($filter['notWeaponClassIds'] as $key => $notWeaponClassId) {
-                $statement->bindValue('notWeaponClassId_' . $key, $notWeaponClassId);
-            }
-        }
-
-        if (!empty($filter['notWeaponAcquisitionIds'])) {
-            foreach ($filter['notWeaponAcquisitionIds'] as $key => $notWeaponAcquisitionId) {
-                $statement->bindValue('notWeaponAcquisitionId_' . $key, $notWeaponAcquisitionId);
-            }
         }
 
         if ($count !== '') {
@@ -723,75 +435,4 @@ class WeaponListRepository extends AbstractRepository
         return $statement->executeQuery()->fetchAllAssociative();
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     */
-    private function getQuery(array $filter, string $type, bool $verifyValues = false): string
-    {
-        $conditions = [];
-
-        if ($type !== 'WeaponManufacturerId' && $filter['weaponManufacturerId'] !== 0) {
-            $conditions[] = "weapon_manufacturer.id = :weaponManufacturerId";
-        }
-
-        if ($type !== 'TitleUpdateId' && $filter['titleUpdateId'] !== 0) {
-            $conditions[] = "title_update.id = :titleUpdateId";
-        }
-
-        if ($type !== 'Owned' && $filter['owned'] !== null) {
-            $conditions[] = "weapon_user.owned = :owned";
-        }
-
-        if ($type !== 'WeaponClassId' && !empty($filter['weaponClassIds'])) {
-            $conditions[] = '(' . implode(' OR ', array_map(
-                fn(int|string $key): string => "weapon_class.id = :weaponClassId_" . $key,
-                array_keys($filter['weaponClassIds'])
-            )) . ')';
-        }
-
-        if ($type !== 'WeaponAcquisitionId' && !empty($filter['weaponAcquisitionIds'])) {
-            $conditions[] = '(' . implode(' OR ', array_map(
-                fn(int|string $key): string => "weapon_weapon_acquisition.weapon_acquisition_id = :weaponAcquisitionId_" . $key,
-                array_keys($filter['weaponAcquisitionIds'])
-            )) . ')';
-        }
-
-        if ($type !== 'WeaponTwo' && $filter['weaponTwo'] !== 0) {
-            $conditions[] = match ($filter['weaponTwo']) {
-                Weapon::FILTER_WEAPON_TWO_YES             => "weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)",
-                Weapon::FILTER_WEAPON_TWO_YES_WITH_OTHERS => "(weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) OR weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon))",
-                Weapon::FILTER_WEAPON_TWO_NO_WITH_OTHERS  => "weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)",
-                Weapon::FILTER_WEAPON_TWO_NO              => "weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) AND weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)",
-                default                                   => '1 = 1'
-            };
-        }
-
-        if ($type !== 'Evolution' && $filter['evolution'] !== 0) {
-            $conditions[] = match ($filter['evolution']) {
-                Weapon::FILTER_EVOLUTION_YES             => "weapon.evolution = 1",
-                Weapon::FILTER_EVOLUTION_YES_WITH_OTHERS => "weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)",
-                Weapon::FILTER_EVOLUTION_NO_WITH_OTHERS  => "weapon.evolution = 0",
-                Weapon::FILTER_EVOLUTION_NO              => "weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)",
-                default                                  => '1 = 1'
-            };
-        }
-
-        if ($type !== 'NotWeaponClassId' && !empty($filter['notWeaponClassIds'])) {
-            foreach (array_keys($filter['notWeaponClassIds']) as $key) {
-                $conditions[] = "weapon_class.id <> :notWeaponClassId_" . $key;
-            }
-        }
-
-        if ($type !== 'NotWeaponAcquisitionId' && !empty($filter['notWeaponAcquisitionIds'])) {
-            foreach (array_keys($filter['notWeaponAcquisitionIds']) as $key) {
-                $conditions[] = "weapon_weapon_acquisition.weapon_acquisition_id <> :notWeaponAcquisitionId_" . $key;
-            }
-        }
-
-        if ($conditions === []) {
-            return '';
-        }
-
-        return ($verifyValues ? ' WHERE ' : ' AND ') . implode(' AND ', $conditions);
-    }
 }

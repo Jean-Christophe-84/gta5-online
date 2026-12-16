@@ -3,17 +3,123 @@
 namespace App\Repository;
 
 use App\Entity\Property;
+use App\Enum\FilterType;
 use App\Service\OrderByBuilder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\DBAL\Statement;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends AbstractRepository<Property>
+ * @extends AbstractListRepository<Property>
  */
-class PropertyListRepository extends AbstractRepository
+class PropertyListRepository extends AbstractListRepository
 {
-    private const string FROM = '
+    protected const string COUNT = 'COUNT(DISTINCT property.id) AS numberProperties';
+
+    protected const string ENTITY = 'property';
+
+    protected const array FILTERS = [
+        'businessId'             => [
+            'column'  => 'business.id',
+            'counter' => [
+                'group'   => 'business.id',
+                'notNull' => 'business.id',
+                'order'   => 'business_locale.name',
+                'select'  => 'business_locale.name, business.id'
+            ],
+            'type'    => FilterType::Id
+        ],
+        'capacityBicycles'       => [
+            'column'  => 'property.capacity_bicycles',
+            'counter' => [
+                'group'   => 'property.capacity_bicycles',
+                'notNull' => 'property.capacity_bicycles',
+                'order'   => 'property.capacity_bicycles',
+                'select'  => 'property.capacity_bicycles AS capacityBicycles'
+            ],
+            'type'    => FilterType::Number
+        ],
+        'capacityVehicles'       => [
+            'column'  => 'property.capacity_vehicles',
+            'counter' => [
+                'group'   => 'property.capacity_vehicles',
+                'notNull' => 'property.capacity_vehicles',
+                'order'   => 'property.capacity_vehicles',
+                'select'  => 'property.capacity_vehicles AS capacityVehicles'
+            ],
+            'type'    => FilterType::Number
+        ],
+        'owned'                  => [
+            'column'  => 'property_user.owned',
+            'counter' => [
+                'group'  => 'property_user.owned',
+                'order'  => 'property_user.owned',
+                'select' => 'property_user.owned'
+            ],
+            'type'    => FilterType::Flag
+        ],
+        'propertyAcquisitionIds' => [
+            'column'  => 'property_property_acquisition.property_acquisition_id',
+            'counter' => [
+                'group'   => 'property_acquisition.id',
+                'notNull' => 'property_acquisition.id',
+                'order'   => 'property_acquisition_locale.name',
+                'select'  => 'property_acquisition_locale.name, property_acquisition.id'
+            ],
+            'search'  => 'property_property_acquisition_search.property_acquisition_id',
+            'type'    => FilterType::Ids
+        ],
+        'propertyAreaId'         => [
+            'column'  => 'property_area.id',
+            'counter' => [
+                'group'   => 'property_area.id',
+                'notNull' => 'property_area.id',
+                'order'   => 'property_area.name',
+                'select'  => 'property_area.name, property_area.id'
+            ],
+            'type'    => FilterType::Id
+        ],
+        'propertyLocationId'     => [
+            'column'  => 'property_location.id',
+            'counter' => [
+                'group'   => 'property_location.id',
+                'notNull' => 'property_location.id',
+                'order'   => 'property_location.name',
+                'select'  => 'property_location.name, property_location.id'
+            ],
+            'type'    => FilterType::Id
+        ],
+        'propertyTypeId'         => [
+            'column'  => 'property_type.id',
+            'counter' => [
+                'group'   => 'property_type.id',
+                'notNull' => 'property_type.id',
+                'order'   => 'property_type_locale.name',
+                'select'  => 'property_type_locale.name, property_type.id'
+            ],
+            'type'    => FilterType::Id
+        ],
+        'titleUpdateId'          => [
+            'column'  => 'title_update.id',
+            'counter' => [
+                'group'   => 'title_update.id',
+                'notNull' => 'title_update.id',
+                'order'   => 'title_update.name',
+                'select'  => 'title_update.name, title_update.id'
+            ],
+            'type'    => FilterType::Id
+        ],
+        'wanted'                 => [
+            'column'  => 'property_user.wanted',
+            'counter' => [
+                'group'  => 'property_user.wanted',
+                'order'  => 'property_user.wanted',
+                'select' => 'property_user.wanted'
+            ],
+            'type'    => FilterType::Flag
+        ]
+    ];
+
+    protected const string FROM = '
         FROM property
         LEFT JOIN property_user ON property.id = property_user.property_id AND property_user.user_id = :userId
         LEFT JOIN property_type ON property_type.id = property.property_type_id
@@ -45,223 +151,15 @@ class PropertyListRepository extends AbstractRepository
         return (int)$this->fetchList($filter, $userId, $localeId, 0, true, '');
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterBusinessIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT business_locale.name, business.id, COUNT(DISTINCT property.id) AS numberProperties
-            " . self::FROM . "
-            WHERE business.id IS NOT NULL
-        ";
 
-        $query .= $this->getQuery($filter, 'BusinessId') . " GROUP BY business.id ORDER BY business_locale.name";
 
-        $statement = $this->getConnection()->prepare($query);
 
-        $this->addValues($statement, $filter, 'BusinessId', $userId, $localeId);
 
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterCapacityBicycles(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT property.capacity_bicycles AS capacityBicycles, COUNT(DISTINCT property.id) AS numberProperties
-            " . self::FROM . "
-            WHERE property.capacity_bicycles IS NOT NULL
-        ";
 
-        $query .= $this->getQuery($filter, 'CapacityBicycles') . " GROUP BY property.capacity_bicycles ORDER BY property.capacity_bicycles";
 
-        $statement = $this->getConnection()->prepare($query);
 
-        $this->addValues($statement, $filter, 'CapacityBicycles', $userId, $localeId);
 
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterCapacityVehicles(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT property.capacity_vehicles AS capacityVehicles, COUNT(DISTINCT property.id) AS numberProperties
-            " . self::FROM . "
-            WHERE property.capacity_vehicles IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'CapacityVehicles') . " GROUP BY property.capacity_vehicles ORDER BY property.capacity_vehicles";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'CapacityVehicles', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function findFilterOwneds(array $filter, int $userId, int $localeId): array
-    {
-        $query = "
-            SELECT property_user.owned, COUNT(DISTINCT property.id) AS numberProperties
-            " . self::FROM . "
-        ";
-
-        $query .= $this->getQuery($filter, 'Owned', true) . " GROUP BY property_user.owned ORDER BY property_user.owned";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'Owned', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterPropertyAcquisitionIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT property_acquisition_locale.name, property_acquisition.id, COUNT(DISTINCT property.id) AS numberProperties
-            " . self::FROM . "
-            WHERE property_acquisition.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'PropertyAcquisitionId') . " GROUP BY property_acquisition.id ORDER BY property_acquisition_locale.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'PropertyAcquisitionId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterPropertyAreaIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT property_area.name, property_area.id, COUNT(DISTINCT property.id) AS numberProperties
-            " . self::FROM . "
-            WHERE property_area.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'PropertyAreaId') . " GROUP BY property_area.id ORDER BY property_area.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'PropertyAreaId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterPropertyLocationIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT property_location.name, property_location.id, COUNT(DISTINCT property.id) AS numberProperties
-            " . self::FROM . "
-            WHERE property_location.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'PropertyLocationId') . " GROUP BY property_location.id ORDER BY property_location.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'PropertyLocationId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterPropertyTypeIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT property_type_locale.name, property_type.id, COUNT(DISTINCT property.id) AS numberProperties
-            " . self::FROM . "
-            WHERE property_type.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'PropertyTypeId') . " GROUP BY property_type.id ORDER BY property_type_locale.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'PropertyTypeId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterTitleUpdateIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT title_update.name, title_update.id, COUNT(DISTINCT property.id) AS numberProperties
-            " . self::FROM . "
-            WHERE title_update.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'TitleUpdateId') . " GROUP BY title_update.id ORDER BY title_update.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'TitleUpdateId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function findFilterWanteds(array $filter, int $userId, int $localeId): array
-    {
-        $query = "
-            SELECT property_user.wanted, COUNT(DISTINCT property.id) AS numberProperties
-            " . self::FROM . "
-        ";
-
-        $query .= $this->getQuery($filter, 'Wanted', true) . " GROUP BY property_user.wanted ORDER BY property_user.wanted";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'Wanted', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
 
     /**
      * @param array<string, mixed> $filter
@@ -292,57 +190,6 @@ class PropertyListRepository extends AbstractRepository
         return $this->fetchList($filter, $userId, $localeId, 0, false, $column);
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @throws DoctrineDBALException
-     */
-    private function addValues(Statement $statement, array $filter, string $type, int $userId, int $localeId): void
-    {
-        $statement->bindValue('userId', $userId);
-        $statement->bindValue('localeId', $localeId);
-
-        if ($type !== 'Owned' && $filter['owned'] !== null) {
-            $statement->bindValue('owned', $filter['owned']);
-        }
-
-        if ($type !== 'Wanted' && $filter['wanted'] !== null) {
-            $statement->bindValue('wanted', $filter['wanted']);
-        }
-
-        if ($type !== 'PropertyTypeId' && $filter['propertyTypeId'] !== 0) {
-            $statement->bindValue('propertyTypeId', $filter['propertyTypeId']);
-        }
-
-        if ($type !== 'BusinessId' && $filter['businessId'] !== 0) {
-            $statement->bindValue('businessId', $filter['businessId']);
-        }
-
-        if ($type !== 'PropertyAreaId' && $filter['propertyAreaId'] !== 0) {
-            $statement->bindValue('propertyAreaId', $filter['propertyAreaId']);
-        }
-
-        if ($type !== 'PropertyLocationId' && $filter['propertyLocationId'] !== 0) {
-            $statement->bindValue('propertyLocationId', $filter['propertyLocationId']);
-        }
-
-        if ($type !== 'TitleUpdateId' && $filter['titleUpdateId'] !== 0) {
-            $statement->bindValue('titleUpdateId', $filter['titleUpdateId']);
-        }
-
-        if ($type !== 'CapacityVehicles' && $filter['capacityVehicles'] !== null) {
-            $statement->bindValue('capacityVehicles', $filter['capacityVehicles']);
-        }
-
-        if ($type !== 'CapacityBicycles' && $filter['capacityBicycles'] !== null) {
-            $statement->bindValue('capacityBicycles', $filter['capacityBicycles']);
-        }
-
-        if ($type !== 'PropertyAcquisitionId' && !empty($filter['propertyAcquisitionIds'])) {
-            foreach ($filter['propertyAcquisitionIds'] as $key => $propertyAcquisitionId) {
-                $statement->bindValue('propertyAcquisitionId_' . $key, $propertyAcquisitionId);
-            }
-        }
-    }
 
     /**
      * @param array<string, mixed> $filter
@@ -727,21 +574,7 @@ class PropertyListRepository extends AbstractRepository
             $hasValues = true;
         }
 
-        if (!empty($filter['propertyAcquisitionIds'])) {
-            foreach ($filter['propertyAcquisitionIds'] as $key => $propertyAcquisitionId) {
-                if ($key) {
-                    $query .= " OR property_property_acquisition_search.property_acquisition_id = :propertyAcquisitionId_" . $key;
-                } else {
-                    if ($hasValues) {
-                        $query .= " AND (property_property_acquisition_search.property_acquisition_id = :propertyAcquisitionId_" . $key;
-                    } else {
-                        $query .= " WHERE (property_property_acquisition_search.property_acquisition_id = :propertyAcquisitionId_" . $key;
-                    }
-                }
-            }
-
-            $query .= ")";
-        }
+        $query .= $this->getSearchConditions($filter, $hasValues);
 
         $query .= ")";
 
@@ -751,37 +584,7 @@ class PropertyListRepository extends AbstractRepository
             $query .= " AND property_user.owned = :owned";
         }
 
-        if ($filter['wanted'] !== null) {
-            $query .= " AND property_user.wanted = :wanted";
-        }
-
-        if ($filter['propertyTypeId'] !== 0) {
-            $query .= " AND property_type.id = :propertyTypeId";
-        }
-
-        if ($filter['businessId'] !== 0) {
-            $query .= " AND business.id = :businessId";
-        }
-
-        if ($filter['propertyAreaId'] !== 0) {
-            $query .= " AND property_area.id = :propertyAreaId";
-        }
-
-        if ($filter['propertyLocationId'] !== 0) {
-            $query .= " AND property_location.id = :propertyLocationId";
-        }
-
-        if ($filter['titleUpdateId'] !== 0) {
-            $query .= " AND title_update.id = :titleUpdateId";
-        }
-
-        if ($filter['capacityVehicles'] !== null) {
-            $query .= " AND property.capacity_vehicles = :capacityVehicles";
-        }
-
-        if ($filter['capacityBicycles'] !== null) {
-            $query .= " AND property.capacity_bicycles = :capacityBicycles";
-        }
+        $query .= $this->getListConditions($filter, ['owned']);
 
         $query .= $count || $sum !== '' ? "" : " GROUP BY property.id";
 
@@ -809,43 +612,7 @@ class PropertyListRepository extends AbstractRepository
             $statement->bindValue('owned', $filter['owned']);
         }
 
-        if ($filter['wanted'] !== null) {
-            $statement->bindValue('wanted', $filter['wanted']);
-        }
-
-        if ($filter['propertyTypeId'] !== 0) {
-            $statement->bindValue('propertyTypeId', $filter['propertyTypeId']);
-        }
-
-        if ($filter['businessId'] !== 0) {
-            $statement->bindValue('businessId', $filter['businessId']);
-        }
-
-        if ($filter['propertyAreaId'] !== 0) {
-            $statement->bindValue('propertyAreaId', $filter['propertyAreaId']);
-        }
-
-        if ($filter['propertyLocationId'] !== 0) {
-            $statement->bindValue('propertyLocationId', $filter['propertyLocationId']);
-        }
-
-        if ($filter['titleUpdateId'] !== 0) {
-            $statement->bindValue('titleUpdateId', $filter['titleUpdateId']);
-        }
-
-        if ($filter['capacityVehicles'] !== null) {
-            $statement->bindValue('capacityVehicles', $filter['capacityVehicles']);
-        }
-
-        if ($filter['capacityBicycles'] !== null) {
-            $statement->bindValue('capacityBicycles', $filter['capacityBicycles']);
-        }
-
-        if (!empty($filter['propertyAcquisitionIds'])) {
-            foreach ($filter['propertyAcquisitionIds'] as $key => $propertyAcquisitionId) {
-                $statement->bindValue('propertyAcquisitionId_' . $key, $propertyAcquisitionId);
-            }
-        }
+        $this->bindFilterValues($statement, $filter, ['owned']);
 
         if ($count) {
             return $statement->executeQuery()->fetchAssociative()['count'] ?? 0;
@@ -862,60 +629,4 @@ class PropertyListRepository extends AbstractRepository
         return $statement->executeQuery()->fetchAllAssociative();
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     */
-    private function getQuery(array $filter, string $type, bool $verifyValues = false): string
-    {
-        $conditions = [];
-
-        if ($type !== 'Owned' && $filter['owned'] !== null) {
-            $conditions[] = "property_user.owned = :owned";
-        }
-
-        if ($type !== 'Wanted' && $filter['wanted'] !== null) {
-            $conditions[] = "property_user.wanted = :wanted";
-        }
-
-        if ($type !== 'PropertyTypeId' && $filter['propertyTypeId'] !== 0) {
-            $conditions[] = "property_type.id = :propertyTypeId";
-        }
-
-        if ($type !== 'BusinessId' && $filter['businessId'] !== 0) {
-            $conditions[] = "business.id = :businessId";
-        }
-
-        if ($type !== 'PropertyAreaId' && $filter['propertyAreaId'] !== 0) {
-            $conditions[] = "property_area.id = :propertyAreaId";
-        }
-
-        if ($type !== 'PropertyLocationId' && $filter['propertyLocationId'] !== 0) {
-            $conditions[] = "property_location.id = :propertyLocationId";
-        }
-
-        if ($type !== 'TitleUpdateId' && $filter['titleUpdateId'] !== 0) {
-            $conditions[] = "title_update.id = :titleUpdateId";
-        }
-
-        if ($type !== 'CapacityVehicles' && $filter['capacityVehicles'] !== null) {
-            $conditions[] = "property.capacity_vehicles = :capacityVehicles";
-        }
-
-        if ($type !== 'CapacityBicycles' && $filter['capacityBicycles'] !== null) {
-            $conditions[] = "property.capacity_bicycles = :capacityBicycles";
-        }
-
-        if ($type !== 'PropertyAcquisitionId' && !empty($filter['propertyAcquisitionIds'])) {
-            $conditions[] = '(' . implode(' OR ', array_map(
-                fn(int|string $key): string => "property_property_acquisition.property_acquisition_id = :propertyAcquisitionId_" . $key,
-                array_keys($filter['propertyAcquisitionIds'])
-            )) . ')';
-        }
-
-        if ($conditions === []) {
-            return '';
-        }
-
-        return ($verifyValues ? ' WHERE ' : ' AND ') . implode(' AND ', $conditions);
-    }
 }

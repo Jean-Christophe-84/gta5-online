@@ -3,17 +3,177 @@
 namespace App\Repository;
 
 use App\Entity\Vehicle;
+use App\Enum\FilterType;
 use App\Service\OrderByBuilder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\DBAL\Statement;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends AbstractRepository<Vehicle>
+ * @extends AbstractListRepository<Vehicle>
  */
-class VehicleListRepository extends AbstractRepository
+class VehicleListRepository extends AbstractListRepository
 {
-    private const string FROM = '
+    protected const string COUNT = 'COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles, COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles';
+
+    protected const string ENTITY = 'vehicle';
+
+    protected const array FILTERS = [
+        'evolution'                => [
+            'conditions' => [
+                Vehicle::FILTER_EVOLUTION_YES             => 'vehicle.evolution = 1',
+                Vehicle::FILTER_EVOLUTION_YES_WITH_OTHERS => 'vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)',
+                Vehicle::FILTER_EVOLUTION_NO_WITH_OTHERS  => 'vehicle.evolution = 0',
+                Vehicle::FILTER_EVOLUTION_NO              => 'vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)'
+            ],
+            'type'       => FilterType::Choice
+        ],
+        'notStorageLocationIds'    => [
+            'column'  => 'vehicle_storage_location.storage_location_id',
+            'counter' => [
+                'group'   => 'storage_location.id',
+                'notNull' => 'storage_location.id',
+                'order'   => 'storage_location_locale.name',
+                'select'  => 'storage_location_locale.name, storage_location.id'
+            ],
+            'exists'  => ['vehicle_storage_location', 'storage_location_id'],
+            'type'    => FilterType::Exclude
+        ],
+        'notVehicleAcquisitionIds' => [
+            'column'  => 'vehicle_vehicle_acquisition.vehicle_acquisition_id',
+            'counter' => [
+                'group'   => 'vehicle_acquisition.id',
+                'notNull' => 'vehicle_acquisition.id',
+                'order'   => 'vehicle_acquisition_locale.name',
+                'select'  => 'vehicle_acquisition_locale.name, vehicle_acquisition.id'
+            ],
+            'exists'  => ['vehicle_vehicle_acquisition', 'vehicle_acquisition_id'],
+            'type'    => FilterType::Exclude
+        ],
+        'notVehicleClassIds'       => [
+            'column'  => 'vehicle_class.id',
+            'counter' => [
+                'group'   => 'vehicle_class.id',
+                'notNull' => 'vehicle_class.id',
+                'order'   => 'vehicle_class_locale.name',
+                'select'  => 'vehicle_class_locale.name, vehicle_class.id'
+            ],
+            'exists'  => ['vehicle_vehicle_class', 'vehicle_class_id'],
+            'type'    => FilterType::Exclude
+        ],
+        'optimized'                => [
+            'column'  => 'vehicle.optimized',
+            'counter' => [
+                'group'  => 'vehicle.optimized',
+                'order'  => 'vehicle.optimized',
+                'select' => 'vehicle.optimized'
+            ],
+            'type'    => FilterType::Flag
+        ],
+        'owned'                    => [
+            'column'  => 'vehicle_user.owned',
+            'counter' => [
+                'group'  => 'vehicle_user.owned',
+                'order'  => 'vehicle_user.owned',
+                'select' => 'vehicle_user.owned'
+            ],
+            'type'    => FilterType::Flag
+        ],
+        'propertyId'               => [
+            'column' => 'vehicle_user.property_id',
+            'type'   => FilterType::Id
+        ],
+        'seats'                    => [
+            'column'  => 'vehicle.seats',
+            'counter' => [
+                'group'   => 'vehicle.seats',
+                'notNull' => 'vehicle.seats',
+                'order'   => 'vehicle.seats',
+                'select'  => 'vehicle.seats'
+            ],
+            'type'    => FilterType::Id
+        ],
+        'storageLocationIds'       => [
+            'column'  => 'vehicle_storage_location.storage_location_id',
+            'counter' => [
+                'group'   => 'storage_location.id',
+                'notNull' => 'storage_location.id',
+                'order'   => 'storage_location_locale.name',
+                'select'  => 'storage_location_locale.name, storage_location.id'
+            ],
+            'search'  => 'vehicle_storage_location_search.storage_location_id',
+            'type'    => FilterType::Ids
+        ],
+        'titleUpdateId'            => [
+            'column'  => 'title_update.id',
+            'counter' => [
+                'group'   => 'title_update.id',
+                'notNull' => 'title_update.id',
+                'order'   => 'title_update.name',
+                'select'  => 'title_update.name, title_update.id'
+            ],
+            'type'    => FilterType::Id
+        ],
+        'vehicleAcquisitionIds'    => [
+            'column'  => 'vehicle_vehicle_acquisition.vehicle_acquisition_id',
+            'counter' => [
+                'group'   => 'vehicle_acquisition.id',
+                'notNull' => 'vehicle_acquisition.id',
+                'order'   => 'vehicle_acquisition_locale.name',
+                'select'  => 'vehicle_acquisition_locale.name, vehicle_acquisition.id'
+            ],
+            'search'  => 'vehicle_vehicle_acquisition_search.vehicle_acquisition_id',
+            'type'    => FilterType::Ids
+        ],
+        'vehicleClassIds'          => [
+            'column'  => 'vehicle_class.id',
+            'counter' => [
+                'group'   => 'vehicle_class.id',
+                'notNull' => 'vehicle_class.id',
+                'order'   => 'vehicle_class_locale.name',
+                'select'  => 'vehicle_class_locale.name, vehicle_class.id'
+            ],
+            'search'  => 'vehicle_class_search.id',
+            'type'    => FilterType::Ids
+        ],
+        'vehicleManufacturerId'    => [
+            'column'  => 'vehicle_manufacturer.id',
+            'counter' => [
+                'group'   => 'vehicle_manufacturer.id',
+                'notNull' => 'vehicle_manufacturer.id',
+                'order'   => 'vehicle_manufacturer.name',
+                'select'  => 'vehicle_manufacturer.name, vehicle_manufacturer.real_name AS realName, vehicle_manufacturer.id'
+            ],
+            'type'    => FilterType::Id
+        ],
+        'vehicleTwo'               => [
+            'conditions' => [
+                Vehicle::FILTER_VEHICLE_TWO_YES             => 'vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)',
+                Vehicle::FILTER_VEHICLE_TWO_YES_WITH_OTHERS => '(vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) OR vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle))',
+                Vehicle::FILTER_VEHICLE_TWO_NO_WITH_OTHERS  => 'vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)',
+                Vehicle::FILTER_VEHICLE_TWO_NO              => 'vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) AND vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)'
+            ],
+            'type'       => FilterType::Choice
+        ],
+        'wantedProperty'           => [
+            'conditions' => [
+                0 => 'vehicle_user.wanted_property_id IS NULL',
+                1 => 'vehicle_user.wanted_property_id IS NOT NULL'
+            ],
+            'counter'    => [
+                'group'  => 'wantedProperty',
+                'order'  => 'wantedProperty',
+                'select' => 'IF(vehicle_user.wanted_property_id IS NOT NULL, 1, 0) AS wantedProperty'
+            ],
+            'parameter'  => 'filterWantedProperties',
+            'type'       => FilterType::Flag
+        ],
+        'wantedPropertyId'         => [
+            'column' => 'vehicle_user.wanted_property_id',
+            'type'   => FilterType::Id
+        ]
+    ];
+
+    protected const string FROM = '
         FROM vehicle
         LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
         LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
@@ -55,156 +215,11 @@ class VehicleListRepository extends AbstractRepository
         return (int)$this->fetchList($filter, $userId, $localeId, 0, 'id', '');
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return array<string, mixed>
-     * @throws DoctrineDBALException
-     */
-    public function findFilterEvolutions(array $filter, int $evolution, int $userId, int $localeId): array
-    {
-        $query = "
-            SELECT COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-        ";
 
-        switch ($evolution) {
-            case Vehicle::FILTER_EVOLUTION_YES:
-                $query .= " WHERE vehicle.evolution = 1";
-                break;
-            case Vehicle::FILTER_EVOLUTION_YES_WITH_OTHERS:
-                $query .= " WHERE vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)";
-                break;
-            case Vehicle::FILTER_EVOLUTION_NO_WITH_OTHERS:
-                $query .= " WHERE vehicle.evolution = 0";
-                break;
-            case Vehicle::FILTER_EVOLUTION_NO:
-                $query .= " WHERE vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)";
-                break;
-        }
 
-        $query .= $this->getQuery($filter, 'Evolution');
 
-        $statement = $this->getConnection()->prepare($query);
 
-        $this->addValues($statement, $filter, 'Evolution', $userId, $localeId);
 
-        return $statement->executeQuery()->fetchAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterNotStorageLocationIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT storage_location_locale.name, storage_location.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-            WHERE storage_location.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'NotStorageLocationId') . " GROUP BY storage_location.id ORDER BY storage_location_locale.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'NotStorageLocationId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterNotVehicleAcquisitionIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT vehicle_acquisition_locale.name, vehicle_acquisition.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-            WHERE vehicle_acquisition.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'NotVehicleAcquisitionId') . " GROUP BY vehicle_acquisition.id ORDER BY vehicle_acquisition_locale.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'NotVehicleAcquisitionId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterNotVehicleClassIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT vehicle_class_locale.name, vehicle_class.id, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-            WHERE vehicle_class.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'NotVehicleClassId') . " GROUP BY vehicle_class.id ORDER BY vehicle_class_locale.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'NotVehicleClassId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function findFilterOptimizeds(array $filter, int $userId, int $localeId): array
-    {
-        $query = "
-            SELECT vehicle.optimized, COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-        ";
-
-        $query .= $this->getQuery($filter, 'Optimized', true) . " GROUP BY vehicle.optimized ORDER BY vehicle.optimized";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'Optimized', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function findFilterOwneds(array $filter, int $userId, int $localeId): array
-    {
-        $query = "
-            SELECT vehicle_user.owned, COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-        ";
-
-        $query .= $this->getQuery($filter, 'Owned', true) . " GROUP BY vehicle_user.owned ORDER BY vehicle_user.owned";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'Owned', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
 
     /**
      * @param array<string, mixed> $filter
@@ -255,215 +270,22 @@ class VehicleListRepository extends AbstractRepository
             AND property.id NOT IN (SELECT DISTINCT(property_property.property_two_id) FROM property_property)
         ";
 
-        $query .= $this->getQuery($filter, 'PropertyId') . " GROUP BY property.id ORDER BY property.name";
+        $query .= $this->getQuery($filter, 'propertyId') . " GROUP BY property.id ORDER BY property.name";
 
         $statement = $this->getConnection()->prepare($query);
 
-        $this->addValues($statement, $filter, 'PropertyId', $userId, $localeId);
+        $this->addValues($statement, $filter, 'propertyId', $userId, $localeId);
 
         return $statement->executeQuery()->fetchAllAssociative();
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterSeats(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT vehicle.seats, COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-            WHERE vehicle.seats IS NOT NULL
-        ";
 
-        $query .= $this->getQuery($filter, 'Seat') . " GROUP BY vehicle.seats ORDER BY vehicle.seats";
 
-        $statement = $this->getConnection()->prepare($query);
 
-        $this->addValues($statement, $filter, 'Seat', $userId, $localeId);
 
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterStorageLocationIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT storage_location_locale.name, storage_location.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-            WHERE storage_location.id IS NOT NULL
-        ";
 
-        $query .= $this->getQuery($filter, 'StorageLocationId') . " GROUP BY storage_location.id ORDER BY storage_location_locale.name";
 
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'StorageLocationId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterTitleUpdateIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT title_update.name, title_update.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-            WHERE title_update.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'TitleUpdateId') . " GROUP BY title_update.id ORDER BY title_update.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'TitleUpdateId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterVehicleAcquisitionIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT vehicle_acquisition_locale.name, vehicle_acquisition.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-            WHERE vehicle_acquisition.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'AcquisitionId') . " GROUP BY vehicle_acquisition.id ORDER BY vehicle_acquisition_locale.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'AcquisitionId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterVehicleClassIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT vehicle_class_locale.name, vehicle_class.id, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-            WHERE vehicle_class.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'VehicleClassId') . " GROUP BY vehicle_class.id ORDER BY vehicle_class_locale.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'VehicleClassId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function findFilterVehicleManufacturerIds(array $filter, int $userId, int $localeId): array|int
-    {
-        $query = "
-            SELECT vehicle_manufacturer.name, vehicle_manufacturer.real_name AS realName, vehicle_manufacturer.id,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-            WHERE vehicle_manufacturer.id IS NOT NULL
-        ";
-
-        $query .= $this->getQuery($filter, 'VehicleManufacturerId') . " GROUP BY vehicle_manufacturer.id ORDER BY vehicle_manufacturer.name";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'VehicleManufacturerId', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return array<string, mixed>
-     * @throws DoctrineDBALException
-     */
-    public function findFilterVehicleTwos(array $filter, int $vehicleTwo, int $userId, int $localeId): array
-    {
-        $query = "
-            SELECT COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-        ";
-
-        switch ($vehicleTwo) {
-            case Vehicle::FILTER_VEHICLE_TWO_YES:
-                $query .= " WHERE vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)";
-                break;
-            case Vehicle::FILTER_VEHICLE_TWO_YES_WITH_OTHERS:
-                $query .= " WHERE (vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) OR vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle))";
-                break;
-            case Vehicle::FILTER_VEHICLE_TWO_NO_WITH_OTHERS:
-                $query .= " WHERE vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)";
-                break;
-            case Vehicle::FILTER_VEHICLE_TWO_NO:
-                $query .= " WHERE vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) AND vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)";
-                break;
-        }
-
-        $query .= $this->getQuery($filter, 'VehicleTwo');
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'VehicleTwo', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAssociative();
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function findFilterWantedProperties(array $filter, int $userId, int $localeId): array
-    {
-        $query = "
-            SELECT IF(vehicle_user.wanted_property_id IS NOT NULL, 1, 0) AS wantedProperty,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 0 THEN vehicle.id END) AS numberVehiclesNotBicycles,
-                   COUNT(DISTINCT CASE WHEN vehicle_class.bicycle = 1 THEN vehicle.id END) AS numberVehiclesBicycles, COUNT(DISTINCT vehicle.id) AS numberVehicles
-            " . self::FROM . "
-        ";
-
-        $query .= $this->getQuery($filter, 'WantedProperty', true) . " GROUP BY wantedProperty ORDER BY wantedProperty";
-
-        $statement = $this->getConnection()->prepare($query);
-
-        $this->addValues($statement, $filter, 'WantedProperty', $userId, $localeId);
-
-        return $statement->executeQuery()->fetchAllAssociative();
-    }
 
     /**
      * @param array<string, mixed> $filter
@@ -514,11 +336,11 @@ class VehicleListRepository extends AbstractRepository
             AND property.id NOT IN (SELECT DISTINCT(property_property.property_two_id) FROM property_property)
         ";
 
-        $query .= $this->getQuery($filter, 'WantedPropertyId') . " GROUP BY property.id ORDER BY property.name";
+        $query .= $this->getQuery($filter, 'wantedPropertyId') . " GROUP BY property.id ORDER BY property.name";
 
         $statement = $this->getConnection()->prepare($query);
 
-        $this->addValues($statement, $filter, 'WantedPropertyId', $userId, $localeId);
+        $this->addValues($statement, $filter, 'wantedPropertyId', $userId, $localeId);
 
         return $statement->executeQuery()->fetchAllAssociative();
     }
@@ -543,79 +365,6 @@ class VehicleListRepository extends AbstractRepository
         return $this->fetchList($filter, $userId, $localeId, 0, '', 'summary');
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @throws DoctrineDBALException
-     */
-    private function addValues(Statement $statement, array $filter, string $type, int $userId, int $localeId): void
-    {
-        $statement->bindValue('userId', $userId);
-        $statement->bindValue('localeId', $localeId);
-
-        if ($type !== 'VehicleManufacturerId' && $filter['vehicleManufacturerId'] !== 0) {
-            $statement->bindValue('vehicleManufacturerId', $filter['vehicleManufacturerId']);
-        }
-
-        if ($type !== 'TitleUpdateId' && $filter['titleUpdateId'] !== 0) {
-            $statement->bindValue('titleUpdateId', $filter['titleUpdateId']);
-        }
-
-        if ($type !== 'Owned' && $filter['owned'] !== null) {
-            $statement->bindValue('owned', $filter['owned']);
-        }
-
-        if ($type !== 'PropertyId' && $filter['propertyId'] !== 0) {
-            $statement->bindValue('propertyId', $filter['propertyId']);
-        }
-
-        if ($type !== 'WantedPropertyId' && $filter['wantedPropertyId'] !== 0) {
-            $statement->bindValue('wantedPropertyId', $filter['wantedPropertyId']);
-        }
-
-        if ($type !== 'Seat' && $filter['seats'] !== 0) {
-            $statement->bindValue('seats', $filter['seats']);
-        }
-
-        if ($type !== 'VehicleClassId' && !empty($filter['vehicleClassIds'])) {
-            foreach ($filter['vehicleClassIds'] as $key => $vehicleClassId) {
-                $statement->bindValue('vehicleClassId_' . $key, $vehicleClassId);
-            }
-        }
-
-        if ($type !== 'VehicleAcquisitionId' && !empty($filter['vehicleAcquisitionIds'])) {
-            foreach ($filter['vehicleAcquisitionIds'] as $key => $vehicleAcquisitionId) {
-                $statement->bindValue('vehicleAcquisitionId_' . $key, $vehicleAcquisitionId);
-            }
-        }
-
-        if ($type !== 'StorageLocationId' && !empty($filter['storageLocationIds'])) {
-            foreach ($filter['storageLocationIds'] as $key => $storageLocationId) {
-                $statement->bindValue('storageLocationId_' . $key, $storageLocationId);
-            }
-        }
-
-        if ($type !== 'Optimized' && $filter['optimized'] !== null) {
-            $statement->bindValue('optimized', $filter['optimized']);
-        }
-
-        if ($type !== 'NotVehicleClassId' && !empty($filter['notVehicleClassIds'])) {
-            foreach ($filter['notVehicleClassIds'] as $key => $notVehicleClassId) {
-                $statement->bindValue('notVehicleClassId_' . $key, $notVehicleClassId);
-            }
-        }
-
-        if ($type !== 'NotVehicleAcquisitionId' && !empty($filter['notVehicleAcquisitionIds'])) {
-            foreach ($filter['notVehicleAcquisitionIds'] as $key => $notVehicleAcquisitionId) {
-                $statement->bindValue('notVehicleAcquisitionId_' . $key, $notVehicleAcquisitionId);
-            }
-        }
-
-        if ($type !== 'NotStorageLocationId' && !empty($filter['notStorageLocationIds'])) {
-            foreach ($filter['notStorageLocationIds'] as $key => $notStorageLocationId) {
-                $statement->bindValue('notStorageLocationId_' . $key, $notStorageLocationId);
-            }
-        }
-    }
 
     /**
      * @param array<string, mixed> $filter
@@ -884,167 +633,16 @@ class VehicleListRepository extends AbstractRepository
             $hasValues = true;
         }
 
-        if (!empty($filter['vehicleClassIds'])) {
-            foreach ($filter['vehicleClassIds'] as $key => $vehicleClassId) {
-                if ($key) {
-                    $query .= " OR vehicle_class_search.id = :vehicleClassId_" . $key;
-                } else {
-                    if ($hasValues) {
-                        $query .= " AND (vehicle_class_search.id = :vehicleClassId_" . $key;
-                    } else {
-                        $query .= " WHERE (vehicle_class_search.id = :vehicleClassId_" . $key;
-                    }
-                }
-            }
-
-            $query     .= ")";
-            $hasValues = true;
-        }
-
-        if (!empty($filter['vehicleAcquisitionIds'])) {
-            foreach ($filter['vehicleAcquisitionIds'] as $key => $vehicleAcquisitionId) {
-                if ($key) {
-                    $query .= " OR vehicle_vehicle_acquisition_search.vehicle_acquisition_id = :vehicleAcquisitionId_" . $key;
-                } else {
-                    if ($hasValues) {
-                        $query .= " AND (vehicle_vehicle_acquisition_search.vehicle_acquisition_id = :vehicleAcquisitionId_" . $key;
-                    } else {
-                        $query .= " WHERE (vehicle_vehicle_acquisition_search.vehicle_acquisition_id = :vehicleAcquisitionId_" . $key;
-                    }
-                }
-            }
-
-            $query     .= ")";
-            $hasValues = true;
-        }
-
-        if (!empty($filter['storageLocationIds'])) {
-            foreach ($filter['storageLocationIds'] as $key => $storageLocationId) {
-                if ($key) {
-                    $query .= " OR vehicle_storage_location_search.storage_location_id = :storageLocationId_" . $key;
-                } else {
-                    if ($hasValues) {
-                        $query .= " AND (vehicle_storage_location_search.storage_location_id = :storageLocationId_" . $key;
-                    } else {
-                        $query .= " WHERE (vehicle_storage_location_search.storage_location_id = :storageLocationId_" . $key;
-                    }
-                }
-            }
-
-            $query .= ")";
-        }
+        $query .= $this->getSearchConditions($filter, $hasValues);
 
         $query .= ")";
 
-        if ($filter['vehicleManufacturerId'] !== 0) {
-            $query .= " AND vehicle_manufacturer.id = :vehicleManufacturerId";
-        }
-
-        if ($filter['titleUpdateId'] !== 0) {
-            $query .= " AND title_update.id = :titleUpdateId";
-        }
+        $query .= $this->getListConditions($filter, ['owned']);
 
         if ($sum !== '' && $sum !== 'summary') {
             $query .= " AND vehicle_user.owned = 1";
         } elseif ($filter['owned'] !== null) {
             $query .= " AND vehicle_user.owned = :owned";
-        }
-
-        if ($filter['propertyId'] !== 0) {
-            $query .= " AND vehicle_user.property_id = :propertyId";
-        }
-
-        if ($filter['wantedPropertyId'] !== 0) {
-            $query .= " AND vehicle_user.wanted_property_id = :wantedPropertyId";
-        }
-
-        if ($filter['seats'] !== 0) {
-            $query .= " AND vehicle.seats = :seats";
-        }
-
-        if ($filter['vehicleTwo'] !== 0) {
-            switch ($filter['vehicleTwo']) {
-                case Vehicle::FILTER_VEHICLE_TWO_YES:
-                    $query .= " AND vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)";
-                    break;
-                case Vehicle::FILTER_VEHICLE_TWO_YES_WITH_OTHERS:
-                    $query .= " AND (vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) OR vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle))";
-                    break;
-                case Vehicle::FILTER_VEHICLE_TWO_NO_WITH_OTHERS:
-                    $query .= " AND vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)";
-                    break;
-                case Vehicle::FILTER_VEHICLE_TWO_NO:
-                    $query .= " AND vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) AND vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)";
-                    break;
-            }
-        }
-
-        if ($filter['optimized'] !== null) {
-            $query .= " AND vehicle.optimized = :optimized";
-        }
-
-        if ($filter['evolution'] !== 0) {
-            switch ($filter['evolution']) {
-                case Vehicle::FILTER_EVOLUTION_YES:
-                    $query .= " AND vehicle.evolution = 1";
-                    break;
-                case Vehicle::FILTER_EVOLUTION_YES_WITH_OTHERS:
-                    $query .= " AND vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)";
-                    break;
-                case Vehicle::FILTER_EVOLUTION_NO_WITH_OTHERS:
-                    $query .= " AND vehicle.evolution = 0";
-                    break;
-                case Vehicle::FILTER_EVOLUTION_NO:
-                    $query .= " AND vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)";
-                    break;
-            }
-        }
-
-        if ($filter['wantedProperty'] !== null) {
-            if ($filter['wantedProperty'] !== false) {
-                $query .= " AND vehicle_user.wanted_property_id IS NOT NULL";
-            } else {
-                $query .= " AND vehicle_user.wanted_property_id IS NULL";
-            }
-        }
-
-        if (!empty($filter['notVehicleClassIds'])) {
-            foreach ($filter['notVehicleClassIds'] as $key => $notVehicleClassId) {
-                $query .= "
-                    AND NOT EXISTS (
-                        SELECT 1
-                        FROM vehicle_vehicle_class vehicle_vehicle_class_not
-                        WHERE vehicle_vehicle_class_not.vehicle_id = vehicle.id
-                        AND vehicle_vehicle_class_not.vehicle_class_id = :notVehicleClassId_" . $key . "
-                    )
-                ";
-            }
-        }
-
-        if (!empty($filter['notVehicleAcquisitionIds'])) {
-            foreach ($filter['notVehicleAcquisitionIds'] as $key => $notVehicleAcquisitionId) {
-                $query .= "
-                    AND NOT EXISTS (
-                        SELECT 1
-                        FROM vehicle_vehicle_acquisition vehicle_vehicle_acquisition_not
-                        WHERE vehicle_vehicle_acquisition_not.vehicle_id = vehicle.id
-                        AND vehicle_vehicle_acquisition_not.vehicle_acquisition_id = :notVehicleAcquisitionId_" . $key . "
-                    )
-                ";
-            }
-        }
-
-        if (!empty($filter['notStorageLocationIds'])) {
-            foreach ($filter['notStorageLocationIds'] as $key => $notStorageLocationId) {
-                $query .= "
-                    AND NOT EXISTS (
-                        SELECT 1
-                        FROM vehicle_storage_location vehicle_storage_location_not
-                        WHERE vehicle_storage_location_not.vehicle_id = vehicle.id
-                        AND vehicle_storage_location_not.storage_location_id = :notStorageLocationId_" . $key . "
-                    )
-                ";
-            }
         }
 
         $query .= $count !== '' || $sum !== '' ? "" : " GROUP BY vehicle.id";
@@ -1081,72 +679,14 @@ class VehicleListRepository extends AbstractRepository
         $statement->bindValue('userId', $userId);
         $statement->bindValue('localeId', $localeId);
 
-        if ($filter['vehicleManufacturerId'] !== 0) {
-            $statement->bindValue('vehicleManufacturerId', $filter['vehicleManufacturerId']);
-        }
-
-        if ($filter['titleUpdateId'] !== 0) {
-            $statement->bindValue('titleUpdateId', $filter['titleUpdateId']);
-        }
+        $this->bindFilterValues($statement, $filter, ['owned']);
 
         if (($sum === '' || $sum === 'summary') && $filter['owned'] !== null) {
             $statement->bindValue('owned', $filter['owned']);
         }
 
-        if ($filter['propertyId'] !== 0) {
-            $statement->bindValue('propertyId', $filter['propertyId']);
-        }
-
-        if ($filter['wantedPropertyId'] !== 0) {
-            $statement->bindValue('wantedPropertyId', $filter['wantedPropertyId']);
-        }
-
-        if ($filter['seats'] !== 0) {
-            $statement->bindValue('seats', $filter['seats']);
-        }
-
-        if (!empty($filter['vehicleClassIds'])) {
-            foreach ($filter['vehicleClassIds'] as $key => $vehicleClassId) {
-                $statement->bindValue('vehicleClassId_' . $key, $vehicleClassId);
-            }
-        }
-
-        if (!empty($filter['vehicleAcquisitionIds'])) {
-            foreach ($filter['vehicleAcquisitionIds'] as $key => $vehicleAcquisitionId) {
-                $statement->bindValue('vehicleAcquisitionId_' . $key, $vehicleAcquisitionId);
-            }
-        }
-
-        if (!empty($filter['storageLocationIds'])) {
-            foreach ($filter['storageLocationIds'] as $key => $storageLocationId) {
-                $statement->bindValue('storageLocationId_' . $key, $storageLocationId);
-            }
-        }
-
         foreach ($values as $key => $value) {
             $statement->bindValue('search_' . $key, '%' . $value . '%');
-        }
-
-        if ($filter['optimized'] !== null) {
-            $statement->bindValue('optimized', $filter['optimized']);
-        }
-
-        if (!empty($filter['notVehicleClassIds'])) {
-            foreach ($filter['notVehicleClassIds'] as $key => $notVehicleClassId) {
-                $statement->bindValue('notVehicleClassId_' . $key, $notVehicleClassId);
-            }
-        }
-
-        if (!empty($filter['notVehicleAcquisitionIds'])) {
-            foreach ($filter['notVehicleAcquisitionIds'] as $key => $notVehicleAcquisitionId) {
-                $statement->bindValue('notVehicleAcquisitionId_' . $key, $notVehicleAcquisitionId);
-            }
-        }
-
-        if (!empty($filter['notStorageLocationIds'])) {
-            foreach ($filter['notStorageLocationIds'] as $key => $notStorageLocationId) {
-                $statement->bindValue('notStorageLocationId_' . $key, $notStorageLocationId);
-            }
         }
 
         if ($count !== '') {
@@ -1164,108 +704,4 @@ class VehicleListRepository extends AbstractRepository
         return $statement->executeQuery()->fetchAllAssociative();
     }
 
-    /**
-     * @param array<string, mixed> $filter
-     */
-    private function getQuery(array $filter, string $type, bool $verifyValues = false): string
-    {
-        $conditions = [];
-
-        if ($type !== 'VehicleManufacturerId' && $filter['vehicleManufacturerId'] !== 0) {
-            $conditions[] = "vehicle_manufacturer.id = :vehicleManufacturerId";
-        }
-
-        if ($type !== 'TitleUpdateId' && $filter['titleUpdateId'] !== 0) {
-            $conditions[] = "title_update.id = :titleUpdateId";
-        }
-
-        if ($type !== 'Owned' && $filter['owned'] !== null) {
-            $conditions[] = "vehicle_user.owned = :owned";
-        }
-
-        if ($type !== 'PropertyId' && $filter['propertyId'] !== 0) {
-            $conditions[] = "vehicle_user.property_id = :propertyId";
-        }
-
-        if ($type !== 'WantedPropertyId' && $filter['wantedPropertyId'] !== 0) {
-            $conditions[] = "vehicle_user.wanted_property_id = :wantedPropertyId";
-        }
-
-        if ($type !== 'Seat' && $filter['seats'] !== 0) {
-            $conditions[] = "vehicle.seats = :seats";
-        }
-
-        if ($type !== 'VehicleClassId' && !empty($filter['vehicleClassIds'])) {
-            $conditions[] = '(' . implode(' OR ', array_map(
-                fn(int|string $key): string => "vehicle_class.id = :vehicleClassId_" . $key,
-                array_keys($filter['vehicleClassIds'])
-            )) . ')';
-        }
-
-        if ($type !== 'VehicleAcquisitionId' && !empty($filter['vehicleAcquisitionIds'])) {
-            $conditions[] = '(' . implode(' OR ', array_map(
-                fn(int|string $key): string => "vehicle_vehicle_acquisition.vehicle_acquisition_id = :vehicleAcquisitionId_" . $key,
-                array_keys($filter['vehicleAcquisitionIds'])
-            )) . ')';
-        }
-
-        if ($type !== 'StorageLocationId' && !empty($filter['storageLocationIds'])) {
-            $conditions[] = '(' . implode(' OR ', array_map(
-                fn(int|string $key): string => "vehicle_storage_location.storage_location_id = :storageLocationId_" . $key,
-                array_keys($filter['storageLocationIds'])
-            )) . ')';
-        }
-
-        if ($type !== 'VehicleTwo' && $filter['vehicleTwo'] !== 0) {
-            $conditions[] = match ($filter['vehicleTwo']) {
-                Vehicle::FILTER_VEHICLE_TWO_YES             => "vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)",
-                Vehicle::FILTER_VEHICLE_TWO_YES_WITH_OTHERS => "(vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) OR vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle))",
-                Vehicle::FILTER_VEHICLE_TWO_NO_WITH_OTHERS  => "vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)",
-                Vehicle::FILTER_VEHICLE_TWO_NO              => "vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) AND vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)",
-                default                                     => '1 = 1'
-            };
-        }
-
-        if ($type !== 'Optimized' && $filter['optimized'] !== null) {
-            $conditions[] = "vehicle.optimized = :optimized";
-        }
-
-        if ($type !== 'Evolution' && $filter['evolution'] !== 0) {
-            $conditions[] = match ($filter['evolution']) {
-                Vehicle::FILTER_EVOLUTION_YES             => "vehicle.evolution = 1",
-                Vehicle::FILTER_EVOLUTION_YES_WITH_OTHERS => "vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)",
-                Vehicle::FILTER_EVOLUTION_NO_WITH_OTHERS  => "vehicle.evolution = 0",
-                Vehicle::FILTER_EVOLUTION_NO              => "vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)",
-                default                                   => '1 = 1'
-            };
-        }
-
-        if ($type !== 'WantedProperty' && $filter['wantedProperty'] !== null) {
-            $conditions[] = $filter['wantedProperty'] !== false ? "vehicle_user.wanted_property_id IS NOT NULL" : "vehicle_user.wanted_property_id IS NULL";
-        }
-
-        if ($type !== 'NotVehicleClassId' && !empty($filter['notVehicleClassIds'])) {
-            foreach (array_keys($filter['notVehicleClassIds']) as $key) {
-                $conditions[] = "vehicle_class.id <> :notVehicleClassId_" . $key;
-            }
-        }
-
-        if ($type !== 'NotVehicleAcquisitionId' && !empty($filter['notVehicleAcquisitionIds'])) {
-            foreach (array_keys($filter['notVehicleAcquisitionIds']) as $key) {
-                $conditions[] = "vehicle_vehicle_acquisition.vehicle_acquisition_id <> :notVehicleAcquisitionId_" . $key;
-            }
-        }
-
-        if ($type !== 'NotStorageLocationId' && !empty($filter['notStorageLocationIds'])) {
-            foreach (array_keys($filter['notStorageLocationIds']) as $key) {
-                $conditions[] = "vehicle_storage_location.storage_location_id <> :notStorageLocationId_" . $key;
-            }
-        }
-
-        if ($conditions === []) {
-            return '';
-        }
-
-        return ($verifyValues ? ' WHERE ' : ' AND ') . implode(' AND ', $conditions);
-    }
 }

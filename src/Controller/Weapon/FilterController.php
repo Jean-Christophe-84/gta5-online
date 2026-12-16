@@ -10,7 +10,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -22,7 +21,7 @@ class FilterController extends AbstractController
      */
     #[Route(path: '/weapon/filter', name: 'filter_weapon')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
-    public function filter(ConfigurationHelper $configurationHelper, Request $request, RequestStack $requestStack, WeaponHelper $weaponHelper): Response
+    public function filter(ConfigurationHelper $configurationHelper, Request $request, WeaponHelper $weaponHelper): Response
     {
         if (!$this->isGranted(Weapon::PERMISSION_WEAPON_VIEW)) {
             return new JsonResponse(
@@ -30,27 +29,7 @@ class FilterController extends AbstractController
             );
         }
 
-        $filter['weaponManufacturerId']    = (int)$request->query->get('weaponManufacturerId');
-        $filter['titleUpdateId']           = (int)$request->query->get('titleUpdateId');
-        $filter['owned']                   = $request->query->get('owned') !== "null" ? (bool)$request->query->get('owned') : null;
-        $filter['weaponClassIds']          = $request->query->all('weaponClassIds');
-        $filter['weaponAcquisitionIds']    = $request->query->all('weaponAcquisitionIds');
-        $filter['notWeaponClassIds']       = $request->query->all('notWeaponClassIds');
-        $filter['notWeaponAcquisitionIds'] = $request->query->all('notWeaponAcquisitionIds');
-        $filter['weaponTwo']               = (int)$request->query->get('weaponTwo');
-        $filter['evolution']               = (int)$request->query->get('evolution');
-        $filter['search']                  = (string)$request->query->get('search');
-        $filter['page']                    = max(1, (int)$request->query->get('page'));
-
-        if (!$request->query->get('orderNew')) {
-            $filter['order'] = $weaponHelper->getFilter()['order'];
-        }
-
-        foreach ($request->query->all('orders') as $key => $order) {
-            $filter['order'][$key] = strtoupper($order);
-        }
-
-        $requestStack->getSession()->set('weapon', $filter);
+        $weaponHelper->saveFilter($request->query);
 
         $parameters = $weaponHelper->getParameters($weaponHelper->getFilter());
 

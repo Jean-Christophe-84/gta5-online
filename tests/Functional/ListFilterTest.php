@@ -94,12 +94,36 @@ class ListFilterTest extends AppWebTestCase
     }
 
     /**
+     * @return iterable<string, list<string>>
+     */
+    public static function flagProvider(): iterable
+    {
+        yield '/property/filter' => ['/property/filter', 'capacityBicycles', 'capacityVehicles', 'owned', 'wanted'];
+        yield '/vehicle/filter' => ['/vehicle/filter', 'optimized', 'owned', 'wantedProperty'];
+        yield '/weapon/filter' => ['/weapon/filter', 'owned'];
+    }
+
+    /**
      * @return iterable<string, list<mixed>>
      */
     public static function listProvider(): iterable
     {
         foreach (self::LISTS as $page => $route) {
             yield $page => [$page, $route];
+        }
+    }
+
+    /**
+     * @return iterable<string, list<string>>
+     */
+    public static function multiSelectProvider(): iterable
+    {
+        foreach (self::FILTERS as $route => $filters) {
+            foreach ($filters as [$parameter, $value]) {
+                if (is_array($value) && !str_starts_with($parameter, 'not')) {
+                    yield $route . ' ' . $parameter => [$route, $parameter, $value[0]];
+                }
+            }
         }
     }
 
@@ -120,6 +144,41 @@ class ListFilterTest extends AppWebTestCase
         $this->client->request('GET', $route, [$parameter => $value]);
 
         $this->assertFilterSucceeded($route . ' ' . $parameter);
+    }
+
+    #[DataProvider('flagProvider')]
+    public function testMissingFlagFiltersShowEverything(string $route, string ...$flags): void
+    {
+        $this->loginAs(1, 'ROLE_ADMIN');
+
+        $this->client->request('GET', $route, array_fill_keys($flags, 'null'));
+        $explicit = json_decode((string)$this->client->getResponse()->getContent(), true);
+
+        $this->client->request('GET', $route);
+        $missing = json_decode((string)$this->client->getResponse()->getContent(), true);
+
+        $this->assertSame($explicit['template'], $missing['template'], $route);
+        $this->assertSame($explicit['filter'], $missing['filter'], $route);
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
+    #[DataProvider('multiSelectProvider')]
+    public function testMultiSelectCounterIgnoresItsOwnSelection(string $route, string $parameter, string $query): void
+    {
+        $this->loginAs(1, 'ROLE_ADMIN');
+
+        $selector = '#filter' . ucfirst($parameter) . ' option';
+
+        $this->client->request('GET', $route);
+        $all = $this->countFilterOptions($selector);
+
+        $this->client->request('GET', $route, [$parameter => [(string)$this->fetchOne($query)]]);
+        $selected = $this->countFilterOptions($selector);
+
+        $this->assertGreaterThan(1, $all, $route . ' ' . $parameter);
+        $this->assertSame($all, $selected, $route . ' ' . $parameter);
     }
 
     /**
@@ -343,6 +402,13 @@ class ListFilterTest extends AppWebTestCase
 
         $this->assertCount(1, $this->client->request('GET', '/vehicles')->filter('#tips'), 'Astuces des véhicules');
         $this->assertSame('', trim(static::getContainer()->get('twig')->render('_partial/tips.html.twig', ['tips' => []])));
+    }
+
+    private function countFilterOptions(string $selector): int
+    {
+        $json = json_decode((string)$this->client->getResponse()->getContent(), true);
+
+        return new Crawler($json['filter'] . $json['filterTwo'])->filter($selector)->count();
     }
 
     /**

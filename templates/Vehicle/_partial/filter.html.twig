@@ -1,6 +1,6 @@
 <div class="filter" style="--filter-grow: 11;">
     <label class="form-label" for="filterVehicleManufacturerId">{{ 'vehicle_manufacturer'|translateLocale|mbUcfirst }} ({{ filterVehicleManufacturerIds|length }})</label>
-    <select id="filterVehicleManufacturerId">
+    <select id="filterVehicleManufacturerId" data-filter="vehicleManufacturerId">
         <option value="0">{{ 'all'|translateLocale({gender: 'masculine'})|mbUcfirst }}</option>
         {% for filterVehicleManufacturerId in filterVehicleManufacturerIds %}
             <option value="{{ filterVehicleManufacturerId.id }}"
@@ -10,7 +10,7 @@
 </div>
 <div class="filter" style="--filter-grow: 12;">
     <label class="form-label" for="filterTitleUpdateId">{{ 'title_update'|translateLocale|mbUcfirst }} ({{ filterTitleUpdateIds|length }})</label>
-    <select id="filterTitleUpdateId">
+    <select id="filterTitleUpdateId" data-filter="titleUpdateId">
         <option value="0">{{ 'all'|translateLocale({gender: 'masculine'})|mbUcfirst }}</option>
         {% for filterTitleUpdateId in filterTitleUpdateIds %}
             <option value="{{ filterTitleUpdateId.id }}"
@@ -21,7 +21,7 @@
 {% if is_granted('VEHICLE_OWN') %}
     <div class="filter" style="--filter-grow: 7;">
         <label class="form-label" for="filterOwned">{{ 'owned'|translateLocale|mbUcfirst }}</label>
-        <select id="filterOwned">
+        <select id="filterOwned" data-filter="owned">
             <option value="null"{% if filter.owned is same as(null) %} selected{% endif %}>{{ 'all'|translateLocale({gender: 'masculine'})|mbUcfirst }}</option>
             {% for filterOwned in filterOwneds %}
                 <option value="{{ filterOwned.owned }}"
@@ -30,12 +30,12 @@
         </select>
     </div>
 {% else %}
-    <input type="hidden" id="filterOwned" value="null" />
+    <input type="hidden" id="filterOwned" data-filter="owned" value="null" />
 {% endif %}
 {% if is_granted('VEHICLE_OWN') %}
     <div class="filter" style="--filter-grow: 10;">
         <label class="form-label" for="filterPropertyId">{{ 'property'|translateLocale|mbUcfirst }} ({{ filterPropertyIds|length }})</label>
-        <select id="filterPropertyId">
+        <select id="filterPropertyId" data-filter="propertyId" data-filter-search>
             <option value="0">{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
             {% for filterPropertyId in filterPropertyIds %}
                 <option value="{{ filterPropertyId.id }}"
@@ -51,12 +51,12 @@
         </select>
     </div>
 {% else %}
-    <input type="hidden" id="filterPropertyId" value="0" />
+    <input type="hidden" id="filterPropertyId" data-filter="propertyId" value="0" />
 {% endif %}
 {% if is_granted('VEHICLE_OWN') %}
     <div class="filter" style="--filter-grow: 18;">
         <label class="form-label" for="filterWantedPropertyId">{{ 'wanted_property'|translateLocale|mbUcfirst }} ({{ filterWantedPropertyIds|length }})</label>
-        <select id="filterWantedPropertyId">
+        <select id="filterWantedPropertyId" data-filter="wantedPropertyId" data-filter-search>
             <option value="0">{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
             {% for filterWantedPropertyId in filterWantedPropertyIds %}
                 <option value="{{ filterWantedPropertyId.id }}"
@@ -72,11 +72,11 @@
         </select>
     </div>
 {% else %}
-    <input type="hidden" id="filterWantedPropertyId" value="0" />
+    <input type="hidden" id="filterWantedPropertyId" data-filter="wantedPropertyId" value="0" />
 {% endif %}
 <div class="filter" style="--filter-grow: 9;">
     <label class="form-label" for="filterSeats">{{ 'seats'|translateLocale|mbUcfirst }} ({{ filterSeats|length }})</label>
-    <select id="filterSeats">
+    <select id="filterSeats" data-filter="seats">
         <option value="0">{{ 'all'|translateLocale({gender: 'masculine'})|mbUcfirst }}</option>
         {% for filterSeat in filterSeats %}
             <option value="{{ filterSeat.seats }}"
@@ -86,7 +86,7 @@
 </div>
 <div class="filter filter--paired">
     <label class="form-label" for="filterVehicleClassIds">{{ 'class'|translateLocale|mbUcfirst }} ({{ filterVehicleClassIds|length }})</label>
-    <select id="filterVehicleClassIds" multiple data-multi-select>
+    <select id="filterVehicleClassIds" data-filter="vehicleClassIds" multiple data-multi-select>
         <option value="0">{{ 'all'|translateLocale({gender: 'feminine'})|mbUcfirst }}</option>
         {% if filterVehicleClassIds is not empty %}
             {% for filterVehicleClassId in filterVehicleClassIds %}
@@ -98,7 +98,7 @@
 </div>
 <div class="filter filter--paired">
     <label class="form-label" for="filterVehicleAcquisitionIds">{{ 'acquisitions'|translateLocale|mbUcfirst }} ({{ filterVehicleAcquisitionIds|length }})</label>
-    <select id="filterVehicleAcquisitionIds" multiple data-multi-select>
+    <select id="filterVehicleAcquisitionIds" data-filter="vehicleAcquisitionIds" multiple data-multi-select>
         {% if filterVehicleAcquisitionIds is not empty %}
             {% for filterVehicleAcquisitionId in filterVehicleAcquisitionIds %}
                 <option value="{{ filterVehicleAcquisitionId.id }}"
@@ -109,7 +109,7 @@
 </div>
 <div class="filter filter--paired">
     <label class="form-label" for="filterStorageLocationIds">{{ 'storage'|translateLocale|mbUcfirst }} ({{ filterStorageLocationIds|length }})</label>
-    <select id="filterStorageLocationIds" multiple data-multi-select>
+    <select id="filterStorageLocationIds" data-filter="storageLocationIds" multiple data-multi-select>
         {% if filterStorageLocationIds is not empty %}
             {% for filterStorageLocationId in filterStorageLocationIds %}
                 <option value="{{ filterStorageLocationId.id }}"{% if filterStorageLocationId.id in filter.storageLocationIds %} selected{% endif %}>{{ filterStorageLocationId.name }} ({{ 'vehicles_and_bicycles_count'|translateLocale({vehicles: filterStorageLocationId.numberVehiclesNotBicycles, bicycles: filterStorageLocationId.numberVehiclesBicycles}) }})</option>

@@ -3,6 +3,8 @@
 namespace App\Helper;
 
 use App\Entity\Weapon;
+use App\Helper\Traits\ListFilterTrait;
+use App\Repository\AbstractListRepository;
 use App\Repository\WeaponListRepository;
 use App\Repository\WeaponRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -11,6 +13,12 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 readonly class WeaponHelper
 {
+    use ListFilterTrait;
+
+    private const array FILTER_ORDER = ['weapon_locale-name' => 'ASC'];
+
+    private const string FILTER_SESSION = 'weapon';
+
     public function __construct(
         private ConfigurationHelper  $configurationHelper, private RequestStack $requestStack, private Security $security,
         private WeaponListRepository $weaponListRepository, private WeaponRepository $weaponRepository
@@ -86,118 +94,15 @@ readonly class WeaponHelper
         );
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function getFilter(bool $defaultFilter = false): array
-    {
-        if ($defaultFilter || !$filter = $this->requestStack->getSession()->get('weapon')) {
-            return [
-                'weaponManufacturerId'    => 0,
-                'titleUpdateId'           => 0,
-                'owned'                   => null,
-                'weaponClassIds'          => [],
-                'weaponAcquisitionIds'    => [],
-                'weaponTwo'               => 0,
-                'evolution'               => 0,
-                'notWeaponClassIds'       => [],
-                'notWeaponAcquisitionIds' => [],
-                'search'                  => '',
-                'page'                    => 1,
-                'order'                   => ['weapon_locale-name' => 'ASC']
-            ];
-        }
 
-        return $this->keepPageInRange($filter);
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @throws DoctrineDBALException
-     */
-    public function getFilterEvolutions(array $filter, int $evolution): int
-    {
-        return $this->weaponListRepository->findFilterEvolutions($filter, $evolution, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterNotWeaponAcquisitionIds(array $filter): array|int
-    {
-        return $this->weaponListRepository->findFilterNotWeaponAcquisitionIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterNotWeaponClassIds(array $filter): array|int
-    {
-        return $this->weaponListRepository->findFilterNotWeaponClassIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>
-     * @throws DoctrineDBALException
-     */
-    public function getFilterOwneds(array $filter): array
-    {
-        return $this->weaponListRepository->findFilterOwneds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterTitleUpdateIds(array $filter): array|int
-    {
-        return $this->weaponListRepository->findFilterTitleUpdateIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterWeaponAcquisitionIds(array $filter): array|int
-    {
-        return $this->weaponListRepository->findFilterWeaponAcquisitionIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterWeaponClassIds(array $filter): array|int
-    {
-        return $this->weaponListRepository->findFilterWeaponClassIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
 
-    /**
-     * @param array<string, mixed> $filter
-     * @return list<array<string, mixed>>|int
-     * @throws DoctrineDBALException
-     */
-    public function getFilterWeaponManufacturerIds(array $filter): array|int
-    {
-        return $this->weaponListRepository->findFilterWeaponManufacturerIds($filter, $this->getUserId(), $this->getLocaleId());
-    }
-
-    /**
-     * @param array<string, mixed> $filter
-     * @throws DoctrineDBALException
-     */
-    public function getFilterWeaponTwos(array $filter, int $weaponTwo): int
-    {
-        return $this->weaponListRepository->findFilterWeaponTwos($filter, $weaponTwo, $this->getUserId(), $this->getLocaleId());
-    }
 
     /**
      * @throws DoctrineDBALException
@@ -217,44 +122,11 @@ readonly class WeaponHelper
     public function getParameters(array $filter): array
     {
         return [
-            'filter'                        => $filter,
-            'filterEvolutions'              => [
-                ['evolution' => Weapon::FILTER_EVOLUTION_YES, 'numberWeapons' => $this->getFilterEvolutions($filter, Weapon::FILTER_EVOLUTION_YES)],
-                [
-                    'evolution'     => Weapon::FILTER_EVOLUTION_YES_WITH_OTHERS,
-                    'numberWeapons' => $this->getFilterEvolutions($filter, Weapon::FILTER_EVOLUTION_YES_WITH_OTHERS)
-                ],
-                [
-                    'evolution'     => Weapon::FILTER_EVOLUTION_NO_WITH_OTHERS,
-                    'numberWeapons' => $this->getFilterEvolutions($filter, Weapon::FILTER_EVOLUTION_NO_WITH_OTHERS)
-                ],
-                ['evolution' => Weapon::FILTER_EVOLUTION_NO, 'numberWeapons' => $this->getFilterEvolutions($filter, Weapon::FILTER_EVOLUTION_NO)],
-            ],
-            'filterOwneds'                  => $this->getFilterOwneds($filter),
-            'filterNotWeaponAcquisitionIds' => $this->getFilterNotWeaponAcquisitionIds($filter),
-            'filterNotWeaponClassIds'       => $this->getFilterNotWeaponClassIds($filter),
-            'filterTitleUpdateIds'          => $this->getFilterTitleUpdateIds($filter),
-            'filterWeaponAcquisitionIds'    => $this->getFilterWeaponAcquisitionIds($filter),
-            'filterWeaponClassIds'          => $this->getFilterWeaponClassIds($filter),
-            'filterWeaponManufacturerIds'   => $this->getFilterWeaponManufacturerIds($filter),
-            'filterWeaponTwos'              => [
-                [
-                    'weaponTwo'     => Weapon::FILTER_WEAPON_TWO_YES,
-                    'numberWeapons' => $this->getFilterWeaponTwos($filter, Weapon::FILTER_WEAPON_TWO_YES)
-                ],
-                [
-                    'weaponTwo'     => Weapon::FILTER_WEAPON_TWO_YES_WITH_OTHERS,
-                    'numberWeapons' => $this->getFilterWeaponTwos($filter, Weapon::FILTER_WEAPON_TWO_YES_WITH_OTHERS)
-                ],
-                [
-                    'weaponTwo'     => Weapon::FILTER_WEAPON_TWO_NO_WITH_OTHERS,
-                    'numberWeapons' => $this->getFilterWeaponTwos($filter, Weapon::FILTER_WEAPON_TWO_NO_WITH_OTHERS)
-                ],
-                ['weaponTwo' => Weapon::FILTER_WEAPON_TWO_NO, 'numberWeapons' => $this->getFilterWeaponTwos($filter, Weapon::FILTER_WEAPON_TWO_NO)],
-            ],
-            'summary'                       => $this->security->isGranted(Weapon::PERMISSION_WEAPON_OWN) ? $this->getSummary($filter) : null,
-            'totalNames'                    => $this->getTotalNames(),
-            'weapons'                       => $this->getWeapons($filter)
+            'filter'     => $filter,
+            ...$this->weaponListRepository->findFilters($filter, $this->getUserId(), $this->getLocaleId()),
+            'summary'    => $this->security->isGranted(Weapon::PERMISSION_WEAPON_OWN) ? $this->getSummary($filter) : null,
+            'totalNames' => $this->getTotalNames(),
+            'weapons'    => $this->getWeapons($filter)
         ];
     }
 
@@ -347,6 +219,14 @@ readonly class WeaponHelper
         if ($owned) {
             $this->releaseLinkedEvolutions($weaponId);
         }
+    }
+
+    /**
+     * @return AbstractListRepository<Weapon>
+     */
+    private function getListRepository(): AbstractListRepository
+    {
+        return $this->weaponListRepository;
     }
 
     private function getLocaleId(): int
