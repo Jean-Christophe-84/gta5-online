@@ -5,22 +5,12 @@ COMPOSER  = composer
 
 # Alias
 SYMFONY = $(EXEC_PHP) bin/console
-# if you use Docker you can replace with: "docker-compose exec my_php_container $(EXEC_PHP) bin/console"
 
 # Executables: vendors
-PHPUNIT = vendor/phpunit/phpunit/phpunit
-RECTOR  = vendor/bin/rector
-
-# Executables: local only
-SYMFONY_BIN = symfony
-
-# Executables: prod only
-CERTBOT = certbot
+RECTOR = vendor/bin/rector
 
 # Misc
 .DEFAULT_GOAL = help
-.PHONY        : # Not needed here, but you can put your all your targets to be sure
-                # there is no name conflict between your files and your targets.
 
 ## —— Harder, Better, Faster, Stronger  ———————————————————————————————————
 help: ## Outputs this help screen
@@ -62,25 +52,8 @@ cc: ## Clear the cache. DID YOU CLEAR YOUR CACHE????
 warmup: ## Warmup the cache
 	ddev $(SYMFONY) cache:warmup
 
-purge: ## Purge cache and logs
+purge: ## Purge the cache
 	rm -rf var/cache/*
-
-migration: ## Doctrine Migration
-	ddev $(SYMFONY) doctrine:migration:diff --no-interaction
-	ddev $(SYMFONY) doctrine:migration:migrate --no-interaction
-
-messenger: ## launch messenger
-	ddev $(SYMFONY) messenger:consume async -vv
-
-## —— Symfony binary  ————————————————————————————————————————————————————————
-cert-install: ## Install the local HTTPS certificates
-	ddev $(SYMFONY) server:ca:install
-
-serve: ## Serve the application with HTTPS support (add "--no-tls" to disable https)
-	ddev $(SYMFONY) serve --daemon --port=$(HTTP_PORT)
-
-unserve: ## Stop the webserver
-	ddev $(SYMFONY) server:stop
 
 ## —— Project ———————————————————————————————————————————————————————————————
 # backup/ is also a directory: without .PHONY, make would consider this target up to date
@@ -94,14 +67,21 @@ reset: ## Reset data project from backup/gta5_online.sql (FILE=backup/history/�
 	ddev import-db --file=$(or $(FILE),backup/gta5_online.sql)
 	$(MAKE) purge
 
+## —— Tests —————————————————————————————————————————————————————————————————
+test: ## Run the PHPUnit suite (FILTER=… to run some tests only)
+	$(DDEV_EXEC) "php bin/phpunit $(if $(FILTER),--filter '$(FILTER)')"
+
+test-js: ## Run the browser tests (Panther, about 4 min; FILTER=… to run some tests only)
+	$(DDEV_EXEC) "php bin/phpunit --group js $(if $(FILTER),--filter '$(FILTER)')"
+
 ## —— PHPStan ———————————————————————————————————————————————————————————————
 phpstan: ## Static analysis of src and tests (level in phpstan.dist.neon)
 	$(DDEV_EXEC) php bin/console cache:warmup --env=dev --quiet
 	$(DDEV_EXEC) vendor/bin/phpstan analyse --memory-limit=1G
 
 ## —— Rector ————————————————————————————————————————————————————————————————
-rector-list:
+rector-list: ## Show the changes Rector would make (dry run)
 	$(DDEV_EXEC) $(RECTOR) process --dry-run
 
-rector:
+rector: ## Apply the Rector changes
 	$(DDEV_EXEC) $(RECTOR) process

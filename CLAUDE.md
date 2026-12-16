@@ -10,6 +10,8 @@ Application Symfony 7.4 / PHP 8.6 / Apache 2.4 / MariaDB 12.3, exécutée dans *
 ddev exec php bin/phpunit                                          # toute la suite
 ddev exec php bin/phpunit tests/Functional/BountyTargetTest.php    # un fichier
 ddev exec php bin/phpunit --filter testNomDuTest                   # un test
+make test                                                          # toute la suite (FILTER=… pour quelques tests)
+make test-js                                                       # tests navigateur (FILTER=… pour quelques tests)
 make cc                                                            # vider le cache (ddev php bin/console c:c)
 make phpstan                                                       # PHPStan niveau 1 sur src et tests (phpstan.dist.neon, extensions Symfony, Doctrine et PHPUnit), sans erreur ni baseline
 make rector-list                                                   # Rector en dry-run sur config, public, src et tests (sets PHP 8.5, deadCode, codeQuality, Symfony, Doctrine)
