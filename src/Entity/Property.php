@@ -77,7 +77,7 @@ class Property
     #[ORM\Column(length: 256, nullable: true)]
     private ?string $path = null;
 
-    public string $temp;
+    public ?string $temp = null;
 
     /** @var Collection<int, PropertyLocale> */
     #[ORM\OneToMany(targetEntity: PropertyLocale::class, mappedBy: 'property')]

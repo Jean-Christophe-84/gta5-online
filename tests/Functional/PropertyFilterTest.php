@@ -35,6 +35,10 @@ class PropertyFilterTest extends AppWebTestCase
         );
     }
 
+    /**
+     * @param array<int|string, mixed> $parameters
+     * @return array<string, mixed>
+     */
     private function filterProperties(array $parameters): array
     {
         $this->client->request(

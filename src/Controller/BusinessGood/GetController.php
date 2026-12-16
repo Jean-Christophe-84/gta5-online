@@ -37,7 +37,7 @@ class GetController extends AbstractController
                 );
             }
 
-            $businessGood = $businessGoodHelper->getBusinessGood($request->query->get('businessGoodId'));
+            $businessGood = $businessGoodHelper->getBusinessGood($request->query->getInt('businessGoodId'));
         } else {
             if ($delete || !$this->isGranted(BusinessGood::PERMISSION_BUSINESS_GOOD_ADD)) {
                 return new JsonResponse(

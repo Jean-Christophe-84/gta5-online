@@ -44,7 +44,7 @@ readonly class ConfigurationHelper
         $curl = curl_init();
         curl_setopt($curl, CURLOPT_URL, self::SITE_VERIFY_URL);
         curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($curl, CURLOPT_POST, true);
         curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, self::TURNSTILE_TIMEOUT);
         curl_setopt($curl, CURLOPT_TIMEOUT, self::TURNSTILE_TIMEOUT);
@@ -113,6 +113,7 @@ readonly class ConfigurationHelper
     }
 
     /**
+     * @param array<string, string> $fields
      * @throws DoctrineDBALException
      */
     public function getMissingFieldMessage(Request $request, array $fields): ?string
@@ -131,6 +132,9 @@ readonly class ConfigurationHelper
         return (int)$this->parameterBag->get('per_page');
     }
 
+    /**
+     * @param class-string $acquisitionClass
+     */
     public function getPromotionMessage(Request $request, string $acquisitionClass, string $field): ?string
     {
         $acquisitionIds = array_filter($request->request->all($field));
@@ -166,6 +170,7 @@ readonly class ConfigurationHelper
     }
 
     /**
+     * @param array<int|string, mixed> $parameters
      * @throws DoctrineDBALException
      */
     public function getTranslateLocale(string|TranslatableInterface $string, array $parameters = [], ?string $locale = null): string
@@ -188,6 +193,10 @@ readonly class ConfigurationHelper
         return $user;
     }
 
+    /**
+     * @param list<object> $entities
+     * @return array<int, object>
+     */
     public function indexByEntityId(array $entities, string $name): array
     {
         $indexedEntities = [];
@@ -199,7 +208,7 @@ readonly class ConfigurationHelper
         return $indexedEntities;
     }
 
-    public function mbUcfirst($string): string
+    public function mbUcfirst(string $string): string
     {
         if (function_exists('mb_strtoupper') && function_exists('mb_substr')) {
             return mb_strtoupper(mb_substr($string, 0, 1), 'UTF-8') . mb_substr($string, 1);
@@ -212,6 +221,10 @@ readonly class ConfigurationHelper
         return ucfirst($string);
     }
 
+    /**
+     * @param array<mixed> $rows
+     * @return array<mixed>
+     */
     public function removeExternalData(array $rows): array
     {
         if ($this->security->isGranted('ROLE_ADMIN')) {
@@ -254,7 +267,7 @@ readonly class ConfigurationHelper
     /**
      * @throws DeepLException
      */
-    public function translate($text, $source = null, $target = 'en'): string
+    public function translate(?string $text, ?string $source = null, string $target = 'en'): string
     {
         if (trim((string)$text) === '') {
             return '';

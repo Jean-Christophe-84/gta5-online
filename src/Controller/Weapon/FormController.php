@@ -126,7 +126,7 @@ class FormController extends AbstractController
                 $weapon->setUrl(trim($request->request->get('url')) ? : null);
             }
 
-            $weapon->setUnlockRank(trim($request->request->get('unlockRank')) ? : null);
+            $weapon->setUnlockRank((int)trim($request->request->get('unlockRank')) ?: null);
 
             $entityManager->persist($weapon);
             $entityManager->flush();
@@ -152,7 +152,7 @@ class FormController extends AbstractController
 
             $entityManager->flush();
 
-            if ($request->request->get('owned') && $request->request->get('owned') !== "0") {
+            if ($request->request->get('owned')) {
                 $weaponHelper->releaseLinkedEvolutions($weapon->id);
             }
 

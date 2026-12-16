@@ -17,6 +17,7 @@ readonly class DeletionResponder
     }
 
     /**
+     * @param array{blockers: list<array{count: int, names: list<mixed>, type: string}>, warnings?: list<string>} $deletion
      * @throws LoaderError|RuntimeError|SyntaxError
      */
     public function json(string $body, array $deletion): JsonResponse

@@ -10,6 +10,10 @@ readonly class LinkSynchronizer
     {
     }
 
+    /**
+     * @param list<object> $links
+     * @param list<object> $targets
+     */
     public function sync(array $links, string $targetName, array $targets, callable $create): void
     {
         $linksByTargetId = [];
@@ -34,6 +38,11 @@ readonly class LinkSynchronizer
         }
     }
 
+    /**
+     * @param list<object> $links
+     * @param class-string $targetClass
+     * @param array<int|string> $ids
+     */
     public function syncIds(array $links, string $targetName, string $targetClass, array $ids, callable $create): void
     {
         $repository = $this->entityManager->getRepository($targetClass);

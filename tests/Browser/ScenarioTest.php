@@ -12,6 +12,9 @@ use Symfony\Component\Panther\Client;
 #[Group('js')]
 class ScenarioTest extends BrowserTestCase
 {
+    /**
+     * @return iterable<string, list<mixed>>
+     */
     public static function viewportProvider(): iterable
     {
         foreach (array_keys(self::VIEWPORTS) as $viewport) {

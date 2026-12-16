@@ -8,7 +8,6 @@ use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\Mime\Email;
 
 class AccountTest extends AppWebTestCase
 {
@@ -27,7 +26,7 @@ class AccountTest extends AppWebTestCase
         $user = $this->connection->fetchAssociative('SELECT * FROM user WHERE mail = ?', ['register@example.com']);
 
         $this->assertSame((int)$this->fetchOne('SELECT id FROM group_gta WHERE `default` = 1'), (int)$user['group_gta_id']);
-        $this->assertSame('ne-pas-repondre@gta5-online.fr', $this->getMailerMessage()->getFrom()[0]->getAddress());
+        $this->assertSame('ne-pas-repondre@gta5-online.fr', $this->getEmail()->getFrom()[0]->getAddress());
         $this->assertSame(['ROLE_USER'], json_decode($user['roles'], true));
         $this->assertSame([1, 0, 0], [(int)$user['active'], (int)$user['verify_mail'], (int)$user['verify_attempts']]);
         $this->assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $user['verify_code']);
@@ -50,8 +49,8 @@ class AccountTest extends AppWebTestCase
         $this->assertSame(1, (int)$this->fetchOne('SELECT COUNT(*) FROM user WHERE mail = ?', ['duplicate@example.com']));
 
         $this->assertEmailCount(1);
-        $this->assertStringContainsString('/login', $this->getMailerMessage()->getHtmlBody());
-        $this->assertStringNotContainsString('/user/verify-mail/', $this->getMailerMessage()->getHtmlBody());
+        $this->assertStringContainsString('/login', $this->getEmail()->getHtmlBody());
+        $this->assertStringNotContainsString('/user/verify-mail/', $this->getEmail()->getHtmlBody());
     }
 
     public function testRegisterRefusesInvalidFields(): void
@@ -87,7 +86,7 @@ class AccountTest extends AppWebTestCase
         $this->client->request('POST', '/locale/switch', ['_token' => $token, 'code' => 'en', '_target_path' => '/login']);
         $this->register('english@example.com');
 
-        $email = $this->getMailerMessage();
+        $email = $this->getEmail();
 
         $this->assertSame('no-reply@gta5-online.fr', $email->getFrom()[0]->getAddress());
         $this->assertSame('Validate your GTA 5 Online account', $email->getSubject());
@@ -98,7 +97,7 @@ class AccountTest extends AppWebTestCase
         $this->client->setServerParameter('HTTP_HOST', 'evil.example');
         $this->register('host@example.com');
 
-        $html = $this->getMailerMessage()->getHtmlBody();
+        $html = $this->getEmail()->getHtmlBody();
 
         $this->assertStringContainsString('href="' . rtrim($_ENV['URL_SITE'], '/') . '/user/verify-mail/', $html);
         $this->assertStringNotContainsString('evil.example', $html);
@@ -234,7 +233,7 @@ class AccountTest extends AppWebTestCase
 
         $this->assertTrue($response['success']);
         $this->assertEmailCount(1);
-        $this->assertStringContainsString('/login', $this->getMailerMessage()->getHtmlBody());
+        $this->assertStringContainsString('/login', $this->getEmail()->getHtmlBody());
         $this->assertNotSame($password, $this->fetchOne('SELECT password FROM user WHERE id = ?', [$userId]));
         $this->assertSame(1, (int)$this->fetchOne('SELECT verify_mail FROM user WHERE id = ?', [$userId]));
 
@@ -285,7 +284,7 @@ class AccountTest extends AppWebTestCase
         $this->assertTrue($this->post('/user/form', [...$fields, 'password' => 'NouveauMotDePasse-2026', 'userId' => $userId], '/users')['success']);
         $this->assertNotSame($hash, $this->fetchOne('SELECT password FROM user WHERE id = ?', [$userId]));
         $this->assertEmailCount(1);
-        $this->assertStringContainsString('/login', $this->getMailerMessage()->getHtmlBody());
+        $this->assertStringContainsString('/login', $this->getEmail()->getHtmlBody());
     }
 
     /**
@@ -306,7 +305,7 @@ class AccountTest extends AppWebTestCase
 
         $this->assertTrue($response['success']);
         $this->assertSame(0, (int)$this->fetchOne('SELECT verify_mail FROM user WHERE mail = ?', ['admin-created@example.com']));
-        $this->assertStringContainsString('/user/verify-mail/', $this->getMailerMessage()->getHtmlBody());
+        $this->assertStringContainsString('/user/verify-mail/', $this->getEmail()->getHtmlBody());
     }
 
     /**
@@ -425,6 +424,9 @@ class AccountTest extends AppWebTestCase
         return $id;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function register(string $mail, string $password = self::PASSWORD): array
     {
         return $this->post(
@@ -436,8 +438,7 @@ class AccountTest extends AppWebTestCase
 
     private function getLinkCode(): string
     {
-        /** @var Email $email */
-        $email = $this->getMailerMessage();
+        $email = $this->getEmail();
 
         preg_match('#/user/(?:verify-mail|reset-password)/\d+/([a-f0-9]{64})#', $email->getHtmlBody(), $matches);
 

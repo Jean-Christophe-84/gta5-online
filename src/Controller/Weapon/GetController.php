@@ -47,7 +47,7 @@ class GetController extends AbstractController
                 );
             }
 
-            $weapon = $weaponHelper->getWeapon($request->query->get('weaponId'));
+            $weapon = $weaponHelper->getWeapon($request->query->getInt('weaponId'));
         } else {
             if ($delete || !$this->isGranted(Weapon::PERMISSION_WEAPON_ADD)) {
                 return new JsonResponse(

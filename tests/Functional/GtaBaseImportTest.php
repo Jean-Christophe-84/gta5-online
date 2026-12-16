@@ -217,7 +217,7 @@ class GtaBaseImportTest extends AppWebTestCase
             $container->get(EntityManagerInterface::class), $container->get(ParameterBagInterface::class), $container->get(RequestStack::class),
             $container->get(Security::class), $container->get(TranslatorInterface::class)
         ) extends ConfigurationHelper {
-            public function translate($text, $source = null, $target = 'en'): string
+            public function translate(?string $text, ?string $source = null, string $target = 'en'): string
             {
                 return '[' . $target . '] ' . $text;
             }
@@ -232,6 +232,7 @@ class GtaBaseImportTest extends AppWebTestCase
     }
 
     /**
+     * @param array<string, mixed> $defaults
      * @throws DoctrineDBALException
      */
     private function setFixtureUrl(string $table, string $name, ?string $file, array $defaults): void

@@ -81,6 +81,9 @@ class ListFilterTest extends AppWebTestCase
         ]
     ];
 
+    /**
+     * @return iterable<string, list<mixed>>
+     */
     public static function filterProvider(): iterable
     {
         foreach (self::FILTERS as $route => $filters) {
@@ -90,6 +93,9 @@ class ListFilterTest extends AppWebTestCase
         }
     }
 
+    /**
+     * @return iterable<string, list<mixed>>
+     */
     public static function listProvider(): iterable
     {
         foreach (self::LISTS as $page => $route) {
@@ -339,6 +345,9 @@ class ListFilterTest extends AppWebTestCase
         $this->assertSame('', trim(static::getContainer()->get('twig')->render('_partial/tips.html.twig', ['tips' => []])));
     }
 
+    /**
+     * @return array<string, string>
+     */
     private function getSortRanks(): array
     {
         $template = json_decode($this->client->getResponse()->getContent(), true)['template'];

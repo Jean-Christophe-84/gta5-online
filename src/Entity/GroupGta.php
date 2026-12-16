@@ -76,16 +76,25 @@ class GroupGta
         return $this;
     }
 
+    /**
+     * @return Collection<int, GroupGtaLocale>
+     */
     public function getGroupGtaLocales(): Collection
     {
         return $this->groupGtaLocales;
     }
 
+    /**
+     * @return Collection<int, PermissionGroupGta>
+     */
     public function getPermissionGroups(): Collection
     {
         return $this->permissionGroups;
     }
 
+    /**
+     * @return Collection<int, User>
+     */
     public function getUsers(): Collection
     {
         return $this->users;

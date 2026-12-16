@@ -15,13 +15,13 @@ class SecurityTest extends AppWebTestCase
 
             $policy = (string)$this->client->getResponse()->headers->get('Content-Security-Policy');
 
-            preg_match("/script-src ([^;]+)/", $policy, $scriptSources);
+            $this->assertSame(1, preg_match('/script-src ([^;]+)/', $policy, $scriptSources), $url);
 
             $this->assertStringContainsString("default-src 'self'", $policy, $url);
             $this->assertStringContainsString("object-src 'none'", $policy, $url);
             $this->assertStringContainsString("frame-ancestors 'none'", $policy, $url);
-            $this->assertStringContainsString("'self'", $scriptSources[1] ?? '', $url);
-            $this->assertStringNotContainsString('unsafe', $scriptSources[1] ?? '', $url);
+            $this->assertStringContainsString("'self'", $scriptSources[1], $url);
+            $this->assertStringNotContainsString('unsafe', $scriptSources[1], $url);
         }
     }
 

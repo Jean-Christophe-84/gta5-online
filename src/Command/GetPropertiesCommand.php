@@ -81,6 +81,7 @@ class GetPropertiesCommand extends Command
     }
 
     /**
+     * @param Locale[] $localesDb
      * @throws Exception
      */
     private function processPropertyItem(string $url, array $localesDb): void
@@ -171,6 +172,7 @@ class GetPropertiesCommand extends Command
     }
 
     /**
+     * @param Locale[] $localesDb
      * @throws DeepLException
      */
     private function getPropertyType(DOMXPath $xpath, array $localesDb): ?PropertyType

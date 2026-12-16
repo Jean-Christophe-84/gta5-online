@@ -13,6 +13,9 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 class ConfigurationHelperTest extends KernelTestCase
 {
+    /**
+     * @return iterable<string, list<mixed>>
+     */
     public static function formatProvider(): iterable
     {
         yield 'nombre fr' => ['fr', 'formatNumber', [1234567.891, 2], '1 234 567,89'];
@@ -32,6 +35,9 @@ class ConfigurationHelperTest extends KernelTestCase
         yield 'traduction d\'un texte vide sans appel à DeepL' => ['fr', 'translate', [' ', 'en', 'fr'], ''];
     }
 
+    /**
+     * @param list<string> $arguments
+     */
     #[DataProvider('formatProvider')]
     public function testFormat(string $locale, string $method, array $arguments, string $expected): void
     {

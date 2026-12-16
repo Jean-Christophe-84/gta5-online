@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Mime\Email;
 
 abstract class AppWebTestCase extends WebTestCase
 {
@@ -26,6 +27,7 @@ abstract class AppWebTestCase extends WebTestCase
     }
 
     /**
+     * @param array<int|string, mixed> $parameters
      * @throws DoctrineDBALException
      */
     protected function fetchOne(string $query, array $parameters = []): mixed
@@ -33,6 +35,18 @@ abstract class AppWebTestCase extends WebTestCase
         return $this->connection->fetchOne($query, $parameters);
     }
 
+    protected function getEmail(): Email
+    {
+        $message = $this->getMailerMessage();
+        $this->assertInstanceOf(Email::class, $message);
+
+        return $message;
+    }
+
+    /**
+     * @param array<int|string, mixed> $parameters
+     * @return array<string, list<string|null>|string>
+     */
     protected function getModalFields(string $uri, array $parameters = []): array
     {
         $this->client->request('GET', $uri, $parameters);
@@ -75,6 +89,10 @@ abstract class AppWebTestCase extends WebTestCase
         $this->client->loginUser($entityManager->getRepository(User::class)->find(self::USER_ID));
     }
 
+    /**
+     * @param array<int|string, mixed> $parameters
+     * @return array<string, mixed>
+     */
     protected function post(string $uri, array $parameters, string $page): array
     {
         $token = $this->client->request('GET', $page)->filter('meta[name="csrf-token"]')->attr('content');
@@ -85,6 +103,7 @@ abstract class AppWebTestCase extends WebTestCase
     }
 
     /**
+     * @param array<int, bool> $owneds
      * @throws DoctrineDBALException
      */
     protected function setOwned(string $table, string $column, array $owneds): void

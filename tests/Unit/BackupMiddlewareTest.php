@@ -10,6 +10,9 @@ use PHPUnit\Framework\TestCase;
 
 class BackupMiddlewareTest extends TestCase
 {
+    /**
+     * @return list<array{string, int|string, bool}>
+     */
     public static function provideQueries(): array
     {
         return [

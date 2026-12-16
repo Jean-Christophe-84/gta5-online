@@ -124,6 +124,7 @@ class HeistCayoPericoTest extends AppWebTestCase
     }
 
     /**
+     * @return array{int, int}
      * @throws DoctrineDBALException
      */
     private function getCheapestMainLoot(): array
@@ -133,6 +134,9 @@ class HeistCayoPericoTest extends AppWebTestCase
         return [(int)$mainLoot['id'], (int)$mainLoot['price']];
     }
 
+    /**
+     * @return list<int>
+     */
     private function getLootOnTheExit(int $players): array
     {
         $crawler = $this->client->request('GET', '/heist/cayo-perico');
@@ -147,6 +151,7 @@ class HeistCayoPericoTest extends AppWebTestCase
     }
 
     /**
+     * @return array{int, int}
      * @throws DoctrineDBALException
      */
     private function getSecondaryLootPrices(string $name): array
@@ -169,6 +174,7 @@ class HeistCayoPericoTest extends AppWebTestCase
     }
 
     /**
+     * @param array<string, mixed> $values
      * @throws DoctrineDBALException
      */
     private function resetHeist(array $values): void

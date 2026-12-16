@@ -99,6 +99,10 @@ class BackupHelperTest extends KernelTestCase
         return static::getContainer()->get(BackupHelper::class);
     }
 
+    /**
+     * @param list<string> $dates
+     * @return list<string>
+     */
     private function getPaths(array $dates): array
     {
         return array_map(fn(string $date) => $this->getHelper()->getHistoryDirectory() . '/gta5_online_' . $date . '.sql.gz', $dates);

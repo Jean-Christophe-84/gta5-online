@@ -14,8 +14,10 @@ use PHPUnit\Framework\TestCase;
 
 class LinkSynchronizerTest extends TestCase
 {
+    /** @var list<object> */
     private array $persisted = [];
 
+    /** @var list<object> */
     private array $removed = [];
 
     private Vehicle $vehicle;
@@ -83,7 +85,7 @@ class LinkSynchronizerTest extends TestCase
     private function createSynchronizer(): LinkSynchronizer
     {
         $repository = $this->createStub(EntityRepository::class);
-        $repository->method('find')->willReturnCallback(fn($id) => $this->vehicleClasses[(int) $id] ?? null);
+        $repository->method('find')->willReturnCallback(fn($id) => $this->vehicleClasses[(int)$id] ?? null);
 
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('getRepository')->willReturn($repository);

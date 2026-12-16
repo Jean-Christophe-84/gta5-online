@@ -49,7 +49,7 @@ class GetController extends AbstractController
                 );
             }
 
-            $vehicle = $vehicleHelper->getVehicle($request->query->get('vehicleId'));
+            $vehicle = $vehicleHelper->getVehicle($request->query->getInt('vehicleId'));
             $copy    = false;
         } elseif ($request->query->get('vehicleCopyId')) {
             if ($delete || !$this->isGranted(Vehicle::PERMISSION_VEHICLE_ADD)) {
@@ -58,7 +58,7 @@ class GetController extends AbstractController
                 );
             }
 
-            $vehicle = $vehicleHelper->getVehicle($request->query->get('vehicleCopyId'));
+            $vehicle = $vehicleHelper->getVehicle($request->query->getInt('vehicleCopyId'));
             $copy    = true;
         } else {
             if ($delete || !$this->isGranted(Vehicle::PERMISSION_VEHICLE_ADD)) {

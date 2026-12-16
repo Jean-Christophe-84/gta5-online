@@ -13,6 +13,9 @@ class UserExtension
     {
     }
 
+    /**
+     * @param list<string>|string|null $object
+     */
     #[AsTwigFilter(name: 'role', isSafe: ['html'])]
     public function getRole(array|string|null $object): string
     {

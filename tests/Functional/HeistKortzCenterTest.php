@@ -114,6 +114,7 @@ class HeistKortzCenterTest extends AppWebTestCase
     }
 
     /**
+     * @return array{int, int, int}
      * @throws DoctrineDBALException
      */
     private function getSecondaryLootWithSeveralNames(): array

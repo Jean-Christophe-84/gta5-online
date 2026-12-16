@@ -3,6 +3,8 @@
 namespace App\Service;
 
 use DOMDocument;
+use DOMElement;
+use DOMNode;
 use DOMXPath;
 
 readonly class GtaBaseReader
@@ -23,12 +25,15 @@ readonly class GtaBaseReader
         return $value !== null && preg_match('/^\$?([\d,]+)/', $value, $matches) ? (int)str_replace(',', '', $matches[1]) : null;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getFieldLinkTitles(DOMXPath $xpath, string $field, string $prefix): array
     {
         $values = [];
 
         foreach ($xpath->query($this->getFieldQuery($field) . '//a[@title]') as $node) {
-            if (str_starts_with($title = $node->getAttribute('title'), $prefix)) {
+            if ($node instanceof DOMElement && str_starts_with($title = $node->getAttribute('title'), $prefix)) {
                 $values[] = trim(substr($title, strlen($prefix)));
             }
         }
@@ -38,7 +43,7 @@ readonly class GtaBaseReader
 
     public function getFieldValue(DOMXPath $xpath, string $field): ?string
     {
-        $value = $xpath->query($this->getFieldQuery($field) . '//*[contains(concat(" ", normalize-space(@class), " "), " field-value ")]')?->item(0)?->textContent;
+        $value = $this->queryFirst($xpath, $this->getFieldQuery($field) . '//*[contains(concat(" ", normalize-space(@class), " "), " field-value ")]')?->textContent;
         $value = $value !== null ? trim(preg_replace('/\s+/u', ' ', $value)) : '';
 
         return $value !== '' ? $value : null;
@@ -46,7 +51,7 @@ readonly class GtaBaseReader
 
     public function getName(DOMXPath $xpath): string
     {
-        $name         = trim(preg_replace('/\s+/u', ' ', $xpath->query('//h1')?->item(0)?->textContent ?? ''));
+        $name         = trim(preg_replace('/\s+/u', ' ', $this->queryFirst($xpath, '//h1')->textContent ?? ''));
         $manufacturer = $this->getFieldValue($xpath, 'manufacturer');
 
         if ($manufacturer && str_starts_with($name, $manufacturer . ' ')) {
@@ -56,6 +61,9 @@ readonly class GtaBaseReader
         return $name;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getRelatedNames(DOMXPath $xpath, string $field): array
     {
         $names = [];
@@ -69,7 +77,8 @@ readonly class GtaBaseReader
 
     public function getThumbnail(DOMXPath $xpath): ?string
     {
-        $source = $xpath->query('//figure[contains(@class, "item-image")]//img[@src]')?->item(0)?->getAttribute('src');
+        $node   = $this->queryFirst($xpath, '//figure[contains(@class, "item-image")]//img[@src]');
+        $source = $node instanceof DOMElement ? $node->getAttribute('src') : null;
 
         if (!$source) {
             return null;
@@ -94,5 +103,12 @@ readonly class GtaBaseReader
     private function getFieldQuery(string $field): string
     {
         return '//li[starts-with(concat(normalize-space(@class), " "), "field-entry ' . $field . ' ")]';
+    }
+
+    private function queryFirst(DOMXPath $xpath, string $expression): ?DOMNode
+    {
+        $nodes = $xpath->query($expression);
+
+        return $nodes === false ? null : $nodes->item(0);
     }
 }

@@ -38,7 +38,7 @@ class GetController extends AbstractController
                 );
             }
 
-            $business = $businessHelper->getBusiness($request->query->get('businessId'));
+            $business = $businessHelper->getBusiness($request->query->getInt('businessId'));
         } else {
             if ($delete || !$this->isGranted(Business::PERMISSION_BUSINESS_ADD)) {
                 return new JsonResponse(
@@ -54,7 +54,7 @@ class GetController extends AbstractController
             [
                 'business'            => $business,
                 'propertyTypeLocales' => $entityManager->getRepository(PropertyTypeLocale::class)->findBy(
-                    ['locale' => $this->getUser()->getLocale()], ['name' => 'ASC']
+                    ['locale' => $configurationHelper->getUser()->getLocale()], ['name' => 'ASC']
                 ),
                 'titleUpdates'        => $entityManager->getRepository(TitleUpdate::class)->findBy([], ['name' => 'ASC'])
             ]

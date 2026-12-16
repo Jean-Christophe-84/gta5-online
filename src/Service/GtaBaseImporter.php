@@ -18,8 +18,8 @@ readonly class GtaBaseImporter
     }
 
     /**
+     * @param class-string $entityClass
      * @param Locale[] $localesDb
-     *
      * @throws DeepLException
      */
     public function getLocalized(string $entityClass, string $name, array $localesDb, ?callable $configure = null, ?string $field = null): object
@@ -30,7 +30,7 @@ readonly class GtaBaseImporter
             if ($entity = $this->entityManager->getRepository($entityClass)->findOneBy([$field => $name])) {
                 return $entity;
             }
-        } elseif ($entityLocale = $this->entityManager->getRepository($entityClass . 'Locale')->findOneBy(['name' => $name])) {
+        } elseif ($entityLocale = $this->entityManager->getRepository($this->getLocaleClass($entityClass))->findOneBy(['name' => $name])) {
             return $entityLocale->{'get' . $shortName}();
         }
 
@@ -57,6 +57,9 @@ readonly class GtaBaseImporter
         return $entity;
     }
 
+    /**
+     * @param class-string $entityClass
+     */
     public function getNamed(string $entityClass, string $name, ?callable $configure = null): object
     {
         if ($entity = $this->entityManager->getRepository($entityClass)->findOneBy(['name' => $name])) {
@@ -128,5 +131,17 @@ readonly class GtaBaseImporter
         }
 
         return $localeDb->getCode() !== 'en' ? trim($this->configurationHelper->translate($text, 'en', $localeDb->getCode())) : $text;
+    }
+
+    /**
+     * @param class-string $entityClass
+     * @return class-string
+     */
+    private function getLocaleClass(string $entityClass): string
+    {
+        /** @var class-string $localeClass */
+        $localeClass = $entityClass . 'Locale';
+
+        return $localeClass;
     }
 }

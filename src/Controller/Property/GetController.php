@@ -60,7 +60,7 @@ class GetController extends AbstractController
                 'businesses'                 => $propertyHelper->getBusinessMaximums((int)$request->query->get('propertyId') ? : null),
                 'parentPropertyMessage'      => $propertyHelper->getParentPropertyMessage((int)$request->query->get('propertyId') ? : null, true),
                 'property'                   => $request->query->get('propertyId') ? $propertyHelper->getProperty(
-                    $request->query->get('propertyId')
+                    $request->query->getInt('propertyId')
                 ) : null,
                 'propertyAcquisitionLocales' => $entityManager->getRepository(PropertyAcquisitionLocale::class)->findBy(
                     ['locale' => $locale], ['name' => 'ASC']

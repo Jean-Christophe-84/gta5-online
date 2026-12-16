@@ -26,6 +26,9 @@ abstract class BrowserTestCase extends PantherTestCase
     private static ?bool   $loggedIn = null;
     private static ?string $viewport = null;
 
+    /**
+     * @return iterable<string, list<mixed>>
+     */
     public static function pageProvider(): iterable
     {
         $kernel = static::createKernel();
@@ -78,6 +81,9 @@ abstract class BrowserTestCase extends PantherTestCase
         return $client;
     }
 
+    /**
+     * @return list<string>
+     */
     protected function getConsoleErrors(Client $client): array
     {
         $errors = [];

@@ -147,6 +147,7 @@ class HeistCasinoTest extends AppWebTestCase
     }
 
     /**
+     * @return array{int, int}
      * @throws DoctrineDBALException
      */
     private function getMainLoot(): array
@@ -156,6 +157,9 @@ class HeistCasinoTest extends AppWebTestCase
         return [(int)$mainLoot['id'], (int)$mainLoot['price']];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getProfits(): array
     {
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);

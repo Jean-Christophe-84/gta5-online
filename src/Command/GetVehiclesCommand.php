@@ -91,6 +91,7 @@ class GetVehiclesCommand extends Command
     }
 
     /**
+     * @param Locale[] $localesDb
      * @throws Exception
      */
     private function processVehicleItem(string $url, array $localesDb): void
@@ -206,6 +207,9 @@ class GetVehiclesCommand extends Command
     }
 
     /**
+     * @param class-string $entityClass
+     * @param Locale[] $localesDb
+     * @return list<object>
      * @throws DeepLException
      */
     private function getLocalizedList(DOMXPath $xpath, string $field, string $prefix, string $entityClass, array $localesDb): array
@@ -217,6 +221,7 @@ class GetVehiclesCommand extends Command
     }
 
     /**
+     * @param Locale[] $localesDb
      * @throws DeepLException
      */
     private function getVehicleDrivetrain(DOMXPath $xpath, array $localesDb): ?VehicleDrivetrain
@@ -240,6 +245,10 @@ class GetVehiclesCommand extends Command
         return $name !== null ? $this->gtaBaseImporter->getNamed(VehicleManufacturer::class, $name) : null;
     }
 
+    /**
+     * @param list<string> $names
+     * @return list<Vehicle>
+     */
     private function getVehicles(array $names): array
     {
         $vehicles = $names !== [] ? $this->entityManager->getRepository(Vehicle::class)->findBy(['name' => $names]) : [];

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\User;
 
 use App\Helper\ConfigurationHelper;
@@ -27,7 +29,7 @@ class DeleteAccountController extends AbstractController
         ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request,
         TokenStorageInterface $tokenStorage, UserHelper $userHelper, UserPasswordHasherInterface $userPasswordHasher
     ): JsonResponse {
-        $user = $this->getUser();
+        $user = $configurationHelper->getUser();
 
         if (!$userPasswordHasher->isPasswordValid($user, (string)$request->request->get('password'))) {
             return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('the_password_is_incorrect')), 'success' => false]);

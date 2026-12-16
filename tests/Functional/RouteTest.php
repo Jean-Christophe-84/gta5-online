@@ -18,6 +18,9 @@ class RouteTest extends AppWebTestCase
 
     const string PUBLIC_ROUTES = '/^(check_reset_password_user|check_verify_mail_user|forgot_password_user|legal_mentions|login|register_user|resend_verify_mail_user|reset_password_user|switch_locale|verify_mail_user)$/';
 
+    /**
+     * @return iterable<string, list<mixed>>
+     */
     public static function routeProvider(): iterable
     {
         $kernel = static::createKernel();
@@ -129,7 +132,7 @@ class RouteTest extends AppWebTestCase
             return;
         }
 
-        $this->assertSame(0, preg_match(self::MASKED_EXCEPTION, $content), $name . ' : exception masquée : ' . mb_substr($content, 0, 500));
+        $this->assertDoesNotMatchRegularExpression(self::MASKED_EXCEPTION, $content, $name . ' : exception masquée : ' . mb_substr($content, 0, 500));
         $this->assertSame(0, preg_match(self::INLINE_HANDLER, $content, $matches), $name . ' : gestionnaire en ligne ' . ($matches[0] ?? ''));
         $this->assertSame(0, preg_match(self::INLINE_SCRIPT, $content, $matches), $name . ' : script en ligne ' . ($matches[0] ?? ''));
     }

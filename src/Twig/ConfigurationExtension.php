@@ -74,6 +74,7 @@ class ConfigurationExtension
     }
 
     /**
+     * @param array<int|string, mixed> $parameters
      * @throws DoctrineDBALException
      */
     #[AsTwigFilter(name: 'translateLocale')]
@@ -97,6 +98,9 @@ class ConfigurationExtension
         return $this->entityManager->getRepository(Locale::class)->findBy([], ['name' => 'ASC']);
     }
 
+    /**
+     * @param array<string, mixed> $parameters
+     */
     #[AsTwigFunction(name: 'turnstile_html', isSafe: ['html'])]
     public function turnstile_html(array $parameters = []): string
     {

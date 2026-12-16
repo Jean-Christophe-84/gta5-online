@@ -59,6 +59,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
     #[ORM\Column(nullable: false)]
     private bool $active;
 
+    /** @var list<string> */
     #[ORM\Column(type: 'json', nullable: false)]
     private array $roles = [];
 
@@ -260,6 +261,9 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         return $this->roles;
     }
 
+    /**
+     * @param list<string> $roles
+     */
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;

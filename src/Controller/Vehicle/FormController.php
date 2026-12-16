@@ -151,7 +151,7 @@ class FormController extends AbstractController
             $vehicle->setDiscountedPercentage($request->request->get('discountedPercentage') ? : null);
 
             if ($request->request->get('topSpeedKilometers')) {
-                $topSpeedMiles      = number_format(($request->request->get('topSpeedKilometers') / 1.609344), 2);
+                $topSpeedMiles      = round((float)$request->request->get('topSpeedKilometers') / 1.609344, 2);
                 $topSpeedKilometers = $request->request->get('topSpeedKilometers');
             } else {
                 $topSpeedMiles      = null;
@@ -161,7 +161,7 @@ class FormController extends AbstractController
             $vehicle->setTopSpeedKilometers($topSpeedKilometers);
 
             if ($request->request->get('topSpeedKilometersMaximum')) {
-                $topSpeedMilesMaximum      = number_format(($request->request->get('topSpeedKilometersMaximum') / 1.609344), 2);
+                $topSpeedMilesMaximum      = round((float)$request->request->get('topSpeedKilometersMaximum') / 1.609344, 2);
                 $topSpeedKilometersMaximum = $request->request->get('topSpeedKilometersMaximum');
             } else {
                 $topSpeedMilesMaximum      = null;
@@ -223,7 +223,7 @@ class FormController extends AbstractController
 
             $entityManager->flush();
 
-            if ($request->request->get('owned') && $request->request->get('owned') !== "0") {
+            if ($request->request->get('owned')) {
                 $vehicleHelper->releaseLinkedEvolutions($vehicle->id);
             }
 

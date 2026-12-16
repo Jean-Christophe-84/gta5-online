@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class ReferenceFormTest extends AppWebTestCase
 {
     /**
+     * @return iterable<string, list<mixed>>
      * @throws DoctrineDBALException
      */
     public static function referenceProvider(): iterable
@@ -32,6 +33,7 @@ class ReferenceFormTest extends AppWebTestCase
     }
 
     /**
+     * @param array<int|string, mixed> $parameters
      * @throws DoctrineDBALException
      */
     #[DataProvider('referenceProvider')]
@@ -72,6 +74,7 @@ class ReferenceFormTest extends AppWebTestCase
     }
 
     /**
+     * @param array<int|string, mixed> $parameters
      * @throws DoctrineDBALException
      */
     #[DataProvider('referenceProvider')]
@@ -100,6 +103,7 @@ class ReferenceFormTest extends AppWebTestCase
     }
 
     /**
+     * @param array<int|string, mixed> $parameters
      * @throws DoctrineDBALException
      */
     #[DataProvider('referenceProvider')]

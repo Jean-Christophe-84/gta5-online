@@ -16,6 +16,9 @@ class TipExtension
         'vehicles'       => ['tip_one_sale_per_day' => []]
     ];
 
+    /**
+     * @return array<string, array<string, int>>
+     */
     #[AsTwigFunction(name: 'tips')]
     public function getTips(string $page): array
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\User;
 
 use App\Entity\GroupGtaLocale;
@@ -25,7 +27,7 @@ class GetController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
     public function getUserBody(EntityManagerInterface $entityManager, Request $request, UserHelper $userHelper): Response {
         if ($request->query->get('userId')) {
-            $user = $userHelper->getUser($request->query->get('userId'));
+            $user = $userHelper->getUser($request->query->getInt('userId'));
         } else {
             $user = null;
         }

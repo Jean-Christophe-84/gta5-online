@@ -7,6 +7,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class BusinessRuleTest extends AppWebTestCase
 {
+    /**
+     * @return iterable<string, list<mixed>>
+     */
     public static function promotionProvider(): iterable
     {
         yield 'property' => ['property', 'properties', ['price' => 150000], 'SELECT discounted_percentage FROM property WHERE name = ?'];
@@ -154,6 +157,7 @@ class BusinessRuleTest extends AppWebTestCase
     }
 
     /**
+     * @param array<string, int> $parameters
      * @throws DoctrineDBALException
      */
     #[DataProvider('promotionProvider')]
@@ -256,6 +260,9 @@ class BusinessRuleTest extends AppWebTestCase
         return (int)$this->connection->lastInsertId();
     }
 
+    /**
+     * @return list<int>
+     */
     private function createEvolutionPair(string $entity): array
     {
         $ids = [];

@@ -97,7 +97,7 @@ class Weapon
     #[ORM\Column(length: 256, nullable: true)]
     private ?string $path = null;
 
-    public string $temp;
+    public ?string $temp = null;
 
     /** @var Collection<int, HeistCasinoGunmanWeapon> */
     #[ORM\OneToMany(targetEntity: HeistCasinoGunmanWeapon::class, mappedBy: 'weapon')]

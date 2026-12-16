@@ -18,6 +18,9 @@ class PageInteractionTest extends BrowserTestCase
         'suppression' => 'table [data-modal-open][data-delete]'
     ];
 
+    /**
+     * @return iterable<string, list<mixed>>
+     */
     public static function listProvider(): iterable
     {
         foreach (array_keys(self::VIEWPORTS) as $viewport) {

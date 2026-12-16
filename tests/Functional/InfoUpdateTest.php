@@ -50,6 +50,7 @@ class InfoUpdateTest extends AppWebTestCase
     }
 
     /**
+     * @return array{int, bool}
      * @throws DoctrineDBALException
      */
     private function getUpdatedInfo(string $query): array

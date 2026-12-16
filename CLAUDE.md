@@ -13,7 +13,7 @@ ddev exec php bin/phpunit --filter testNomDuTest                   # un test
 make test                                                          # toute la suite (FILTER=… pour quelques tests)
 make test-js                                                       # tests navigateur (FILTER=… pour quelques tests)
 make cc                                                            # vider le cache (ddev php bin/console c:c)
-make phpstan                                                       # PHPStan niveau 1 sur src et tests (phpstan.dist.neon, extensions Symfony, Doctrine et PHPUnit), sans erreur ni baseline
+make phpstan                                                       # PHPStan niveau 6 sur src et tests (phpstan.dist.neon, extensions Symfony, Doctrine et PHPUnit), sans erreur ni baseline
 make rector-list                                                   # Rector en dry-run sur config, public, src et tests (sets PHP 8.5, deadCode, codeQuality, Symfony, Doctrine)
 make rector                                                        # appliquer Rector
 make reset                                                         # recréer la base depuis backup/gta5_online.sql (FILE=backup/history/… pour une sauvegarde plus ancienne)

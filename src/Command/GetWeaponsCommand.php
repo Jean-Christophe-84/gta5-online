@@ -86,6 +86,7 @@ class GetWeaponsCommand extends Command
     }
 
     /**
+     * @param Locale[] $localesDb
      * @throws Exception
      */
     private function processWeaponItem(string $url, array $localesDb): void
@@ -189,6 +190,8 @@ class GetWeaponsCommand extends Command
     }
 
     /**
+     * @param Locale[] $localesDb
+     * @return list<Customization>
      * @throws DeepLException
      */
     private function getCustomizations(DOMXPath $xpath, array $localesDb): array
@@ -207,6 +210,10 @@ class GetWeaponsCommand extends Command
         return $name !== null ? $this->gtaBaseImporter->getNamed(WeaponManufacturer::class, $name) : null;
     }
 
+    /**
+     * @param list<string> $names
+     * @return list<Weapon>
+     */
     private function getWeapons(array $names): array
     {
         $weapons  = [];

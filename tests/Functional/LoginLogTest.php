@@ -88,7 +88,7 @@ class LoginLogTest extends AppWebTestCase
             ['lastname' => 'Nom', 'firstname' => 'Prénom', 'username' => 'Pseudo', 'mail' => 'log@example.com', 'password' => self::PASSWORD, 'personalDatas' => '1'],
             '/login'
         );
-        preg_match('#/user/verify-mail/(\d+)/([a-f0-9]{64})#', $this->getMailerMessage()->getHtmlBody(), $matches);
+        preg_match('#/user/verify-mail/(\d+)/([a-f0-9]{64})#', $this->getEmail()->getHtmlBody(), $matches);
 
         $this->assertTrue($this->post('/user/verify-mail', ['userId' => $matches[1], 'code' => $matches[2]], '/login')['success']);
         $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM login_success'));
