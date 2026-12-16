@@ -17,8 +17,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 #[AsEventListener(event: KernelEvents::REQUEST)]
 readonly class AjaxCsrfListener
 {
-    const array EXCLUDED_ROUTES = ['login', 'switch_locale'];
-    const string TOKEN_ID       = 'ajax';
+    public const array EXCLUDED_ROUTES = ['login', 'switch_locale'];
+    public const string TOKEN_ID = 'ajax';
 
     public function __construct(private ConfigurationHelper $configurationHelper, private CsrfTokenManagerInterface $csrfTokenManager)
     {
@@ -35,7 +35,7 @@ readonly class AjaxCsrfListener
             return;
         }
 
-        if (!$this->csrfTokenManager->isTokenValid(new CsrfToken(self::TOKEN_ID, (string)$request->headers->get('X-CSRF-Token')))) {
+        if (!$this->csrfTokenManager->isTokenValid(new CsrfToken(self::TOKEN_ID, (string) $request->headers->get('X-CSRF-Token')))) {
             $event->setResponse(
                 new JsonResponse(
                     ['message' => ucfirst($this->configurationHelper->getTranslateLocale('invalid_csrf_token')), 'success' => false],

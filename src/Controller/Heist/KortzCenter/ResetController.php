@@ -9,7 +9,6 @@ use App\Helper\HeistKortzCenterHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,13 +18,13 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class ResetController extends AbstractController
 {
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     #[Route(path: '/heist/kortz-center/reset', name: 'reset_kortz_center_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistKortzCenterHelper $heistKortzCenterHelper
+        HeistKortzCenterHelper $heistKortzCenterHelper,
     ): JsonResponse {
         if (!$this->isGranted(HeistKortzCenter::PERMISSION_HEIST_KORTZ_CENTER_DELETE)) {
             return new JsonResponse(
@@ -43,27 +42,27 @@ class ResetController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'message'  => ucfirst($configurationHelper->getTranslateLocale('success_heist', ['heist' => 'kortz_center', 'type' => 'reset'])),
-                    'success'  => true,
+                    'message' => ucfirst($configurationHelper->getTranslateLocale('success_heist', ['heist' => 'kortz_center', 'type' => 'reset'])),
+                    'success' => true,
                     'template' => $this->renderView(
                         'Heist/KortzCenter/_partial/loots.html.twig',
                         [
-                            'difficulties'                   => $heistKortzCenterHelper->getDifficulties(),
-                            'heistKortzCenter'               => $heistKortzCenter,
-                            'heistKortzCenterMainLoots'      => $heistKortzCenterHelper->getHeistKortzCenterMainLoots(),
+                            'difficulties' => $heistKortzCenterHelper->getDifficulties(),
+                            'heistKortzCenter' => $heistKortzCenter,
+                            'heistKortzCenterMainLoots' => $heistKortzCenterHelper->getHeistKortzCenterMainLoots(),
                             'heistKortzCenterSecondaryLoots' => $heistKortzCenterHelper->getHeistKortzCenterSecondaryLoots($user->id),
-                            'materials'                      => $heistKortzCenterHelper->getMaterials(),
-                            'optimizeProfitsForOnePlayer'    => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 1),
-                            'optimizeProfitsForTwoPlayers'   => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 2),
+                            'materials' => $heistKortzCenterHelper->getMaterials(),
+                            'optimizeProfitsForOnePlayer' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 1),
+                            'optimizeProfitsForTwoPlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 2),
                             'optimizeProfitsForThreePlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 3),
-                            'optimizeProfitsForFourPlayers'  => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 4),
-                            'vehicles'                       => $heistKortzCenterHelper->getVehicles(),
-                            'weapons'                        => $heistKortzCenterHelper->getWeapons()
+                            'optimizeProfitsForFourPlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 4),
+                            'vehicles' => $heistKortzCenterHelper->getVehicles(),
+                            'weapons' => $heistKortzCenterHelper->getWeapons(),
                         ]
-                    )
+                    ),
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst($configurationHelper->getTranslateLocale('error_heist', ['heist' => 'kortz_center', 'type' => 'reset']));
 
             return $errorResponder->json($exception, $message);

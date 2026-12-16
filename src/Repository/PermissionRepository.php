@@ -21,6 +21,7 @@ class PermissionRepository extends AbstractRepository
 
     /**
      * @return array<string, bool>
+     *
      * @throws DoctrineDBALException
      */
     public function findGrantedByAttribute(int $groupGtaId): array

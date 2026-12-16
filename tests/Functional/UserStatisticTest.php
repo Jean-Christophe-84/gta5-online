@@ -94,14 +94,14 @@ class UserStatisticTest extends AppWebTestCase
      */
     public function testLastActivityIsWrittenAtMostOncePerDelay(): void
     {
-        $this->connection->executeStatement("UPDATE user SET last_activity = NOW() - INTERVAL 2 MINUTE WHERE id = :userId", ['userId' => self::USER_ID]);
+        $this->connection->executeStatement('UPDATE user SET last_activity = NOW() - INTERVAL 2 MINUTE WHERE id = :userId', ['userId' => self::USER_ID]);
         $old = $this->fetchOne('SELECT last_activity FROM user WHERE id = :userId', ['userId' => self::USER_ID]);
 
         $this->loginAs(1, 'ROLE_ADMIN');
         $this->client->request('GET', '/user/filter?groupGtaId=0&active=null&role=0&search=&page=1');
         $this->assertGreaterThan($old, $this->fetchOne('SELECT last_activity FROM user WHERE id = :userId', ['userId' => self::USER_ID]));
 
-        $this->connection->executeStatement("UPDATE user SET last_activity = NOW() - INTERVAL 10 SECOND WHERE id = :userId", ['userId' => self::USER_ID]);
+        $this->connection->executeStatement('UPDATE user SET last_activity = NOW() - INTERVAL 10 SECOND WHERE id = :userId', ['userId' => self::USER_ID]);
         $recent = $this->fetchOne('SELECT last_activity FROM user WHERE id = :userId', ['userId' => self::USER_ID]);
         $this->client->request('GET', '/users');
         $this->assertSame($recent, $this->fetchOne('SELECT last_activity FROM user WHERE id = :userId', ['userId' => self::USER_ID]));

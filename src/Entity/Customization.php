@@ -14,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'customization')]
 class Customization
 {
-    const string PERMISSION_CUSTOMIZATION_VIEW   = 'CUSTOMIZATION_VIEW';
-    const string PERMISSION_CUSTOMIZATION_ADD    = 'CUSTOMIZATION_ADD';
-    const string PERMISSION_CUSTOMIZATION_EDIT   = 'CUSTOMIZATION_EDIT';
-    const string PERMISSION_CUSTOMIZATION_DELETE = 'CUSTOMIZATION_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_CUSTOMIZATION_VIEW = 'CUSTOMIZATION_VIEW';
+    public const string PERMISSION_CUSTOMIZATION_ADD = 'CUSTOMIZATION_ADD';
+    public const string PERMISSION_CUSTOMIZATION_EDIT = 'CUSTOMIZATION_EDIT';
+    public const string PERMISSION_CUSTOMIZATION_DELETE = 'CUSTOMIZATION_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -43,8 +44,6 @@ class Customization
             return $this->weaponCustomizations;
         }
     }
-
-    use InfoUpdateTrait;
 
     public function __construct()
     {

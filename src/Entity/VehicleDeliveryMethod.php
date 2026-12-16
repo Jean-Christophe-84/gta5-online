@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'vehicle_delivery_method')]
 class VehicleDeliveryMethod
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'vehicleDeliveryMethods')]
@@ -23,8 +24,6 @@ class VehicleDeliveryMethod
 
     #[ORM\Column(nullable: false, options: ['default' => 1])]
     private int $position;
-
-    use InfoUpdateTrait;
 
     public function getVehicle(): ?Vehicle
     {

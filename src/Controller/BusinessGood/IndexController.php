@@ -25,7 +25,7 @@ class IndexController extends AbstractController
     public function index(BusinessGoodHelper $businessGoodHelper, ConfigurationHelper $configurationHelper): Response
     {
         if (!$this->isGranted(BusinessGood::PERMISSION_BUSINESS_GOOD_VIEW)) {
-            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
+            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')));
         }
 
         $filter = $businessGoodHelper->getFilter();
@@ -34,8 +34,8 @@ class IndexController extends AbstractController
             'BusinessGood/index.html.twig',
             [
                 'businessGoods' => $businessGoodHelper->getBusinessGoods($filter),
-                'filter'        => $filter,
-                'totalNames'    => $businessGoodHelper->getTotalNames()
+                'filter' => $filter,
+                'totalNames' => $businessGoodHelper->getTotalNames(),
             ]
         );
     }

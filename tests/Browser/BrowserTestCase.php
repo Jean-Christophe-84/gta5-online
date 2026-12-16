@@ -15,15 +15,15 @@ use Symfony\Component\Routing\RouterInterface;
 
 abstract class BrowserTestCase extends PantherTestCase
 {
-    const string PASSWORD = 'Panther-Test-1!';
+    public const string PASSWORD = 'Panther-Test-1!';
 
-    const int USER_ID = 1;
+    public const int USER_ID = 1;
 
-    const string NOT_PAGE_ROUTES = '/^(check_command_.+|export_account_user|filter_.+|get_.+|logout|reset_password_user|verify_mail_user)$/';
+    public const string NOT_PAGE_ROUTES = '/^(check_command_.+|export_account_user|filter_.+|get_.+|logout|reset_password_user|verify_mail_user)$/';
 
-    const array VIEWPORTS = ['desktop' => [1200, 1000], 'mobile' => [375, 800], 'tablet' => [800, 1000]];
+    public const array VIEWPORTS = ['desktop' => [1200, 1000], 'mobile' => [375, 800], 'tablet' => [800, 1000]];
 
-    private static ?bool   $loggedIn = null;
+    private static ?bool $loggedIn = null;
     private static ?string $viewport = null;
 
     /**
@@ -50,7 +50,7 @@ abstract class BrowserTestCase extends PantherTestCase
 
     protected function assertNoJavascriptError(Client $client, string $label): void
     {
-        $this->assertSame([], $this->getConsoleErrors($client), $label . ' : ' . $client->getCurrentURL());
+        $this->assertSame([], $this->getConsoleErrors($client), $label.' : '.$client->getCurrentURL());
     }
 
     /**
@@ -89,7 +89,7 @@ abstract class BrowserTestCase extends PantherTestCase
         $errors = [];
 
         foreach ($client->getWebDriver()->manage()->getLog('browser') as $log) {
-            if ($log['level'] === 'SEVERE' && !str_starts_with($log['message'], 'https://challenges.cloudflare.com')) {
+            if ('SEVERE' === $log['level'] && !str_starts_with($log['message'], 'https://challenges.cloudflare.com')) {
                 $errors[] = $log['message'];
             }
         }
@@ -111,8 +111,8 @@ abstract class BrowserTestCase extends PantherTestCase
 
     protected function waitFor(Client $client, string $condition, int $milliseconds = 5000): bool
     {
-        for ($i = 0; $i < $milliseconds / 100; $i++) {
-            if ($client->executeScript('return !!(' . $condition . ');')) {
+        for ($i = 0; $i < $milliseconds / 100; ++$i) {
+            if ($client->executeScript('return !!('.$condition.');')) {
                 return true;
             }
 
@@ -125,7 +125,7 @@ abstract class BrowserTestCase extends PantherTestCase
     protected function waitForAjax(Client $client, string $label = '', int $milliseconds = 15000): void
     {
         $client->executeScript(
-            "if (!window.pantherFetch) {
+            'if (!window.pantherFetch) {
                 window.pantherFetch = window.fetch;
                 window.pantherPending = 0;
                 window.fetch = function () {
@@ -143,7 +143,7 @@ abstract class BrowserTestCase extends PantherTestCase
                         throw error;
                     });
                 };
-            }"
+            }'
         );
 
         $idle = "document.readyState === 'complete' && window.pantherPending === 0
@@ -151,9 +151,9 @@ abstract class BrowserTestCase extends PantherTestCase
 
         if (!$this->waitFor($client, $idle, $milliseconds)) {
             $this->fail(
-                'Appels AJAX toujours en cours : ' . $label . ' ' . $client->getCurrentURL() . ' ' . json_encode($client->executeScript(
+                'Appels AJAX toujours en cours : '.$label.' '.$client->getCurrentURL().' '.json_encode($client->executeScript(
                     "return {pending: window.pantherPending, loader: document.getElementById('page-loader')?.classList.contains('is-visible')};"
-                )) . "\n" . implode("\n", $this->getConsoleErrors($client))
+                ))."\n".implode("\n", $this->getConsoleErrors($client))
             );
         }
     }
@@ -165,7 +165,7 @@ abstract class BrowserTestCase extends PantherTestCase
     {
         /** @var UserPasswordHasherInterface $passwordHasher */
         $passwordHasher = static::getContainer()->get(UserPasswordHasherInterface::class);
-        $user           = static::getContainer()->get('doctrine')->getRepository(User::class)->find(self::USER_ID);
+        $user = static::getContainer()->get('doctrine')->getRepository(User::class)->find(self::USER_ID);
 
         $this->getConnection()->executeStatement(
             'UPDATE user SET active = 1, group_gta_id = 1, password = :password, roles = :roles, verify_mail = 1 WHERE id = :id',
@@ -179,8 +179,8 @@ abstract class BrowserTestCase extends PantherTestCase
         }
 
         $client->executeScript(
-            "document.querySelector('form.validation_login #username').value = " . json_encode($user->getMail()) . ";
-             document.querySelector('form.validation_login [name=\"_password\"]').value = " . json_encode(self::PASSWORD) . ";
+            "document.querySelector('form.validation_login #username').value = ".json_encode($user->getMail()).";
+             document.querySelector('form.validation_login [name=\"_password\"]').value = ".json_encode(self::PASSWORD).";
              document.querySelector('form.validation_login').submit();"
         );
 

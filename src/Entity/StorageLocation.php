@@ -14,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'storage_location')]
 class StorageLocation
 {
-    const string PERMISSION_STORAGE_LOCATION_VIEW   = 'STORAGE_LOCATION_VIEW';
-    const string PERMISSION_STORAGE_LOCATION_ADD    = 'STORAGE_LOCATION_ADD';
-    const string PERMISSION_STORAGE_LOCATION_EDIT   = 'STORAGE_LOCATION_EDIT';
-    const string PERMISSION_STORAGE_LOCATION_DELETE = 'STORAGE_LOCATION_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_STORAGE_LOCATION_VIEW = 'STORAGE_LOCATION_VIEW';
+    public const string PERMISSION_STORAGE_LOCATION_ADD = 'STORAGE_LOCATION_ADD';
+    public const string PERMISSION_STORAGE_LOCATION_EDIT = 'STORAGE_LOCATION_EDIT';
+    public const string PERMISSION_STORAGE_LOCATION_DELETE = 'STORAGE_LOCATION_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -55,13 +56,11 @@ class StorageLocation
         }
     }
 
-    use InfoUpdateTrait;
-
     public function __construct()
     {
         $this->propertyTypeStorageLocations = new ArrayCollection();
-        $this->storageLocationLocales       = new ArrayCollection();
-        $this->vehicleStorageLocations      = new ArrayCollection();
+        $this->storageLocationLocales = new ArrayCollection();
+        $this->vehicleStorageLocations = new ArrayCollection();
     }
 
     public function isPropertyRequired(): bool

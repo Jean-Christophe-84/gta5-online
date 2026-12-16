@@ -25,7 +25,8 @@ class GetController extends AbstractController
      */
     #[Route(path: '/user/get', name: 'get_user')]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
-    public function getUserBody(EntityManagerInterface $entityManager, Request $request, UserHelper $userHelper): Response {
+    public function getUserBody(EntityManagerInterface $entityManager, Request $request, UserHelper $userHelper): Response
+    {
         if ($request->query->get('userId')) {
             $user = $userHelper->getUser($request->query->getInt('userId'));
         } else {
@@ -34,19 +35,19 @@ class GetController extends AbstractController
 
         /** @var User $currentUser */
         $currentUser = $this->getUser();
-        $locale      = $entityManager->getRepository(Locale::class)->find($currentUser->getLocale()->id);
+        $locale = $entityManager->getRepository(Locale::class)->find($currentUser->getLocale()->id);
 
         return new JsonResponse(
             [
-                'success'  => true,
+                'success' => true,
                 'template' => $this->renderView(
                     'User/_partial/body.html.twig',
                     [
                         'groupGtaLocales' => $entityManager->getRepository(GroupGtaLocale::class)->findBy(['locale' => $locale], ['name' => 'ASC']),
-                        'roles'           => $userHelper->getRoles(),
-                        'user'            => $user
+                        'roles' => $userHelper->getRoles(),
+                        'user' => $user,
                     ]
-                )
+                ),
             ]
         );
     }

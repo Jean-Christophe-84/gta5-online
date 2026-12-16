@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 readonly class BusinessGoodHelper
 {
     public function __construct(
-        private BusinessGoodRepository $businessGoodRepository, private ConfigurationHelper $configurationHelper, private RequestStack $requestStack
+        private BusinessGoodRepository $businessGoodRepository, private ConfigurationHelper $configurationHelper, private RequestStack $requestStack,
     ) {
     }
 
@@ -23,6 +23,7 @@ readonly class BusinessGoodHelper
 
     /**
      * @return array<string, mixed>|int
+     *
      * @throws DoctrineDBALException
      */
     public function getBusinessGood(int $businessGoodId): array|int
@@ -32,7 +33,9 @@ readonly class BusinessGoodHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|array<string, mixed>|int
+     *
      * @throws DoctrineDBALException
      */
     public function getBusinessGoods(array $filter, bool $count = false): array|int
@@ -42,13 +45,14 @@ readonly class BusinessGoodHelper
 
     /**
      * @return array{blockers: list<array{count: int, names: list<mixed>, type: string}>, warnings: list<string>}
+     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $businessGoodId): array
     {
         return [
             'blockers' => [],
-            'warnings' => []
+            'warnings' => [],
         ];
     }
 
@@ -79,7 +83,9 @@ readonly class BusinessGoodHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

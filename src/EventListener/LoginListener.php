@@ -14,7 +14,7 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 #[AsEventListener(event: LoginSuccessEvent::class, method: 'onLoginSuccess')]
 readonly class LoginListener
 {
-    const int MAX_MAIL_LENGTH = 256;
+    public const int MAX_MAIL_LENGTH = 256;
 
     public function __construct(private BackupListener $backupListener, private EntityManagerInterface $entityManager)
     {
@@ -24,30 +24,30 @@ readonly class LoginListener
     {
         $request = $event->getRequest();
 
-        if ($request->attributes->get('_route') !== 'login') {
+        if ('login' !== $request->attributes->get('_route')) {
             return;
         }
 
         $loginError = new LoginError()
-            ->setEmail(mb_substr(trim((string)$request->request->get('_username')), 0, self::MAX_MAIL_LENGTH))
+            ->setEmail(mb_substr(trim((string) $request->request->get('_username')), 0, self::MAX_MAIL_LENGTH))
             ->setDate()
-            ->setIp((string)$request->getClientIp());
+            ->setIp((string) $request->getClientIp());
 
         $this->entityManager->persist($loginError);
-        $this->backupListener->ignore(fn() => $this->entityManager->flush());
+        $this->backupListener->ignore(fn () => $this->entityManager->flush());
     }
 
     public function onLoginSuccess(LoginSuccessEvent $event): void
     {
         $user = $event->getUser();
 
-        if ($event->getRequest()->attributes->get('_route') !== 'login' || !$user instanceof User) {
+        if ('login' !== $event->getRequest()->attributes->get('_route') || !$user instanceof User) {
             return;
         }
 
-        $loginSuccess = new LoginSuccess()->setUser($user)->setDate()->setIp((string)$event->getRequest()->getClientIp());
+        $loginSuccess = new LoginSuccess()->setUser($user)->setDate()->setIp((string) $event->getRequest()->getClientIp());
 
         $this->entityManager->persist($loginSuccess);
-        $this->backupListener->ignore(fn() => $this->entityManager->flush());
+        $this->backupListener->ignore(fn () => $this->entityManager->flush());
     }
 }

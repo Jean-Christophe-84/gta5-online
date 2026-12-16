@@ -9,7 +9,6 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,7 +25,7 @@ class DeleteController extends AbstractController
     #[Route(path: '/property/delete', name: 'delete_property', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function delete(
-        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, PropertyHelper $propertyHelper, Request $request
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, PropertyHelper $propertyHelper, Request $request,
     ): Response {
         if (!$this->isGranted(Property::PERMISSION_PROPERTY_DELETE)) {
             return new JsonResponse(
@@ -34,7 +33,7 @@ class DeleteController extends AbstractController
             );
         }
 
-        $propertyId = (int)$request->request->get('propertyId');
+        $propertyId = (int) $request->request->get('propertyId');
 
         if (!$property = $propertyHelper->getProperty($propertyId)) {
             return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('a_technical_error_occurred')), 'success' => false]);
@@ -51,16 +50,16 @@ class DeleteController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'filter'     => $this->renderView('Property/_partial/filter.html.twig', $parameters),
-                    'filterTwo'  => $this->renderView('Property/_partial/filter_two.html.twig', $parameters),
-                    'message'    => ucfirst($configurationHelper->getTranslateLocale('success_property_delete', ['name' => $property['name']])),
+                    'filter' => $this->renderView('Property/_partial/filter.html.twig', $parameters),
+                    'filterTwo' => $this->renderView('Property/_partial/filter_two.html.twig', $parameters),
+                    'message' => ucfirst($configurationHelper->getTranslateLocale('success_property_delete', ['name' => $property['name']])),
                     'properties' => $parameters['properties'],
-                    'success'    => true,
-                    'summary'    => $this->renderView('_partial/summary.html.twig', ['entity' => 'properties', 'summary' => $parameters['summary']]),
-                    'template'   => $this->renderView('Property/_partial/template.html.twig', $parameters)
+                    'success' => true,
+                    'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'properties', 'summary' => $parameters['summary']]),
+                    'template' => $this->renderView('Property/_partial/template.html.twig', $parameters),
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst($configurationHelper->getTranslateLocale('error_property_delete', ['name' => $property['name']]));
 
             return $errorResponder->json($exception, $message);

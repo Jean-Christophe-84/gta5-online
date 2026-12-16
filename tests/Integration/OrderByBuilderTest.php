@@ -10,23 +10,23 @@ class OrderByBuilderTest extends KernelTestCase
     public function testOrderByOnlyKeepsSafeColumnsAndDirections(): void
     {
         $orderByBuilder = static::getContainer()->get(OrderByBuilder::class);
-        $query          = 'SELECT vehicle.id, vehicle_alias.label FROM vehicle LEFT JOIN vehicle vehicle_alias ON vehicle_alias.id = vehicle.id';
+        $query = 'SELECT vehicle.id, vehicle_alias.label FROM vehicle LEFT JOIN vehicle vehicle_alias ON vehicle_alias.id = vehicle.id';
 
         $this->assertSame(
             ' ORDER BY vehicle.name ASC, COALESCE(vehicle.price, 0) DESC, vehicle_alias.label ASC, vehicle.id ASC',
             $orderByBuilder->build(
                 $query,
                 [
-                    'vehicle-name'                  => 'ASC',
-                    'vehicle-price'                 => 'DESC',
-                    'vehicle_alias-label'           => 'ASC',
+                    'vehicle-name' => 'ASC',
+                    'vehicle-price' => 'DESC',
+                    'vehicle_alias-label' => 'ASC',
                     'vehicle-name; DROP TABLE user' => 'ASC',
-                    'vehicle-speed'                 => 'ASC; DROP TABLE user',
-                    'vehicle.speed'                 => 'ASC',
-                    'vehicle-unknown_column'        => 'ASC',
-                    'user-id'                       => 'ASC',
-                    'unknown_table-name'            => 'ASC',
-                    0                               => 'ASC'
+                    'vehicle-speed' => 'ASC; DROP TABLE user',
+                    'vehicle.speed' => 'ASC',
+                    'vehicle-unknown_column' => 'ASC',
+                    'user-id' => 'ASC',
+                    'unknown_table-name' => 'ASC',
+                    0 => 'ASC',
                 ],
                 ['vehicle-price' => 'COALESCE(vehicle.price, 0)']
             )
@@ -47,7 +47,7 @@ class OrderByBuilderTest extends KernelTestCase
             ' ORDER BY business.id ASC, business_good.id ASC',
             $orderByBuilder->build(
                 'SELECT g.total FROM (SELECT SUM(s.price) AS total FROM (SELECT business_good.id, (SELECT COUNT(*) FROM vehicle) AS vehicles'
-                . ' FROM business_good LEFT JOIN business ON business.id = business_good.business_id',
+                .' FROM business_good LEFT JOIN business ON business.id = business_good.business_id',
                 ['business-id' => 'ASC']
             )
         );

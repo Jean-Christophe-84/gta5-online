@@ -26,7 +26,7 @@ class FilterController extends AbstractController
     #[Route(path: '/modification-location/filter', name: 'filter_modification-location')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function filter(
-        ReferenceListResponder $referenceListResponder, Request $request, ModificationLocationHelper $modificationLocationHelper
+        ReferenceListResponder $referenceListResponder, Request $request, ModificationLocationHelper $modificationLocationHelper,
     ): JsonResponse {
         return $referenceListResponder->filter($modificationLocationHelper, ModificationLocation::PERMISSION_MODIFICATION_LOCATION_VIEW, $request);
     }

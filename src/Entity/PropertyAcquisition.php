@@ -14,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'property_acquisition')]
 class PropertyAcquisition
 {
-    const string PERMISSION_PROPERTY_ACQUISITION_VIEW   = 'PROPERTY_ACQUISITION_VIEW';
-    const string PERMISSION_PROPERTY_ACQUISITION_ADD    = 'PROPERTY_ACQUISITION_ADD';
-    const string PERMISSION_PROPERTY_ACQUISITION_EDIT   = 'PROPERTY_ACQUISITION_EDIT';
-    const string PERMISSION_PROPERTY_ACQUISITION_DELETE = 'PROPERTY_ACQUISITION_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_PROPERTY_ACQUISITION_VIEW = 'PROPERTY_ACQUISITION_VIEW';
+    public const string PERMISSION_PROPERTY_ACQUISITION_ADD = 'PROPERTY_ACQUISITION_ADD';
+    public const string PERMISSION_PROPERTY_ACQUISITION_EDIT = 'PROPERTY_ACQUISITION_EDIT';
+    public const string PERMISSION_PROPERTY_ACQUISITION_DELETE = 'PROPERTY_ACQUISITION_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -47,11 +48,9 @@ class PropertyAcquisition
         }
     }
 
-    use InfoUpdateTrait;
-
     public function __construct()
     {
-        $this->propertyAcquisitionLocales   = new ArrayCollection();
+        $this->propertyAcquisitionLocales = new ArrayCollection();
         $this->propertyPropertyAcquisitions = new ArrayCollection();
     }
 

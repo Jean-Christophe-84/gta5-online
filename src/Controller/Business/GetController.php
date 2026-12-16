@@ -26,8 +26,8 @@ class GetController extends AbstractController
     #[Route(path: '/business/get', name: 'get_business')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getBusiness(
-        BusinessHelper         $businessHelper, ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder,
-        EntityManagerInterface $entityManager, Request $request
+        BusinessHelper $businessHelper, ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder,
+        EntityManagerInterface $entityManager, Request $request,
     ): Response {
         $delete = $request->query->getBoolean('delete');
 
@@ -52,16 +52,16 @@ class GetController extends AbstractController
         $template = $this->renderView(
             'Business/_partial/body.html.twig',
             [
-                'business'            => $business,
+                'business' => $business,
                 'propertyTypeLocales' => $entityManager->getRepository(PropertyTypeLocale::class)->findBy(
                     ['locale' => $configurationHelper->getUser()->getLocale()], ['name' => 'ASC']
                 ),
-                'titleUpdates'        => $entityManager->getRepository(TitleUpdate::class)->findBy([], ['name' => 'ASC'])
+                'titleUpdates' => $entityManager->getRepository(TitleUpdate::class)->findBy([], ['name' => 'ASC']),
             ]
         );
 
         if ($delete) {
-            return $deletionResponder->json($template, $businessHelper->getDeletion((int)$request->query->get('businessId')));
+            return $deletionResponder->json($template, $businessHelper->getDeletion((int) $request->query->get('businessId')));
         }
 
         return new JsonResponse(['success' => true, 'template' => $template]);

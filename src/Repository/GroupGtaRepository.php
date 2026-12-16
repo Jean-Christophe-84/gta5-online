@@ -28,29 +28,31 @@ class GroupGtaRepository extends AbstractReferenceRepository
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findPermissions(?int $groupGtaId): array
     {
         return $this->getConnection()->fetchAllAssociative(
-            "SELECT permission.id, permission.bundle, permission.attribute, COALESCE(permission_group_gta.active, 0) AS active
+            'SELECT permission.id, permission.bundle, permission.attribute, COALESCE(permission_group_gta.active, 0) AS active
              FROM permission
              LEFT JOIN permission_group_gta ON permission_group_gta.permission_id = permission.id AND permission_group_gta.group_gta_id = :groupGtaId
-             ORDER BY permission.bundle ASC, permission.id ASC",
-            ['groupGtaId' => (int)$groupGtaId]
+             ORDER BY permission.bundle ASC, permission.id ASC',
+            ['groupGtaId' => (int) $groupGtaId]
         );
     }
 
     /**
      * @param list<int> $permissionIds
+     *
      * @throws DoctrineDBALException
      */
     public function savePermissions(int $groupGtaId, array $permissionIds): void
     {
         $this->getConnection()->executeStatement(
-            "INSERT INTO permission_group_gta (group_gta_id, permission_id, active)
+            'INSERT INTO permission_group_gta (group_gta_id, permission_id, active)
              SELECT :groupGtaId, permission.id, permission.id IN (:permissionIds) FROM permission
-             ON DUPLICATE KEY UPDATE active = VALUES(active)",
+             ON DUPLICATE KEY UPDATE active = VALUES(active)',
             ['groupGtaId' => $groupGtaId, 'permissionIds' => $permissionIds ?: [0]],
             ['permissionIds' => ArrayParameterType::INTEGER]
         );
@@ -58,6 +60,6 @@ class GroupGtaRepository extends AbstractReferenceRepository
 
     protected function getDeletionBlockerQueries(): array
     {
-        return ['users' => "SELECT user.username FROM user WHERE user.group_gta_id = :id ORDER BY user.username"];
+        return ['users' => 'SELECT user.username FROM user WHERE user.group_gta_id = :id ORDER BY user.username'];
     }
 }

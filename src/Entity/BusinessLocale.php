@@ -14,6 +14,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[UniqueEntity(fields: ['locale', 'name'])]
 class BusinessLocale
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'businessLocales')]
@@ -38,8 +39,6 @@ class BusinessLocale
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $improvement = null;
-
-    use InfoUpdateTrait;
 
     public function getBusiness(): ?Business
     {

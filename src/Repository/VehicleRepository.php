@@ -19,12 +19,13 @@ class VehicleRepository extends AbstractRepository
 
     /**
      * @return array<string, int>
+     *
      * @throws DoctrineDBALException
      */
     public function countDeletionWarnings(int $vehicleId): array
     {
         return [
-            'deletion_removed_from_users' => (int)$this->getConnection()->fetchOne("SELECT COUNT(*) FROM vehicle_user WHERE vehicle_id = :id AND owned = 1", ['id' => $vehicleId])
+            'deletion_removed_from_users' => (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM vehicle_user WHERE vehicle_id = :id AND owned = 1', ['id' => $vehicleId]),
         ];
     }
 
@@ -35,15 +36,15 @@ class VehicleRepository extends AbstractRepository
     {
         $this->deleteRows(
             [
-                "DELETE FROM vehicle_locale WHERE vehicle_id = :id",
-                "DELETE FROM vehicle_delivery_method WHERE vehicle_id = :id",
-                "DELETE FROM vehicle_modification_location WHERE vehicle_id = :id",
-                "DELETE FROM vehicle_storage_location WHERE vehicle_id = :id",
-                "DELETE FROM vehicle_vehicle WHERE vehicle_two_id = :id",
-                "DELETE FROM vehicle_vehicle_acquisition WHERE vehicle_id = :id",
-                "DELETE FROM vehicle_vehicle_class WHERE vehicle_id = :id",
-                "DELETE FROM vehicle_user WHERE vehicle_id = :id",
-                "DELETE FROM vehicle WHERE id = :id"
+                'DELETE FROM vehicle_locale WHERE vehicle_id = :id',
+                'DELETE FROM vehicle_delivery_method WHERE vehicle_id = :id',
+                'DELETE FROM vehicle_modification_location WHERE vehicle_id = :id',
+                'DELETE FROM vehicle_storage_location WHERE vehicle_id = :id',
+                'DELETE FROM vehicle_vehicle WHERE vehicle_two_id = :id',
+                'DELETE FROM vehicle_vehicle_acquisition WHERE vehicle_id = :id',
+                'DELETE FROM vehicle_vehicle_class WHERE vehicle_id = :id',
+                'DELETE FROM vehicle_user WHERE vehicle_id = :id',
+                'DELETE FROM vehicle WHERE id = :id',
             ],
             $vehicleId
         );
@@ -51,14 +52,15 @@ class VehicleRepository extends AbstractRepository
 
     /**
      * @return list<array{count: int, names: list<mixed>, type: string}>
+     *
      * @throws DoctrineDBALException
      */
     public function findDeletionBlockers(int $vehicleId, int $localeId): array
     {
         return $this->fetchDeletionBlockers(
             [
-                'child_vehicles' => "SELECT vehicle.name FROM vehicle_vehicle INNER JOIN vehicle ON vehicle.id = vehicle_vehicle.vehicle_two_id WHERE vehicle_vehicle.vehicle_one_id = :id ORDER BY vehicle.name",
-                'casino_drivers' => "SELECT DISTINCT heist_casino_driver.name FROM heist_casino_driver_vehicle INNER JOIN heist_casino_driver ON heist_casino_driver.id = heist_casino_driver_vehicle.heist_casino_driver_id WHERE heist_casino_driver_vehicle.vehicle_id = :id ORDER BY heist_casino_driver.name"
+                'child_vehicles' => 'SELECT vehicle.name FROM vehicle_vehicle INNER JOIN vehicle ON vehicle.id = vehicle_vehicle.vehicle_two_id WHERE vehicle_vehicle.vehicle_one_id = :id ORDER BY vehicle.name',
+                'casino_drivers' => 'SELECT DISTINCT heist_casino_driver.name FROM heist_casino_driver_vehicle INNER JOIN heist_casino_driver ON heist_casino_driver.id = heist_casino_driver_vehicle.heist_casino_driver_id WHERE heist_casino_driver_vehicle.vehicle_id = :id ORDER BY heist_casino_driver.name',
             ],
             $vehicleId,
             $localeId
@@ -67,12 +69,13 @@ class VehicleRepository extends AbstractRepository
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function findNameAndAverage(int $vehicleId): array|false
     {
         return $this->getConnection()->fetchAssociative(
-            "
+            '
             SELECT vehicle.name,
                 (
                     (
@@ -89,13 +92,14 @@ class VehicleRepository extends AbstractRepository
                 ) AS average
             FROM vehicle
             WHERE vehicle.id = :vehicleId
-        ",
+        ',
             ['vehicleId' => $vehicleId]
         );
     }
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function findOneTranslated(int $vehicleId, int $userId, int $localeId): array|false
@@ -166,6 +170,7 @@ class VehicleRepository extends AbstractRepository
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findOwnedProperties(int $userId, int $localeId): array
@@ -205,16 +210,17 @@ class VehicleRepository extends AbstractRepository
      */
     public function findPath(int $vehicleId): ?string
     {
-        return $this->getConnection()->fetchOne("SELECT path FROM vehicle WHERE id = :id", ['id' => $vehicleId]) ? : null;
+        return $this->getConnection()->fetchOne('SELECT path FROM vehicle WHERE id = :id', ['id' => $vehicleId]) ?: null;
     }
 
     /**
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function findPlaces(int $userId): array
     {
-        $query = "
+        $query = '
             SELECT COALESCE(SUM(property.capacity_vehicles), 0) AS placesCapacity,
                    (
                        SELECT COUNT(DISTINCT stored_vehicle_user.vehicle_id)
@@ -231,7 +237,7 @@ class VehicleRepository extends AbstractRepository
                    ) AS placesStored
             FROM property
             INNER JOIN property_user ON property_user.property_id = property.id AND property_user.user_id = :userId AND property_user.owned = 1
-        ";
+        ';
 
         $statement = $this->getConnection()->prepare($query);
         $statement->bindValue('userId', $userId);
@@ -241,11 +247,12 @@ class VehicleRepository extends AbstractRepository
 
     /**
      * @return list<mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function findUrls(): array
     {
-        $query = "SELECT vehicle.url FROM vehicle WHERE vehicle.url IS NOT NULL";
+        $query = 'SELECT vehicle.url FROM vehicle WHERE vehicle.url IS NOT NULL';
 
         $statement = $this->getConnection()->prepare($query);
 
@@ -254,6 +261,7 @@ class VehicleRepository extends AbstractRepository
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findWantedProperties(int $userId, int $localeId): array
@@ -294,11 +302,11 @@ class VehicleRepository extends AbstractRepository
     public function insertMissingUserRows(int $userId): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 INSERT INTO vehicle_user (user_id, vehicle_id, created_at, created_by_id, updated_at, updated_by_id)
                 SELECT :userId, vehicle.id, :createdAt, :userId, :createdAt, :userId FROM vehicle
                 WHERE NOT EXISTS (SELECT 1 FROM vehicle_user WHERE user_id = :userId AND vehicle_id = vehicle.id)
-            ",
+            ',
             ['createdAt' => date('Y-m-d H:i:s'), 'userId' => $userId]
         );
     }
@@ -308,7 +316,7 @@ class VehicleRepository extends AbstractRepository
      */
     public function releaseLinkedEvolutions(int $vehicleId, int $userId): void
     {
-        $query = "
+        $query = '
             UPDATE vehicle_user
             SET vehicle_user.owned = 0, vehicle_user.property_id = NULL, vehicle_user.updated_at = :updatedAt, vehicle_user.updated_by_id = :userId
             WHERE vehicle_user.user_id = :userId
@@ -323,7 +331,7 @@ class VehicleRepository extends AbstractRepository
                 INNER JOIN vehicle evolution ON evolution.id = vehicle_vehicle.vehicle_two_id AND evolution.evolution = 1
                 WHERE vehicle_vehicle.vehicle_one_id = :vehicleId
             )
-        ";
+        ';
 
         $this->getConnection()->executeStatement(
             $query, ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId, 'vehicleId' => $vehicleId]
@@ -335,27 +343,27 @@ class VehicleRepository extends AbstractRepository
      */
     public function updateOwnership(int $vehicleId, int $userId, bool $owned, ?int $propertyId, ?int $wantedPropertyId): void
     {
-        $query      = "
+        $query = '
             UPDATE vehicle
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
             SET vehicle_user.owned = :owned, vehicle_user.updated_at = :updatedAt, vehicle_user.updated_by_id = :userId,
                 vehicle_user.wanted_property_id = :wantedPropertyId
-        ";
+        ';
         $parameters = [
-            'owned'            => (int)$owned,
-            'updatedAt'        => date('Y-m-d H:i:s'),
-            'userId'           => $userId,
-            'vehicleId'        => $vehicleId,
-            'wantedPropertyId' => $wantedPropertyId
+            'owned' => (int) $owned,
+            'updatedAt' => date('Y-m-d H:i:s'),
+            'userId' => $userId,
+            'vehicleId' => $vehicleId,
+            'wantedPropertyId' => $wantedPropertyId,
         ];
 
         if (!$owned) {
-            $query .= ", vehicle_user.property_id = NULL";
-        } elseif ($propertyId !== null) {
-            $query                    .= ", vehicle_user.property_id = :propertyId";
+            $query .= ', vehicle_user.property_id = NULL';
+        } elseif (null !== $propertyId) {
+            $query .= ', vehicle_user.property_id = :propertyId';
             $parameters['propertyId'] = $propertyId;
         }
 
-        $this->getConnection()->executeStatement($query . " WHERE vehicle.id = :vehicleId", $parameters);
+        $this->getConnection()->executeStatement($query.' WHERE vehicle.id = :vehicleId', $parameters);
     }
 }

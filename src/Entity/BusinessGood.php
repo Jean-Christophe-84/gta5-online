@@ -13,10 +13,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: BusinessGoodRepository::class)]
 class BusinessGood
 {
-    const string PERMISSION_BUSINESS_GOOD_VIEW   = 'BUSINESS_GOOD_VIEW';
-    const string PERMISSION_BUSINESS_GOOD_ADD    = 'BUSINESS_GOOD_ADD';
-    const string PERMISSION_BUSINESS_GOOD_EDIT   = 'BUSINESS_GOOD_EDIT';
-    const string PERMISSION_BUSINESS_GOOD_DELETE = 'BUSINESS_GOOD_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_BUSINESS_GOOD_VIEW = 'BUSINESS_GOOD_VIEW';
+    public const string PERMISSION_BUSINESS_GOOD_ADD = 'BUSINESS_GOOD_ADD';
+    public const string PERMISSION_BUSINESS_GOOD_EDIT = 'BUSINESS_GOOD_EDIT';
+    public const string PERMISSION_BUSINESS_GOOD_DELETE = 'BUSINESS_GOOD_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -83,8 +84,6 @@ class BusinessGood
             return $this->businessGoodLocales;
         }
     }
-
-    use InfoUpdateTrait;
 
     public function __construct()
     {

@@ -10,7 +10,6 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\HeistKortzCenterHelper;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,15 +20,15 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class IndexController extends AbstractController
 {
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     #[Route(path: '/heist/kortz-center', name: 'kortz_center_heist')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function index(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, HeistKortzCenterHelper $heistKortzCenterHelper
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, HeistKortzCenterHelper $heistKortzCenterHelper,
     ): Response {
         if (!$this->isGranted(HeistKortzCenter::PERMISSION_HEIST_KORTZ_CENTER_VIEW)) {
-            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
+            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')));
         }
 
         /** @var User $user */
@@ -64,17 +63,17 @@ class IndexController extends AbstractController
         return $this->render(
             'Heist/KortzCenter/index.html.twig',
             [
-                'difficulties'                   => $heistKortzCenterHelper->getDifficulties(),
-                'heistKortzCenter'               => $heistKortzCenter,
-                'heistKortzCenterMainLoots'      => $heistKortzCenterHelper->getHeistKortzCenterMainLoots(),
+                'difficulties' => $heistKortzCenterHelper->getDifficulties(),
+                'heistKortzCenter' => $heistKortzCenter,
+                'heistKortzCenterMainLoots' => $heistKortzCenterHelper->getHeistKortzCenterMainLoots(),
                 'heistKortzCenterSecondaryLoots' => $heistKortzCenterHelper->getHeistKortzCenterSecondaryLoots($user->id),
-                'materials'                      => $heistKortzCenterHelper->getMaterials(),
-                'optimizeProfitsForOnePlayer'    => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 1),
-                'optimizeProfitsForTwoPlayers'   => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 2),
+                'materials' => $heistKortzCenterHelper->getMaterials(),
+                'optimizeProfitsForOnePlayer' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 1),
+                'optimizeProfitsForTwoPlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 2),
                 'optimizeProfitsForThreePlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 3),
-                'optimizeProfitsForFourPlayers'  => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 4),
-                'vehicles'                       => $heistKortzCenterHelper->getVehicles(),
-                'weapons'                        => $heistKortzCenterHelper->getWeapons()
+                'optimizeProfitsForFourPlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 4),
+                'vehicles' => $heistKortzCenterHelper->getVehicles(),
+                'weapons' => $heistKortzCenterHelper->getWeapons(),
             ]
         );
     }

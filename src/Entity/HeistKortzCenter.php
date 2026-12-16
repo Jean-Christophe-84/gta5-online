@@ -16,10 +16,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'heist_kortz_center')]
 class HeistKortzCenter
 {
-    const string PERMISSION_HEIST_KORTZ_CENTER_VIEW   = 'HEIST_KORTZ_CENTER_VIEW';
-    const string PERMISSION_HEIST_KORTZ_CENTER_ADD    = 'HEIST_KORTZ_CENTER_ADD';
-    const string PERMISSION_HEIST_KORTZ_CENTER_EDIT   = 'HEIST_KORTZ_CENTER_EDIT';
-    const string PERMISSION_HEIST_KORTZ_CENTER_DELETE = 'HEIST_KORTZ_CENTER_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_HEIST_KORTZ_CENTER_VIEW = 'HEIST_KORTZ_CENTER_VIEW';
+    public const string PERMISSION_HEIST_KORTZ_CENTER_ADD = 'HEIST_KORTZ_CENTER_ADD';
+    public const string PERMISSION_HEIST_KORTZ_CENTER_EDIT = 'HEIST_KORTZ_CENTER_EDIT';
+    public const string PERMISSION_HEIST_KORTZ_CENTER_DELETE = 'HEIST_KORTZ_CENTER_DELETE';
 
     #[ORM\Id]
     #[ORM\JoinColumn]
@@ -44,8 +45,6 @@ class HeistKortzCenter
 
     #[ORM\Column(nullable: true, enumType: HeistKortzCenterVehicle::class, options: ['default' => null])]
     private ?HeistKortzCenterVehicle $vehicle = null;
-
-    use InfoUpdateTrait;
 
     public function getUser(): ?User
     {

@@ -27,12 +27,12 @@ readonly class TurnstileListener
     {
         $request = $this->requestStack->getCurrentRequest();
 
-        if (!$request instanceof Request || $request->attributes->get('_route') !== 'login' || !$event->getPassport()->hasBadge(PasswordCredentials::class)) {
+        if (!$request instanceof Request || 'login' !== $request->attributes->get('_route') || !$event->getPassport()->hasBadge(PasswordCredentials::class)) {
             return;
         }
 
-        if (!$this->configurationHelper->checkTurnstile((string)$request->request->get('cf-turnstile-response'), $request->getClientIp())) {
-            throw new CustomUserMessageAuthenticationException(ucfirst($this->configurationHelper->getTranslateLocale('the_anti_robot_check_failed')) . '.');
+        if (!$this->configurationHelper->checkTurnstile((string) $request->request->get('cf-turnstile-response'), $request->getClientIp())) {
+            throw new CustomUserMessageAuthenticationException(ucfirst($this->configurationHelper->getTranslateLocale('the_anti_robot_check_failed')).'.');
         }
     }
 }

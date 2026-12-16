@@ -13,6 +13,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[UniqueEntity(fields: ['locale', 'name'])]
 class ModificationLocationLocale
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'modificationLocationLocales')]
@@ -25,8 +26,6 @@ class ModificationLocationLocale
 
     #[ORM\Column(length: 256, nullable: false)]
     private string $name;
-
-    use InfoUpdateTrait;
 
     public function getModificationLocation(): ?ModificationLocation
     {

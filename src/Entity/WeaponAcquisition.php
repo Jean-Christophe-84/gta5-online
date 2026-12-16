@@ -14,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'weapon_acquisition')]
 class WeaponAcquisition
 {
-    const string PERMISSION_WEAPON_ACQUISITION_VIEW   = 'WEAPON_ACQUISITION_VIEW';
-    const string PERMISSION_WEAPON_ACQUISITION_ADD    = 'WEAPON_ACQUISITION_ADD';
-    const string PERMISSION_WEAPON_ACQUISITION_EDIT   = 'WEAPON_ACQUISITION_EDIT';
-    const string PERMISSION_WEAPON_ACQUISITION_DELETE = 'WEAPON_ACQUISITION_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_WEAPON_ACQUISITION_VIEW = 'WEAPON_ACQUISITION_VIEW';
+    public const string PERMISSION_WEAPON_ACQUISITION_ADD = 'WEAPON_ACQUISITION_ADD';
+    public const string PERMISSION_WEAPON_ACQUISITION_EDIT = 'WEAPON_ACQUISITION_EDIT';
+    public const string PERMISSION_WEAPON_ACQUISITION_DELETE = 'WEAPON_ACQUISITION_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -46,8 +47,6 @@ class WeaponAcquisition
             return $this->weaponWeaponAcquisitions;
         }
     }
-
-    use InfoUpdateTrait;
 
     public function __construct()
     {

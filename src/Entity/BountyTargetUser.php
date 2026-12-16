@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'bounty_target_user')]
 class BountyTargetUser
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'bountyTargetUsers')]
@@ -21,8 +22,6 @@ class BountyTargetUser
 
     #[ORM\Column(nullable: false, options: ['default' => false])]
     private bool $done = false;
-
-    use InfoUpdateTrait;
 
     public function getUser(): ?User
     {

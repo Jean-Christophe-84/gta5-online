@@ -19,14 +19,15 @@ class WeaponRepository extends AbstractRepository
 
     /**
      * @return array<string, int>
+     *
      * @throws DoctrineDBALException
      */
     public function countDeletionWarnings(int $weaponId): array
     {
         return [
-            'deletion_removed_from_users' => (int)$this->getConnection()->fetchOne(
-                "SELECT COUNT(*) FROM weapon_user WHERE weapon_id = :id AND owned = 1", ['id' => $weaponId]
-            )
+            'deletion_removed_from_users' => (int) $this->getConnection()->fetchOne(
+                'SELECT COUNT(*) FROM weapon_user WHERE weapon_id = :id AND owned = 1', ['id' => $weaponId]
+            ),
         ];
     }
 
@@ -37,13 +38,13 @@ class WeaponRepository extends AbstractRepository
     {
         $this->deleteRows(
             [
-                "DELETE FROM weapon_locale WHERE weapon_id = :id",
-                "DELETE FROM weapon_customization WHERE weapon_id = :id",
-                "DELETE FROM weapon_weapon WHERE weapon_two_id = :id",
-                "DELETE FROM weapon_weapon_acquisition WHERE weapon_id = :id",
-                "DELETE FROM weapon_weapon_class WHERE weapon_id = :id",
-                "DELETE FROM weapon_user WHERE weapon_id = :id",
-                "DELETE FROM weapon WHERE id = :id"
+                'DELETE FROM weapon_locale WHERE weapon_id = :id',
+                'DELETE FROM weapon_customization WHERE weapon_id = :id',
+                'DELETE FROM weapon_weapon WHERE weapon_two_id = :id',
+                'DELETE FROM weapon_weapon_acquisition WHERE weapon_id = :id',
+                'DELETE FROM weapon_weapon_class WHERE weapon_id = :id',
+                'DELETE FROM weapon_user WHERE weapon_id = :id',
+                'DELETE FROM weapon WHERE id = :id',
             ],
             $weaponId
         );
@@ -51,14 +52,15 @@ class WeaponRepository extends AbstractRepository
 
     /**
      * @return list<array{count: int, names: list<mixed>, type: string}>
+     *
      * @throws DoctrineDBALException
      */
     public function findDeletionBlockers(int $weaponId, int $localeId): array
     {
         return $this->fetchDeletionBlockers(
             [
-                'child_weapons' => "SELECT COALESCE(weapon_locale.name, weapon.id) FROM weapon_weapon INNER JOIN weapon ON weapon.id = weapon_weapon.weapon_two_id LEFT JOIN weapon_locale ON weapon_locale.weapon_id = weapon.id AND weapon_locale.locale_id = :localeId WHERE weapon_weapon.weapon_one_id = :id ORDER BY 1",
-                'casino_gunmen' => "SELECT DISTINCT heist_casino_gunman.name FROM heist_casino_gunman_weapon INNER JOIN heist_casino_gunman ON heist_casino_gunman.id = heist_casino_gunman_weapon.heist_casino_gunman_id WHERE heist_casino_gunman_weapon.weapon_id = :id ORDER BY heist_casino_gunman.name"
+                'child_weapons' => 'SELECT COALESCE(weapon_locale.name, weapon.id) FROM weapon_weapon INNER JOIN weapon ON weapon.id = weapon_weapon.weapon_two_id LEFT JOIN weapon_locale ON weapon_locale.weapon_id = weapon.id AND weapon_locale.locale_id = :localeId WHERE weapon_weapon.weapon_one_id = :id ORDER BY 1',
+                'casino_gunmen' => 'SELECT DISTINCT heist_casino_gunman.name FROM heist_casino_gunman_weapon INNER JOIN heist_casino_gunman ON heist_casino_gunman.id = heist_casino_gunman_weapon.heist_casino_gunman_id WHERE heist_casino_gunman_weapon.weapon_id = :id ORDER BY heist_casino_gunman.name',
             ],
             $weaponId,
             $localeId
@@ -67,12 +69,13 @@ class WeaponRepository extends AbstractRepository
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function findNameAndAverage(int $weaponId, int $localeId): array|false
     {
         return $this->getConnection()->fetchAssociative(
-            "
+            '
             SELECT weapon_locale.name,
                 (
                     (
@@ -92,13 +95,14 @@ class WeaponRepository extends AbstractRepository
             FROM weapon
             LEFT JOIN weapon_locale ON weapon_locale.weapon_id = weapon.id AND weapon_locale.locale_id = :localeId
             WHERE weapon_locale.weapon_id = :weaponId
-        ",
+        ',
             ['localeId' => $localeId, 'weaponId' => $weaponId]
         );
     }
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function findOneTranslated(int $weaponId, int $userId, int $localeId): array|false
@@ -154,16 +158,17 @@ class WeaponRepository extends AbstractRepository
      */
     public function findPath(int $weaponId): ?string
     {
-        return $this->getConnection()->fetchOne("SELECT path FROM weapon WHERE id = :id", ['id' => $weaponId]) ? : null;
+        return $this->getConnection()->fetchOne('SELECT path FROM weapon WHERE id = :id', ['id' => $weaponId]) ?: null;
     }
 
     /**
      * @return list<mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function findUrls(): array
     {
-        $query = "SELECT weapon.url FROM weapon WHERE weapon.url IS NOT NULL";
+        $query = 'SELECT weapon.url FROM weapon WHERE weapon.url IS NOT NULL';
 
         $statement = $this->getConnection()->prepare($query);
 
@@ -176,11 +181,11 @@ class WeaponRepository extends AbstractRepository
     public function insertMissingUserRows(int $userId): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 INSERT INTO weapon_user (user_id, weapon_id, created_at, created_by_id, updated_at, updated_by_id)
                 SELECT :userId, weapon.id, :createdAt, :userId, :createdAt, :userId FROM weapon
                 WHERE NOT EXISTS (SELECT 1 FROM weapon_user WHERE user_id = :userId AND weapon_id = weapon.id)
-            ",
+            ',
             ['createdAt' => date('Y-m-d H:i:s'), 'userId' => $userId]
         );
     }
@@ -190,7 +195,7 @@ class WeaponRepository extends AbstractRepository
      */
     public function releaseLinkedEvolutions(int $weaponId, int $userId): void
     {
-        $query = "
+        $query = '
             UPDATE weapon_user
             SET weapon_user.owned = 0, weapon_user.updated_at = :updatedAt, weapon_user.updated_by_id = :userId
             WHERE weapon_user.user_id = :userId
@@ -205,7 +210,7 @@ class WeaponRepository extends AbstractRepository
                 INNER JOIN weapon evolution ON evolution.id = weapon_weapon.weapon_two_id AND evolution.evolution = 1
                 WHERE weapon_weapon.weapon_one_id = :weaponId
             )
-        ";
+        ';
 
         $this->getConnection()->executeStatement(
             $query, ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId, 'weaponId' => $weaponId]
@@ -218,13 +223,13 @@ class WeaponRepository extends AbstractRepository
     public function updateOwnership(int $weaponId, int $userId, bool $owned): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 UPDATE weapon
                 LEFT JOIN weapon_user ON weapon.id = weapon_user.weapon_id AND weapon_user.user_id = :userId
                 SET weapon_user.owned = :owned, weapon_user.updated_at = :updatedAt, weapon_user.updated_by_id = :userId
                 WHERE weapon.id = :weaponId
-            ",
-            ['owned' => (int)$owned, 'updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId, 'weaponId' => $weaponId]
+            ',
+            ['owned' => (int) $owned, 'updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId, 'weaponId' => $weaponId]
         );
     }
 }

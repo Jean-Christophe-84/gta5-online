@@ -14,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'weapon_manufacturer')]
 class WeaponManufacturer
 {
-    const string PERMISSION_WEAPON_MANUFACTURER_VIEW   = 'WEAPON_MANUFACTURER_VIEW';
-    const string PERMISSION_WEAPON_MANUFACTURER_ADD    = 'WEAPON_MANUFACTURER_ADD';
-    const string PERMISSION_WEAPON_MANUFACTURER_EDIT   = 'WEAPON_MANUFACTURER_EDIT';
-    const string PERMISSION_WEAPON_MANUFACTURER_DELETE = 'WEAPON_MANUFACTURER_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_WEAPON_MANUFACTURER_VIEW = 'WEAPON_MANUFACTURER_VIEW';
+    public const string PERMISSION_WEAPON_MANUFACTURER_ADD = 'WEAPON_MANUFACTURER_ADD';
+    public const string PERMISSION_WEAPON_MANUFACTURER_EDIT = 'WEAPON_MANUFACTURER_EDIT';
+    public const string PERMISSION_WEAPON_MANUFACTURER_DELETE = 'WEAPON_MANUFACTURER_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -38,8 +39,6 @@ class WeaponManufacturer
             return $this->weapons;
         }
     }
-
-    use InfoUpdateTrait;
 
     public function __construct()
     {

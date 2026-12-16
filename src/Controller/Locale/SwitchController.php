@@ -5,7 +5,6 @@ namespace App\Controller\Locale;
 use App\Entity\Locale;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,13 +13,13 @@ use Symfony\Component\Routing\Attribute\Route;
 class SwitchController extends AbstractController
 {
     /**
-     * @throws Exception
+     * @throws \Exception
      */
     #[Route(path: '/locale/switch', name: 'switch_locale', methods: ['POST'])]
     public function switch(EntityManagerInterface $entityManager, Request $request): RedirectResponse
     {
-        $targetPath = (string)$request->request->get('_target_path');
-        $redirect   = preg_match('#^/(?![/\\\\])#', $targetPath) ? $this->redirect($targetPath) : $this->redirectToRoute('homepage');
+        $targetPath = (string) $request->request->get('_target_path');
+        $redirect = preg_match('#^/(?![/\\\\])#', $targetPath) ? $this->redirect($targetPath) : $this->redirectToRoute('homepage');
 
         if (!$this->isCsrfTokenValid('switch_locale', $request->request->get('_token'))) {
             return $redirect;

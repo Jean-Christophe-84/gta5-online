@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'property_user')]
 class PropertyUser
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyUsers')]
@@ -24,8 +25,6 @@ class PropertyUser
 
     #[ORM\Column(nullable: false, options: ['default' => false])]
     private bool $wanted;
-
-    use InfoUpdateTrait;
 
     public function getUser(): ?User
     {

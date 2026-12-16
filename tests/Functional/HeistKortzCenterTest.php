@@ -12,7 +12,7 @@ class HeistKortzCenterTest extends AppWebTestCase
     public function testInvalidValueIsRefusedAndThePageStillWorks(): void
     {
         [$secondaryLootId] = $this->getSecondaryLootWithSeveralNames();
-        $otherNameId       = (int)$this->fetchOne(
+        $otherNameId = (int) $this->fetchOne(
             'SELECT MIN(id) FROM heist_kortz_center_secondary_loot_name WHERE heist_kortz_center_secondary_loot_id <> ?', [$secondaryLootId]
         );
 
@@ -22,12 +22,11 @@ class HeistKortzCenterTest extends AppWebTestCase
         );
 
         foreach (
-            ['difficulty' => 'impossible', 'first_time_in_week' => '2', 'main_loot_id' => 999999, 'material' => 'unknown', 'vehicle' => 'unknown', 'weapon' => 'unknown']
-            as $place => $value
+            ['difficulty' => 'impossible', 'first_time_in_week' => '2', 'main_loot_id' => 999999, 'material' => 'unknown', 'vehicle' => 'unknown', 'weapon' => 'unknown'] as $place => $value
         ) {
             $response = $this->post('/heist/kortz-center/form', ['place' => $place, 'value' => $value], '/heist/kortz-center');
 
-            $this->assertFalse($response['success'] ?? false, $place . ' : une valeur invalide doit être refusée');
+            $this->assertFalse($response['success'] ?? false, $place.' : une valeur invalide doit être refusée');
             $this->assertLessThan(500, $this->client->getResponse()->getStatusCode(), $place);
         }
 
@@ -35,12 +34,12 @@ class HeistKortzCenterTest extends AppWebTestCase
             [
                 ['type' => 'active', 'value' => '5'],
                 ['type' => 'heist_kortz_center_secondary_loot_name_id', 'value' => $otherNameId],
-                ['type' => 'price', 'value' => '-10']
+                ['type' => 'price', 'value' => '-10'],
             ] as $parameters
         ) {
             $response = $this->post('/heist/kortz-center/form-secondary-loot', $parameters + ['id' => $secondaryLootId], '/heist/kortz-center');
 
-            $this->assertFalse($response['success'] ?? false, $parameters['type'] . ' : une valeur invalide doit être refusée');
+            $this->assertFalse($response['success'] ?? false, $parameters['type'].' : une valeur invalide doit être refusée');
             $this->assertLessThan(500, $this->client->getResponse()->getStatusCode(), $parameters['type']);
         }
 
@@ -76,7 +75,7 @@ class HeistKortzCenterTest extends AppWebTestCase
 
         $this->assertSame(1, $this->countUserRows($firstNameId, $secondNameId));
         $this->assertSame(
-            (string)$secondNameId, $crawler->filter('#heistKortzCenterSecondaryLootNameId_' . $secondaryLootId . ' option[selected]')->attr('value')
+            (string) $secondNameId, $crawler->filter('#heistKortzCenterSecondaryLootNameId_'.$secondaryLootId.' option[selected]')->attr('value')
         );
 
         foreach ([$firstNameId, $secondNameId, $secondNameId] as $nameId) {
@@ -90,14 +89,14 @@ class HeistKortzCenterTest extends AppWebTestCase
             $this->assertSame(1, $this->countUserRows($firstNameId, $secondNameId));
             $this->assertSame(
                 $nameId,
-                (int)$this->fetchOne(
+                (int) $this->fetchOne(
                     'SELECT heist_kortz_center_secondary_loot_name_id FROM heist_kortz_center_heist_kortz_center_secondary_loot WHERE user_id = 1 AND heist_kortz_center_secondary_loot_name_id IN (?, ?)',
                     [$firstNameId, $secondNameId]
                 )
             );
         }
 
-        $this->assertSame(64000, (int)$this->fetchOne(
+        $this->assertSame(64000, (int) $this->fetchOne(
             'SELECT price FROM heist_kortz_center_heist_kortz_center_secondary_loot WHERE user_id = 1 AND heist_kortz_center_secondary_loot_name_id = ?', [$secondNameId]
         ));
     }
@@ -107,7 +106,7 @@ class HeistKortzCenterTest extends AppWebTestCase
      */
     private function countUserRows(int $firstNameId, int $secondNameId): int
     {
-        return (int)$this->fetchOne(
+        return (int) $this->fetchOne(
             'SELECT COUNT(*) FROM heist_kortz_center_heist_kortz_center_secondary_loot WHERE user_id = 1 AND heist_kortz_center_secondary_loot_name_id IN (?, ?)',
             [$firstNameId, $secondNameId]
         );
@@ -115,11 +114,12 @@ class HeistKortzCenterTest extends AppWebTestCase
 
     /**
      * @return array{int, int, int}
+     *
      * @throws DoctrineDBALException
      */
     private function getSecondaryLootWithSeveralNames(): array
     {
-        $secondaryLootId = (int)$this->fetchOne(
+        $secondaryLootId = (int) $this->fetchOne(
             'SELECT heist_kortz_center_secondary_loot_id FROM heist_kortz_center_secondary_loot_name GROUP BY heist_kortz_center_secondary_loot_id HAVING COUNT(*) > 1 ORDER BY heist_kortz_center_secondary_loot_id LIMIT 1'
         );
 
@@ -129,6 +129,6 @@ class HeistKortzCenterTest extends AppWebTestCase
             'SELECT id FROM heist_kortz_center_secondary_loot_name WHERE heist_kortz_center_secondary_loot_id = ? ORDER BY id LIMIT 2', [$secondaryLootId]
         );
 
-        return [$secondaryLootId, (int)$nameIds[0], (int)$nameIds[1]];
+        return [$secondaryLootId, (int) $nameIds[0], (int) $nameIds[1]];
     }
 }

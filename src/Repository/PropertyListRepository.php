@@ -18,105 +18,105 @@ class PropertyListRepository extends AbstractListRepository
     protected const string ENTITY = 'property';
 
     protected const array FILTERS = [
-        'businessId'             => [
-            'column'  => 'business.id',
+        'businessId' => [
+            'column' => 'business.id',
             'counter' => [
-                'group'   => 'business.id',
+                'group' => 'business.id',
                 'notNull' => 'business.id',
-                'order'   => 'business_locale.name',
-                'select'  => 'business_locale.name, business.id'
+                'order' => 'business_locale.name',
+                'select' => 'business_locale.name, business.id',
             ],
-            'type'    => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'capacityBicycles'       => [
-            'column'  => 'property.capacity_bicycles',
+        'capacityBicycles' => [
+            'column' => 'property.capacity_bicycles',
             'counter' => [
-                'group'   => 'property.capacity_bicycles',
+                'group' => 'property.capacity_bicycles',
                 'notNull' => 'property.capacity_bicycles',
-                'order'   => 'property.capacity_bicycles',
-                'select'  => 'property.capacity_bicycles AS capacityBicycles'
+                'order' => 'property.capacity_bicycles',
+                'select' => 'property.capacity_bicycles AS capacityBicycles',
             ],
-            'type'    => FilterType::Number
+            'type' => FilterType::Number,
         ],
-        'capacityVehicles'       => [
-            'column'  => 'property.capacity_vehicles',
+        'capacityVehicles' => [
+            'column' => 'property.capacity_vehicles',
             'counter' => [
-                'group'   => 'property.capacity_vehicles',
+                'group' => 'property.capacity_vehicles',
                 'notNull' => 'property.capacity_vehicles',
-                'order'   => 'property.capacity_vehicles',
-                'select'  => 'property.capacity_vehicles AS capacityVehicles'
+                'order' => 'property.capacity_vehicles',
+                'select' => 'property.capacity_vehicles AS capacityVehicles',
             ],
-            'type'    => FilterType::Number
+            'type' => FilterType::Number,
         ],
-        'owned'                  => [
-            'column'  => 'property_user.owned',
+        'owned' => [
+            'column' => 'property_user.owned',
             'counter' => [
-                'group'  => 'property_user.owned',
-                'order'  => 'property_user.owned',
-                'select' => 'property_user.owned'
+                'group' => 'property_user.owned',
+                'order' => 'property_user.owned',
+                'select' => 'property_user.owned',
             ],
-            'type'    => FilterType::Flag
+            'type' => FilterType::Flag,
         ],
         'propertyAcquisitionIds' => [
-            'column'  => 'property_property_acquisition.property_acquisition_id',
+            'column' => 'property_property_acquisition.property_acquisition_id',
             'counter' => [
-                'group'   => 'property_acquisition.id',
+                'group' => 'property_acquisition.id',
                 'notNull' => 'property_acquisition.id',
-                'order'   => 'property_acquisition_locale.name',
-                'select'  => 'property_acquisition_locale.name, property_acquisition.id'
+                'order' => 'property_acquisition_locale.name',
+                'select' => 'property_acquisition_locale.name, property_acquisition.id',
             ],
-            'search'  => 'property_property_acquisition_search.property_acquisition_id',
-            'type'    => FilterType::Ids
+            'search' => 'property_property_acquisition_search.property_acquisition_id',
+            'type' => FilterType::Ids,
         ],
-        'propertyAreaId'         => [
-            'column'  => 'property_area.id',
+        'propertyAreaId' => [
+            'column' => 'property_area.id',
             'counter' => [
-                'group'   => 'property_area.id',
+                'group' => 'property_area.id',
                 'notNull' => 'property_area.id',
-                'order'   => 'property_area.name',
-                'select'  => 'property_area.name, property_area.id'
+                'order' => 'property_area.name',
+                'select' => 'property_area.name, property_area.id',
             ],
-            'type'    => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'propertyLocationId'     => [
-            'column'  => 'property_location.id',
+        'propertyLocationId' => [
+            'column' => 'property_location.id',
             'counter' => [
-                'group'   => 'property_location.id',
+                'group' => 'property_location.id',
                 'notNull' => 'property_location.id',
-                'order'   => 'property_location.name',
-                'select'  => 'property_location.name, property_location.id'
+                'order' => 'property_location.name',
+                'select' => 'property_location.name, property_location.id',
             ],
-            'type'    => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'propertyTypeId'         => [
-            'column'  => 'property_type.id',
+        'propertyTypeId' => [
+            'column' => 'property_type.id',
             'counter' => [
-                'group'   => 'property_type.id',
+                'group' => 'property_type.id',
                 'notNull' => 'property_type.id',
-                'order'   => 'property_type_locale.name',
-                'select'  => 'property_type_locale.name, property_type.id'
+                'order' => 'property_type_locale.name',
+                'select' => 'property_type_locale.name, property_type.id',
             ],
-            'type'    => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'titleUpdateId'          => [
-            'column'  => 'title_update.id',
+        'titleUpdateId' => [
+            'column' => 'title_update.id',
             'counter' => [
-                'group'   => 'title_update.id',
+                'group' => 'title_update.id',
                 'notNull' => 'title_update.id',
-                'order'   => 'title_update.name',
-                'select'  => 'title_update.name, title_update.id'
+                'order' => 'title_update.name',
+                'select' => 'title_update.name, title_update.id',
             ],
-            'type'    => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'wanted'                 => [
-            'column'  => 'property_user.wanted',
+        'wanted' => [
+            'column' => 'property_user.wanted',
             'counter' => [
-                'group'  => 'property_user.wanted',
-                'order'  => 'property_user.wanted',
-                'select' => 'property_user.wanted'
+                'group' => 'property_user.wanted',
+                'order' => 'property_user.wanted',
+                'select' => 'property_user.wanted',
             ],
-            'type'    => FilterType::Flag
-        ]
+            'type' => FilterType::Flag,
+        ],
     ];
 
     protected const string FROM = '
@@ -144,26 +144,19 @@ class PropertyListRepository extends AbstractListRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countList(array $filter, int $userId, int $localeId): int
     {
-        return (int)$this->fetchList($filter, $userId, $localeId, 0, true, '');
+        return (int) $this->fetchList($filter, $userId, $localeId, 0, true, '');
     }
-
-
-
-
-
-
-
-
-
-
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findList(array $filter, int $userId, int $localeId, int $perPage): array
@@ -173,7 +166,9 @@ class PropertyListRepository extends AbstractListRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function findSummary(array $filter, int $userId, int $localeId): array|false
@@ -183,6 +178,7 @@ class PropertyListRepository extends AbstractListRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function sumColumn(array $filter, int $userId, int $localeId, string $column): float|int
@@ -190,20 +186,21 @@ class PropertyListRepository extends AbstractListRepository
         return $this->fetchList($filter, $userId, $localeId, 0, false, $column);
     }
 
-
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|array<string, mixed>|int
+     *
      * @throws DoctrineDBALException
      */
     private function fetchList(array $filter, int $userId, int $localeId, int $perPage, bool $count, string $sum): array|int
     {
-        $values    = $filter['search'] ? explode(' ', $filter['search']) : [];
+        $values = $filter['search'] ? explode(' ', $filter['search']) : [];
         $hasValues = false;
 
         if ($count) {
-            $query = "SELECT COUNT(DISTINCT property.id) AS count";
-        } elseif ($sum === 'summary') {
+            $query = 'SELECT COUNT(DISTINCT property.id) AS count';
+        } elseif ('summary' === $sum) {
             $query = "
                 SELECT COALESCE(SUM(g.slots), 0) AS total, COALESCE(SUM(g.ownedSlots), 0) AS owned, COALESCE(SUM(g.ownedPrice), 0) AS ownedPrice,
                        COALESCE(SUM(IF(g.isFull = 0, g.toBuy, 0)), 0) AS toBuy, COALESCE(SUM(IF(g.isFull = 0, g.toBuyPrice, 0)), 0) AS toBuyPrice,
@@ -386,9 +383,9 @@ class PropertyListRepository extends AbstractListRepository
                                                 0
                                             ) AS stored_price
             ";
-        } elseif ($sum !== '') {
-            $query = "
-                SELECT SUM(s." . $sum . ") AS sum
+        } elseif ('' !== $sum) {
+            $query = '
+                SELECT SUM(s.'.$sum.') AS sum
                 FROM ( SELECT DISTINCT property.id, property.capacity_vehicles, property.capacity_bicycles, property_user.owned, property_user.wanted,
                                        property.price,
                                        (
@@ -398,7 +395,7 @@ class PropertyListRepository extends AbstractListRepository
                                            WHERE vehicle_user_price.user_id = :userId AND vehicle_user_price.owned = 1
                                            AND vehicle_user_price.property_id = property.id
                                        ) AS vehicles_price
-            ";
+            ';
         } else {
             $query = "
                 SELECT property.id, CONCAT('uploads/property/', property.path) AS webPath, property.name, property_user.owned, property_user.wanted,
@@ -477,7 +474,7 @@ class PropertyListRepository extends AbstractListRepository
             ";
         }
 
-        $query .= "
+        $query .= '
             FROM property
             LEFT JOIN property_locale ON property_locale.property_id = property.id AND property_locale.locale_id = :localeId
             LEFT JOIN property_type ON property_type.id = property.property_type_id
@@ -498,13 +495,13 @@ class PropertyListRepository extends AbstractListRepository
             LEFT JOIN vehicle ON vehicle_user.vehicle_id = vehicle.id
             LEFT JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id
             WHERE
-        ";
+        ';
 
         if (!in_array($sum, ['capacity_vehicles', 'capacity_bicycles', 'vehicles_price'], true)) {
-            $query .= " property.id NOT IN (SELECT DISTINCT(property_property.property_two_id) FROM property_property) AND";
+            $query .= ' property.id NOT IN (SELECT DISTINCT(property_property.property_two_id) FROM property_property) AND';
         }
 
-        $query .= " property.id IN (
+        $query .= ' property.id IN (
                 SELECT /*+ NO_SEMIJOIN() */ DISTINCT property_search.id
                 FROM property AS property_search
                 LEFT JOIN property_property_acquisition AS property_property_acquisition_search
@@ -528,46 +525,46 @@ class PropertyListRepository extends AbstractListRepository
                 LEFT JOIN title_update title_update_search ON title_update_search.id = property_search.title_update_id
                 LEFT JOIN property_locale property_search_locale
                     ON property_search_locale.property_id = property_search.id AND property_search_locale.locale_id = :localeId
-        ";
+        ';
 
-        if ($values !== []) {
+        if ([] !== $values) {
             foreach ($values as $key => $value) {
                 if ($key) {
-                    $query .= "
+                    $query .= '
                         AND (
-                            property_search.name LIKE :search_" . $key . "
-                            OR property_type_search_locale.name LIKE :search_" . $key . "
-                            OR business_search_locale.name LIKE :search_" . $key . "
-                            OR property_area_search.name LIKE :search_" . $key . "
-                            OR property_location_search.name LIKE :search_" . $key . "
-                            OR title_update_search.name LIKE :search_" . $key . "
-                            OR property_search.price LIKE :search_" . $key . "
-                            OR property_search.discounted_price LIKE :search_" . $key . "
-                            OR property_search.discounted_percentage LIKE :search_" . $key . "
-                            OR property_acquisition_search_locale.name LIKE :search_" . $key . "
-                            OR property_search_locale.comment LIKE :search_" . $key . "
-                            OR vehicle_search.name LIKE :search_" . $key . "
-                            OR vehicle_two_search.name LIKE :search_" . $key . "
+                            property_search.name LIKE :search_'.$key.'
+                            OR property_type_search_locale.name LIKE :search_'.$key.'
+                            OR business_search_locale.name LIKE :search_'.$key.'
+                            OR property_area_search.name LIKE :search_'.$key.'
+                            OR property_location_search.name LIKE :search_'.$key.'
+                            OR title_update_search.name LIKE :search_'.$key.'
+                            OR property_search.price LIKE :search_'.$key.'
+                            OR property_search.discounted_price LIKE :search_'.$key.'
+                            OR property_search.discounted_percentage LIKE :search_'.$key.'
+                            OR property_acquisition_search_locale.name LIKE :search_'.$key.'
+                            OR property_search_locale.comment LIKE :search_'.$key.'
+                            OR vehicle_search.name LIKE :search_'.$key.'
+                            OR vehicle_two_search.name LIKE :search_'.$key.'
                         )
-                    ";
+                    ';
                 } else {
-                    $query .= "
+                    $query .= '
                         WHERE (
-                            property_search.name LIKE :search_" . $key . "
-                            OR property_type_search_locale.name LIKE :search_" . $key . "
-                            OR business_search_locale.name LIKE :search_" . $key . "
-                            OR property_area_search.name LIKE :search_" . $key . "
-                            OR property_location_search.name LIKE :search_" . $key . "
-                            OR title_update_search.name LIKE :search_" . $key . "
-                            OR property_search.price LIKE :search_" . $key . "
-                            OR property_search.discounted_price LIKE :search_" . $key . "
-                            OR property_search.discounted_percentage LIKE :search_" . $key . "
-                            OR property_acquisition_search_locale.name LIKE :search_" . $key . "
-                            OR property_search_locale.comment LIKE :search_" . $key . "
-                            OR vehicle_search.name LIKE :search_" . $key . "
-                            OR vehicle_two_search.name LIKE :search_" . $key . "
+                            property_search.name LIKE :search_'.$key.'
+                            OR property_type_search_locale.name LIKE :search_'.$key.'
+                            OR business_search_locale.name LIKE :search_'.$key.'
+                            OR property_area_search.name LIKE :search_'.$key.'
+                            OR property_location_search.name LIKE :search_'.$key.'
+                            OR title_update_search.name LIKE :search_'.$key.'
+                            OR property_search.price LIKE :search_'.$key.'
+                            OR property_search.discounted_price LIKE :search_'.$key.'
+                            OR property_search.discounted_percentage LIKE :search_'.$key.'
+                            OR property_acquisition_search_locale.name LIKE :search_'.$key.'
+                            OR property_search_locale.comment LIKE :search_'.$key.'
+                            OR vehicle_search.name LIKE :search_'.$key.'
+                            OR vehicle_two_search.name LIKE :search_'.$key.'
                         )
-                    ";
+                    ';
                 }
             }
 
@@ -576,28 +573,28 @@ class PropertyListRepository extends AbstractListRepository
 
         $query .= $this->getSearchConditions($filter, $hasValues);
 
-        $query .= ")";
+        $query .= ')';
 
         if (!in_array($sum, ['', 'wanted', 'summary'], true)) {
-            $query .= " AND property_user.owned = 1";
-        } elseif ($filter['owned'] !== null) {
-            $query .= " AND property_user.owned = :owned";
+            $query .= ' AND property_user.owned = 1';
+        } elseif (null !== $filter['owned']) {
+            $query .= ' AND property_user.owned = :owned';
         }
 
         $query .= $this->getListConditions($filter, ['owned']);
 
-        $query .= $count || $sum !== '' ? "" : " GROUP BY property.id";
+        $query .= $count || '' !== $sum ? '' : ' GROUP BY property.id';
 
-        if (!$count && $sum === '' && !empty($filter['order'])) {
+        if (!$count && '' === $sum && !empty($filter['order'])) {
             $query .= $this->orderByBuilder->build($query, $filter['order'], ['property-vehicles_price' => 'vehiclesPrice']);
         }
 
-        $query .= $count || $sum !== '' ? "" : " LIMIT " . $perPage . " OFFSET " . ($perPage * ($filter['page'] - 1));
+        $query .= $count || '' !== $sum ? '' : ' LIMIT '.$perPage.' OFFSET '.($perPage * ($filter['page'] - 1));
 
-        if ($sum === 'summary') {
-            $query .= ") s GROUP BY s.groupKey) h) g";
-        } elseif ($sum !== '') {
-            $query .= ") s";
+        if ('summary' === $sum) {
+            $query .= ') s GROUP BY s.groupKey) h) g';
+        } elseif ('' !== $sum) {
+            $query .= ') s';
         }
 
         $statement = $this->getConnection()->prepare($query);
@@ -605,10 +602,10 @@ class PropertyListRepository extends AbstractListRepository
         $statement->bindValue('localeId', $localeId);
 
         foreach ($values as $key => $value) {
-            $statement->bindValue('search_' . $key, '%' . $value . '%');
+            $statement->bindValue('search_'.$key, '%'.$value.'%');
         }
 
-        if (in_array($sum, ['', 'wanted', 'summary'], true) && $filter['owned'] !== null) {
+        if (in_array($sum, ['', 'wanted', 'summary'], true) && null !== $filter['owned']) {
             $statement->bindValue('owned', $filter['owned']);
         }
 
@@ -618,15 +615,14 @@ class PropertyListRepository extends AbstractListRepository
             return $statement->executeQuery()->fetchAssociative()['count'] ?? 0;
         }
 
-        if ($sum === 'summary') {
+        if ('summary' === $sum) {
             return $statement->executeQuery()->fetchAssociative();
         }
 
-        if ($sum !== '') {
+        if ('' !== $sum) {
             return $statement->executeQuery()->fetchAssociative()['sum'] ?? 0;
         }
 
         return $statement->executeQuery()->fetchAllAssociative();
     }
-
 }

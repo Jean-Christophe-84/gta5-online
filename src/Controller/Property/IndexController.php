@@ -9,7 +9,6 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyHelper;
 use App\Repository\ConfigurationRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,14 +19,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class IndexController extends AbstractController
 {
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     #[Route(path: '/properties', name: 'properties')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function index(ConfigurationHelper $configurationHelper, ConfigurationRepository $configurationRepository, PropertyHelper $propertyHelper): Response
     {
         if (!$this->isGranted(Property::PERMISSION_PROPERTY_VIEW)) {
-            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
+            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')));
         }
 
         $propertyHelper->addMissingUserRows();

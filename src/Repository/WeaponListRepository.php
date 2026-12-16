@@ -18,97 +18,97 @@ class WeaponListRepository extends AbstractListRepository
     protected const string ENTITY = 'weapon';
 
     protected const array FILTERS = [
-        'evolution'               => [
+        'evolution' => [
             'conditions' => [
-                Weapon::FILTER_EVOLUTION_YES             => 'weapon.evolution = 1',
+                Weapon::FILTER_EVOLUTION_YES => 'weapon.evolution = 1',
                 Weapon::FILTER_EVOLUTION_YES_WITH_OTHERS => 'weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)',
-                Weapon::FILTER_EVOLUTION_NO_WITH_OTHERS  => 'weapon.evolution = 0',
-                Weapon::FILTER_EVOLUTION_NO              => 'weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)'
+                Weapon::FILTER_EVOLUTION_NO_WITH_OTHERS => 'weapon.evolution = 0',
+                Weapon::FILTER_EVOLUTION_NO => 'weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon LEFT JOIN weapon v ON weapon_weapon.weapon_two_id = v.id WHERE v.evolution = 1)',
             ],
-            'type'       => FilterType::Choice
+            'type' => FilterType::Choice,
         ],
         'notWeaponAcquisitionIds' => [
-            'column'  => 'weapon_weapon_acquisition.weapon_acquisition_id',
+            'column' => 'weapon_weapon_acquisition.weapon_acquisition_id',
             'counter' => [
-                'group'   => 'weapon_acquisition.id',
+                'group' => 'weapon_acquisition.id',
                 'notNull' => 'weapon_acquisition.id',
-                'order'   => 'weapon_acquisition_locale.name',
-                'select'  => 'weapon_acquisition_locale.name, weapon_acquisition.id'
+                'order' => 'weapon_acquisition_locale.name',
+                'select' => 'weapon_acquisition_locale.name, weapon_acquisition.id',
             ],
-            'exists'  => ['weapon_weapon_acquisition', 'weapon_acquisition_id'],
-            'type'    => FilterType::Exclude
+            'exists' => ['weapon_weapon_acquisition', 'weapon_acquisition_id'],
+            'type' => FilterType::Exclude,
         ],
-        'notWeaponClassIds'       => [
-            'column'  => 'weapon_class.id',
+        'notWeaponClassIds' => [
+            'column' => 'weapon_class.id',
             'counter' => [
-                'group'   => 'weapon_class.id',
+                'group' => 'weapon_class.id',
                 'notNull' => 'weapon_class.id',
-                'order'   => 'weapon_class.position',
-                'select'  => 'weapon_class_locale.name, weapon_class.id'
+                'order' => 'weapon_class.position',
+                'select' => 'weapon_class_locale.name, weapon_class.id',
             ],
-            'exists'  => ['weapon_weapon_class', 'weapon_class_id'],
-            'type'    => FilterType::Exclude
+            'exists' => ['weapon_weapon_class', 'weapon_class_id'],
+            'type' => FilterType::Exclude,
         ],
-        'owned'                   => [
-            'column'  => 'weapon_user.owned',
+        'owned' => [
+            'column' => 'weapon_user.owned',
             'counter' => [
-                'group'  => 'weapon_user.owned',
-                'order'  => 'weapon_user.owned',
-                'select' => 'weapon_user.owned'
+                'group' => 'weapon_user.owned',
+                'order' => 'weapon_user.owned',
+                'select' => 'weapon_user.owned',
             ],
-            'type'    => FilterType::Flag
+            'type' => FilterType::Flag,
         ],
-        'titleUpdateId'           => [
-            'column'  => 'title_update.id',
+        'titleUpdateId' => [
+            'column' => 'title_update.id',
             'counter' => [
-                'group'   => 'title_update.id',
+                'group' => 'title_update.id',
                 'notNull' => 'title_update.id',
-                'order'   => 'title_update.name',
-                'select'  => 'title_update.name, title_update.id'
+                'order' => 'title_update.name',
+                'select' => 'title_update.name, title_update.id',
             ],
-            'type'    => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'weaponAcquisitionIds'    => [
-            'column'  => 'weapon_weapon_acquisition.weapon_acquisition_id',
+        'weaponAcquisitionIds' => [
+            'column' => 'weapon_weapon_acquisition.weapon_acquisition_id',
             'counter' => [
-                'group'   => 'weapon_acquisition.id',
+                'group' => 'weapon_acquisition.id',
                 'notNull' => 'weapon_acquisition.id',
-                'order'   => 'weapon_acquisition_locale.name',
-                'select'  => 'weapon_acquisition_locale.name, weapon_acquisition.id'
+                'order' => 'weapon_acquisition_locale.name',
+                'select' => 'weapon_acquisition_locale.name, weapon_acquisition.id',
             ],
-            'search'  => 'weapon_weapon_acquisition_search.weapon_acquisition_id',
-            'type'    => FilterType::Ids
+            'search' => 'weapon_weapon_acquisition_search.weapon_acquisition_id',
+            'type' => FilterType::Ids,
         ],
-        'weaponClassIds'          => [
-            'column'  => 'weapon_class.id',
+        'weaponClassIds' => [
+            'column' => 'weapon_class.id',
             'counter' => [
-                'group'   => 'weapon_class.id',
+                'group' => 'weapon_class.id',
                 'notNull' => 'weapon_class.id',
-                'order'   => 'weapon_class.position',
-                'select'  => 'weapon_class_locale.name, weapon_class.id'
+                'order' => 'weapon_class.position',
+                'select' => 'weapon_class_locale.name, weapon_class.id',
             ],
-            'search'  => 'weapon_class_search.id',
-            'type'    => FilterType::Ids
+            'search' => 'weapon_class_search.id',
+            'type' => FilterType::Ids,
         ],
-        'weaponManufacturerId'    => [
-            'column'  => 'weapon_manufacturer.id',
+        'weaponManufacturerId' => [
+            'column' => 'weapon_manufacturer.id',
             'counter' => [
-                'group'   => 'weapon_manufacturer.id',
+                'group' => 'weapon_manufacturer.id',
                 'notNull' => 'weapon_manufacturer.id',
-                'order'   => 'weapon_manufacturer.name',
-                'select'  => 'weapon_manufacturer.name, weapon_manufacturer.id'
+                'order' => 'weapon_manufacturer.name',
+                'select' => 'weapon_manufacturer.name, weapon_manufacturer.id',
             ],
-            'type'    => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'weaponTwo'               => [
+        'weaponTwo' => [
             'conditions' => [
-                Weapon::FILTER_WEAPON_TWO_YES             => 'weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)',
+                Weapon::FILTER_WEAPON_TWO_YES => 'weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)',
                 Weapon::FILTER_WEAPON_TWO_YES_WITH_OTHERS => '(weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) OR weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon))',
-                Weapon::FILTER_WEAPON_TWO_NO_WITH_OTHERS  => 'weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)',
-                Weapon::FILTER_WEAPON_TWO_NO              => 'weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) AND weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)'
+                Weapon::FILTER_WEAPON_TWO_NO_WITH_OTHERS => 'weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)',
+                Weapon::FILTER_WEAPON_TWO_NO => 'weapon.id IN (SELECT DISTINCT(weapon_weapon.weapon_one_id) FROM weapon_weapon) AND weapon.id NOT IN (SELECT DISTINCT(weapon_weapon.weapon_two_id) FROM weapon_weapon)',
             ],
-            'type'       => FilterType::Choice
-        ]
+            'type' => FilterType::Choice,
+        ],
     ];
 
     protected const string FROM = '
@@ -137,25 +137,19 @@ class WeaponListRepository extends AbstractListRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countList(array $filter, int $userId, int $localeId): int
     {
-        return (int)$this->fetchList($filter, $userId, $localeId, 0, 'id', '');
+        return (int) $this->fetchList($filter, $userId, $localeId, 0, 'id', '');
     }
-
-
-
-
-
-
-
-
-
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findList(array $filter, int $userId, int $localeId, int $perPage): array
@@ -165,7 +159,9 @@ class WeaponListRepository extends AbstractListRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function findSummary(array $filter, int $userId, int $localeId): array|false
@@ -173,25 +169,26 @@ class WeaponListRepository extends AbstractListRepository
         return $this->fetchList($filter, $userId, $localeId, 0, '', 'summary');
     }
 
-
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|array<string, mixed>|float
+     *
      * @throws DoctrineDBALException
      */
     private function fetchList(array $filter, int $userId, int $localeId, int $perPage, string $count, string $sum): array|float
     {
-        $values    = $filter['search'] ? explode(' ', $filter['search']) : [];
+        $values = $filter['search'] ? explode(' ', $filter['search']) : [];
         $hasValues = false;
 
-        if ($count !== '') {
-            if ($count === 'owned') {
-                $query = "SELECT COUNT(DISTINCT weapon_user." . $count . ") AS count";
+        if ('' !== $count) {
+            if ('owned' === $count) {
+                $query = 'SELECT COUNT(DISTINCT weapon_user.'.$count.') AS count';
             } else {
-                $query = "SELECT COUNT(DISTINCT weapon." . $count . ") AS count";
+                $query = 'SELECT COUNT(DISTINCT weapon.'.$count.') AS count';
             }
-        } elseif ($sum === 'summary') {
-            $query = "
+        } elseif ('summary' === $sum) {
+            $query = '
                 SELECT COUNT(g.groupId) AS total, COALESCE(SUM(g.groupOwned), 0) AS owned, COALESCE(SUM(g.ownedPrice), 0) AS ownedPrice,
                        COALESCE(SUM(g.groupOwned = 0), 0) AS toBuy, COALESCE(SUM(IF(g.groupOwned = 0, g.price, 0)), 0) AS toBuyPrice,
                        COALESCE(SUM(g.discounted), 0) AS discounted, COALESCE(SUM(IF(g.groupOwned = 0, g.discounted, 0)), 0) AS discountedNotOwned,
@@ -258,9 +255,9 @@ class WeaponListRepository extends AbstractListRepository
                                             ),
                                             weapon.id
                                         ) AS groupId
-            ";
-        } elseif ($sum !== '') {
-            $query = "SELECT SUM(s." . $sum . ") AS sum FROM ( SELECT DISTINCT weapon.id, weapon_user.owned, weapon.price";
+            ';
+        } elseif ('' !== $sum) {
+            $query = 'SELECT SUM(s.'.$sum.') AS sum FROM ( SELECT DISTINCT weapon.id, weapon_user.owned, weapon.price';
         } else {
             $query = "
                 SELECT weapon.id, CONCAT('uploads/weapon/', weapon.path) AS webPath, weapon.url, weapon.real_life_weapon AS realLifeWeapon, weapon_locale.name,
@@ -275,7 +272,7 @@ class WeaponListRepository extends AbstractListRepository
             ";
         }
 
-        $query .= "
+        $query .= '
             FROM weapon
             LEFT JOIN weapon_locale ON weapon_locale.weapon_id = weapon.id AND weapon_locale.locale_id = :localeId
             LEFT JOIN weapon_user ON weapon.id = weapon_user.weapon_id AND weapon_user.user_id = :userId
@@ -316,46 +313,46 @@ class WeaponListRepository extends AbstractListRepository
                     ON weapon_search_locale.weapon_id = weapon_search.id AND weapon_search_locale.locale_id = :localeId
                 LEFT JOIN weapon_manufacturer weapon_manufacturer_search ON weapon_manufacturer_search.id = weapon_search.weapon_manufacturer_id
                 LEFT JOIN title_update title_update_search ON title_update_search.id = weapon_search.title_update_id
-        ";
+        ';
 
-        if ($values !== []) {
+        if ([] !== $values) {
             foreach ($values as $key => $value) {
                 if ($key) {
-                    $query .= "
+                    $query .= '
                         AND (
-                            weapon_search_locale.name LIKE :search_" . $key . "
-                            OR weapon_search.real_life_weapon LIKE :search_" . $key . "
-                            OR weapon_manufacturer_search.name LIKE :search_" . $key . "
-                            OR title_update_search.name LIKE :search_" . $key . "
-                            OR weapon_class_search_locale.name LIKE :search_" . $key . "
-                            OR weapon_search.price LIKE :search_" . $key . "
-                            OR weapon_search.discounted_price LIKE :search_" . $key . "
-                            OR weapon_search.discounted_percentage LIKE :search_" . $key . "
-                            OR weapon_search.unlock_rank LIKE :search_" . $key . "
-                            OR weapon_search_locale.comment LIKE :search_" . $key . "
-                            OR weapon_search_locale.unlock_weapon LIKE :search_" . $key . "
-                            OR weapon_acquisition_search_locale.name LIKE :search_" . $key . "
-                            OR customization_search_locale.name LIKE :search_" . $key . "
+                            weapon_search_locale.name LIKE :search_'.$key.'
+                            OR weapon_search.real_life_weapon LIKE :search_'.$key.'
+                            OR weapon_manufacturer_search.name LIKE :search_'.$key.'
+                            OR title_update_search.name LIKE :search_'.$key.'
+                            OR weapon_class_search_locale.name LIKE :search_'.$key.'
+                            OR weapon_search.price LIKE :search_'.$key.'
+                            OR weapon_search.discounted_price LIKE :search_'.$key.'
+                            OR weapon_search.discounted_percentage LIKE :search_'.$key.'
+                            OR weapon_search.unlock_rank LIKE :search_'.$key.'
+                            OR weapon_search_locale.comment LIKE :search_'.$key.'
+                            OR weapon_search_locale.unlock_weapon LIKE :search_'.$key.'
+                            OR weapon_acquisition_search_locale.name LIKE :search_'.$key.'
+                            OR customization_search_locale.name LIKE :search_'.$key.'
                         )
-                    ";
+                    ';
                 } else {
-                    $query .= "
+                    $query .= '
                         WHERE (
-                            weapon_search_locale.name LIKE :search_" . $key . "
-                            OR weapon_search.real_life_weapon LIKE :search_" . $key . "
-                            OR weapon_manufacturer_search.name LIKE :search_" . $key . "
-                            OR title_update_search.name LIKE :search_" . $key . "
-                            OR weapon_class_search_locale.name LIKE :search_" . $key . "
-                            OR weapon_search.price LIKE :search_" . $key . "
-                            OR weapon_search.discounted_price LIKE :search_" . $key . "
-                            OR weapon_search.discounted_percentage LIKE :search_" . $key . "
-                            OR weapon_search.unlock_rank LIKE :search_" . $key . "
-                            OR weapon_search_locale.comment LIKE :search_" . $key . "
-                            OR weapon_search_locale.unlock_weapon LIKE :search_" . $key . "
-                            OR weapon_acquisition_search_locale.name LIKE :search_" . $key . "
-                            OR customization_search_locale.name LIKE :search_" . $key . "
+                            weapon_search_locale.name LIKE :search_'.$key.'
+                            OR weapon_search.real_life_weapon LIKE :search_'.$key.'
+                            OR weapon_manufacturer_search.name LIKE :search_'.$key.'
+                            OR title_update_search.name LIKE :search_'.$key.'
+                            OR weapon_class_search_locale.name LIKE :search_'.$key.'
+                            OR weapon_search.price LIKE :search_'.$key.'
+                            OR weapon_search.discounted_price LIKE :search_'.$key.'
+                            OR weapon_search.discounted_percentage LIKE :search_'.$key.'
+                            OR weapon_search.unlock_rank LIKE :search_'.$key.'
+                            OR weapon_search_locale.comment LIKE :search_'.$key.'
+                            OR weapon_search_locale.unlock_weapon LIKE :search_'.$key.'
+                            OR weapon_acquisition_search_locale.name LIKE :search_'.$key.'
+                            OR customization_search_locale.name LIKE :search_'.$key.'
                         )
-                    ";
+                    ';
                 }
             }
 
@@ -364,19 +361,19 @@ class WeaponListRepository extends AbstractListRepository
 
         $query .= $this->getSearchConditions($filter, $hasValues);
 
-        $query .= ")";
+        $query .= ')';
 
         $query .= $this->getListConditions($filter, ['owned']);
 
-        if ($sum !== '' && $sum !== 'summary') {
-            $query .= " AND weapon_user.owned = 1";
-        } elseif ($filter['owned'] !== null) {
-            $query .= " AND weapon_user.owned = :owned";
+        if ('' !== $sum && 'summary' !== $sum) {
+            $query .= ' AND weapon_user.owned = 1';
+        } elseif (null !== $filter['owned']) {
+            $query .= ' AND weapon_user.owned = :owned';
         }
 
-        $query .= $count !== '' || $sum !== '' ? "" : " GROUP BY weapon.id";
+        $query .= '' !== $count || '' !== $sum ? '' : ' GROUP BY weapon.id';
 
-        if ($count === '' && $sum === '' && !empty($filter['order'])) {
+        if ('' === $count && '' === $sum && !empty($filter['order'])) {
             $query .= $this->orderByBuilder->build(
                 $query, $filter['order'], [
                     'weapon-average' => '(
@@ -393,16 +390,16 @@ class WeaponListRepository extends AbstractListRepository
                         (IF(weapon.accuracy IS NOT NULL, 1, 0)) +
                         (IF(weapon.range_weapon IS NOT NULL, 1, 0)) +
                         (IF(weapon.clip_size IS NOT NULL, 1, 0))
-                    )'
+                    )',
                 ]
             );
         }
 
-        $query .= $count !== '' || $sum !== '' ? "" : " LIMIT " . $perPage . " OFFSET " . ($perPage * ($filter['page'] - 1));
+        $query .= '' !== $count || '' !== $sum ? '' : ' LIMIT '.$perPage.' OFFSET '.($perPage * ($filter['page'] - 1));
 
-        if ($sum === 'summary') {
+        if ('summary' === $sum) {
             $query .= ') s GROUP BY s.groupId) g';
-        } elseif ($sum !== '') {
+        } elseif ('' !== $sum) {
             $query .= ') s';
         }
 
@@ -412,27 +409,26 @@ class WeaponListRepository extends AbstractListRepository
 
         $this->bindFilterValues($statement, $filter, ['owned']);
 
-        if (($sum === '' || $sum === 'summary') && $filter['owned'] !== null) {
+        if (('' === $sum || 'summary' === $sum) && null !== $filter['owned']) {
             $statement->bindValue('owned', $filter['owned']);
         }
 
         foreach ($values as $key => $value) {
-            $statement->bindValue('search_' . $key, '%' . $value . '%');
+            $statement->bindValue('search_'.$key, '%'.$value.'%');
         }
 
-        if ($count !== '') {
+        if ('' !== $count) {
             return $statement->executeQuery()->fetchAssociative()['count'] ?? 0;
         }
 
-        if ($sum === 'summary') {
+        if ('summary' === $sum) {
             return $statement->executeQuery()->fetchAssociative();
         }
 
-        if ($sum !== '') {
+        if ('' !== $sum) {
             return $statement->executeQuery()->fetchAssociative()['sum'] ?? 0;
         }
 
         return $statement->executeQuery()->fetchAllAssociative();
     }
-
 }

@@ -14,23 +14,24 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'vehicle')]
 class Vehicle
 {
-    const string PERMISSION_VEHICLE_VIEW          = 'VEHICLE_VIEW';
-    const string PERMISSION_VEHICLE_ADD           = 'VEHICLE_ADD';
-    const string PERMISSION_VEHICLE_EDIT          = 'VEHICLE_EDIT';
-    const string PERMISSION_VEHICLE_CONFIGURATION = 'VEHICLE_CONFIGURATION';
-    const string PERMISSION_VEHICLE_OWN           = 'VEHICLE_OWN';
-    const string PERMISSION_VEHICLE_DELETE        = 'VEHICLE_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_VEHICLE_VIEW = 'VEHICLE_VIEW';
+    public const string PERMISSION_VEHICLE_ADD = 'VEHICLE_ADD';
+    public const string PERMISSION_VEHICLE_EDIT = 'VEHICLE_EDIT';
+    public const string PERMISSION_VEHICLE_CONFIGURATION = 'VEHICLE_CONFIGURATION';
+    public const string PERMISSION_VEHICLE_OWN = 'VEHICLE_OWN';
+    public const string PERMISSION_VEHICLE_DELETE = 'VEHICLE_DELETE';
 
-    const int FILTER_VEHICLE_TWO_ALL             = 0;
-    const int FILTER_VEHICLE_TWO_YES             = 1;
-    const int FILTER_VEHICLE_TWO_YES_WITH_OTHERS = 2;
-    const int FILTER_VEHICLE_TWO_NO_WITH_OTHERS  = 3;
-    const int FILTER_VEHICLE_TWO_NO              = 4;
-    const int FILTER_EVOLUTION_ALL               = 0;
-    const int FILTER_EVOLUTION_YES               = 1;
-    const int FILTER_EVOLUTION_YES_WITH_OTHERS   = 2;
-    const int FILTER_EVOLUTION_NO_WITH_OTHERS    = 3;
-    const int FILTER_EVOLUTION_NO                = 4;
+    public const int FILTER_VEHICLE_TWO_ALL = 0;
+    public const int FILTER_VEHICLE_TWO_YES = 1;
+    public const int FILTER_VEHICLE_TWO_YES_WITH_OTHERS = 2;
+    public const int FILTER_VEHICLE_TWO_NO_WITH_OTHERS = 3;
+    public const int FILTER_VEHICLE_TWO_NO = 4;
+    public const int FILTER_EVOLUTION_ALL = 0;
+    public const int FILTER_EVOLUTION_YES = 1;
+    public const int FILTER_EVOLUTION_YES_WITH_OTHERS = 2;
+    public const int FILTER_EVOLUTION_NO_WITH_OTHERS = 3;
+    public const int FILTER_EVOLUTION_NO = 4;
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -198,20 +199,18 @@ class Vehicle
         }
     }
 
-    use InfoUpdateTrait;
-
     public function __construct()
     {
-        $this->heistCasinoDriverVehicles    = new ArrayCollection();
-        $this->vehicleDeliveryMethods       = new ArrayCollection();
-        $this->vehicleLocales               = new ArrayCollection();
+        $this->heistCasinoDriverVehicles = new ArrayCollection();
+        $this->vehicleDeliveryMethods = new ArrayCollection();
+        $this->vehicleLocales = new ArrayCollection();
         $this->vehicleModificationLocations = new ArrayCollection();
-        $this->vehicleStorageLocations      = new ArrayCollection();
-        $this->vehicleUsers                 = new ArrayCollection();
-        $this->vehicleVehicleAcquisitions   = new ArrayCollection();
-        $this->vehicleVehicleClasses        = new ArrayCollection();
-        $this->vehicleVehicleOnes           = new ArrayCollection();
-        $this->vehicleVehicleTwos           = new ArrayCollection();
+        $this->vehicleStorageLocations = new ArrayCollection();
+        $this->vehicleUsers = new ArrayCollection();
+        $this->vehicleVehicleAcquisitions = new ArrayCollection();
+        $this->vehicleVehicleClasses = new ArrayCollection();
+        $this->vehicleVehicleOnes = new ArrayCollection();
+        $this->vehicleVehicleTwos = new ArrayCollection();
     }
 
     public function getVehicleManufacturer(): ?VehicleManufacturer
@@ -486,7 +485,7 @@ class Vehicle
     public function setFile(?UploadedFile $file): static
     {
         $this->file = $file;
-        if ($this->path !== null) {
+        if (null !== $this->path) {
             $this->temp = $this->path;
             $this->path = null;
         } else {

@@ -21,7 +21,6 @@ use App\Service\ErrorResponder;
 use App\Service\LinkSynchronizer;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -39,9 +38,9 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        LinkSynchronizer    $linkSynchronizer, Request $request, WeaponHelper $weaponHelper
+        LinkSynchronizer $linkSynchronizer, Request $request, WeaponHelper $weaponHelper,
     ): Response {
-        $type = $request->request->get('weaponId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('weaponId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['name' => 'please_enter_the_name'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
@@ -64,7 +63,7 @@ class FormController extends AbstractController
                 $titleUpdate = null;
             }
 
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(Weapon::PERMISSION_WEAPON_EDIT)) {
                     return new JsonResponse(
                         ['message' => ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')), 'success' => false]
@@ -111,43 +110,43 @@ class FormController extends AbstractController
 
             $weapon->setWeaponManufacturer($weaponManufacturer);
             $weapon->setEvolution($request->request->get('evolution'));
-            $weapon->setPrice($request->request->get('price') ? : null);
-            $weapon->setDiscountedPrice($request->request->get('discountedPrice') ? : null);
-            $weapon->setDiscountedPercentage($request->request->get('discountedPercentage') ? : null);
+            $weapon->setPrice($request->request->get('price') ?: null);
+            $weapon->setDiscountedPrice($request->request->get('discountedPrice') ?: null);
+            $weapon->setDiscountedPercentage($request->request->get('discountedPercentage') ?: null);
             $weapon->setTitleUpdate($titleUpdate);
-            $weapon->setDamage($request->request->get('damage') ? : null);
-            $weapon->setFireRate($request->request->get('fireRate') ? : null);
-            $weapon->setAccuracy($request->request->get('accuracy') ? : null);
-            $weapon->setRangeWeapon($request->request->get('rangeWeapon') ? : null);
-            $weapon->setClipSize($request->request->get('clipSize') ? : null);
-            $weapon->setRealLifeWeapon(trim($request->request->get('realLifeWeapon')) ? : null);
+            $weapon->setDamage($request->request->get('damage') ?: null);
+            $weapon->setFireRate($request->request->get('fireRate') ?: null);
+            $weapon->setAccuracy($request->request->get('accuracy') ?: null);
+            $weapon->setRangeWeapon($request->request->get('rangeWeapon') ?: null);
+            $weapon->setClipSize($request->request->get('clipSize') ?: null);
+            $weapon->setRealLifeWeapon(trim($request->request->get('realLifeWeapon')) ?: null);
 
             if ($this->isGranted('ROLE_ADMIN')) {
-                $weapon->setUrl(trim($request->request->get('url')) ? : null);
+                $weapon->setUrl(trim($request->request->get('url')) ?: null);
             }
 
-            $weapon->setUnlockRank((int)trim($request->request->get('unlockRank')) ?: null);
+            $weapon->setUnlockRank((int) trim($request->request->get('unlockRank')) ?: null);
 
             $entityManager->persist($weapon);
             $entityManager->flush();
 
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(WeaponWeapon::class)->findBy(['weaponTwo' => $weapon]), 'WeaponOne', Weapon::class,
-                $request->request->all('weaponOneIds'), fn(Weapon $weaponOne) => new WeaponWeapon()->setWeaponOne($weaponOne)->setWeaponTwo($weapon)
+                $request->request->all('weaponOneIds'), fn (Weapon $weaponOne) => new WeaponWeapon()->setWeaponOne($weaponOne)->setWeaponTwo($weapon)
             );
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(WeaponWeaponClass::class)->findBy(['weapon' => $weapon]), 'WeaponClass', WeaponClass::class,
-                $request->request->all('weaponClassIds'), fn(WeaponClass $weaponClass) => new WeaponWeaponClass()->setWeapon($weapon)->setWeaponClass($weaponClass)
+                $request->request->all('weaponClassIds'), fn (WeaponClass $weaponClass) => new WeaponWeaponClass()->setWeapon($weapon)->setWeaponClass($weaponClass)
             );
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(WeaponWeaponAcquisition::class)->findBy(['weapon' => $weapon]), 'WeaponAcquisition',
                 WeaponAcquisition::class, $request->request->all('weaponAcquisitionIds'),
-                fn(WeaponAcquisition $weaponAcquisition) => new WeaponWeaponAcquisition()->setWeapon($weapon)->setWeaponAcquisition($weaponAcquisition)
+                fn (WeaponAcquisition $weaponAcquisition) => new WeaponWeaponAcquisition()->setWeapon($weapon)->setWeaponAcquisition($weaponAcquisition)
             );
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(WeaponCustomization::class)->findBy(['weapon' => $weapon]), 'Customization', Customization::class,
                 $request->request->all('customizationIds'),
-                fn(Customization $customization) => new WeaponCustomization()->setWeapon($weapon)->setCustomization($customization)
+                fn (Customization $customization) => new WeaponCustomization()->setWeapon($weapon)->setCustomization($customization)
             );
 
             $entityManager->flush();
@@ -160,20 +159,20 @@ class FormController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'filter'    => $this->renderView('Weapon/_partial/filter.html.twig', $parameters),
+                    'filter' => $this->renderView('Weapon/_partial/filter.html.twig', $parameters),
                     'filterTwo' => $this->renderView('Weapon/_partial/filter_two.html.twig', $parameters),
-                    'message'   => ucfirst(
+                    'message' => ucfirst(
                         $configurationHelper->getTranslateLocale(
                             'success_weapon_form', ['name' => trim($request->request->get('name')), 'type' => $type]
                         )
                     ),
-                    'success'   => true,
-                    'summary'   => $this->renderView('_partial/summary.html.twig', ['entity' => 'weapons', 'summary' => $parameters['summary']]),
-                    'template'  => $this->renderView('Weapon/_partial/template.html.twig', $parameters),
-                    'weapons'   => $parameters['weapons']
+                    'success' => true,
+                    'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'weapons', 'summary' => $parameters['summary']]),
+                    'template' => $this->renderView('Weapon/_partial/template.html.twig', $parameters),
+                    'weapons' => $parameters['weapons'],
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_weapon_form', ['name' => trim($request->request->get('name')), 'type' => $type]

@@ -9,7 +9,6 @@ use App\Service\AfterResponse;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,8 +22,8 @@ class ForgotPasswordController extends AbstractController
      */
     #[Route(path: '/user/forgot-password', name: 'forgot_password_user', methods: ['POST'])]
     public function forgotPassword(
-        AfterResponse       $afterResponse, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        RateLimiterFactoryInterface $accountMailLimiter, UserHelper $userHelper
+        AfterResponse $afterResponse, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
+        RateLimiterFactoryInterface $accountMailLimiter, UserHelper $userHelper,
     ): JsonResponse {
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['mail' => 'please_enter_the_mail'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
@@ -35,7 +34,7 @@ class ForgotPasswordController extends AbstractController
         }
 
         try {
-            $mail = trim((string)$request->request->get('mail'));
+            $mail = trim((string) $request->request->get('mail'));
 
             $afterResponse->add(function () use ($entityManager, $mail, $userHelper) {
                 $user = $entityManager->getRepository(User::class)->findOneBy(['mail' => $mail]);
@@ -48,7 +47,7 @@ class ForgotPasswordController extends AbstractController
             return new JsonResponse(
                 ['message' => ucfirst($configurationHelper->getTranslateLocale('if_an_account_exists_with_this_mail_a_link_has_been_sent_to_it')), 'success' => true]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             return $errorResponder->json($exception, ucfirst($configurationHelper->getTranslateLocale('an_error_occurred_while_sending_the_mail')));
         }
     }

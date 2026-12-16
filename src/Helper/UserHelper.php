@@ -4,8 +4,6 @@ namespace App\Helper;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
-use DateMalformedStringException;
-use DateTime;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -19,31 +17,31 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 readonly class UserHelper
 {
-    const string ANONYMIZED_DOMAIN     = 'anonymized.invalid';
-    const string INACTIVITY_LIMIT      = '3 years';
-    const string INACTIVITY_WARNING    = '30 days';
-    const int MAX_ATTEMPTS             = 3;
-    const int MAX_FIELD_LENGTH         = 255;
-    const int PASSWORD_MIN_LENGTH      = 12;
-    const int PERSONAL_DATA_MIN_LENGTH = 3;
-    const string RESET_PASSWORD        = 'reset_password';
-    const string UNVERIFIED_LIMIT      = '30 days';
-    const string VERIFY_MAIL           = 'verify_mail';
+    public const string ANONYMIZED_DOMAIN = 'anonymized.invalid';
+    public const string INACTIVITY_LIMIT = '3 years';
+    public const string INACTIVITY_WARNING = '30 days';
+    public const int MAX_ATTEMPTS = 3;
+    public const int MAX_FIELD_LENGTH = 255;
+    public const int PASSWORD_MIN_LENGTH = 12;
+    public const int PERSONAL_DATA_MIN_LENGTH = 3;
+    public const string RESET_PASSWORD = 'reset_password';
+    public const string UNVERIFIED_LIMIT = '30 days';
+    public const string VERIFY_MAIL = 'verify_mail';
 
-    const array USER_TABLES = [
+    public const array USER_TABLES = [
         'bounty_target_user', 'heist_casino', 'heist_cayo_perico', 'heist_kortz_center_heist_kortz_center_secondary_loot', 'heist_kortz_center',
-        'login_success', 'property_user', 'vehicle_user', 'weapon_user'
+        'login_success', 'property_user', 'vehicle_user', 'weapon_user',
     ];
 
-    const array LINKS = [
+    public const array LINKS = [
         self::RESET_PASSWORD => [1, 'reset_password_user', 'Email/reset_password.html.twig', 'reset_password_mail_subject'],
-        self::VERIFY_MAIL    => [48, 'verify_mail_user', 'Email/verify_mail.html.twig', 'verify_mail_mail_subject']
+        self::VERIFY_MAIL => [48, 'verify_mail_user', 'Email/verify_mail.html.twig', 'verify_mail_mail_subject'],
     ];
 
     public function __construct(
-        private ConfigurationHelper   $configurationHelper, private EntityManagerInterface $entityManager, private MailerInterface $mailer,
+        private ConfigurationHelper $configurationHelper, private EntityManagerInterface $entityManager, private MailerInterface $mailer,
         private ParameterBagInterface $parameterBag, private RateLimiterFactoryInterface $accountMailRecipientLimiter,
-        private RequestStack          $requestStack, private UrlGeneratorInterface $urlGenerator, private UserRepository $userRepository
+        private RequestStack $requestStack, private UrlGeneratorInterface $urlGenerator, private UserRepository $userRepository,
     ) {
     }
 
@@ -59,7 +57,7 @@ readonly class UserHelper
 
     public function checkCode(User $user, string $code): bool
     {
-        if ($user->getVerifyCode() === '' || !$user->getVerifyCodeExpiresAt() instanceof DateTime || $user->getVerifyCodeExpiresAt() < new DateTime()) {
+        if ('' === $user->getVerifyCode() || !$user->getVerifyCodeExpiresAt() instanceof \DateTime || $user->getVerifyCodeExpiresAt() < new \DateTime()) {
             return false;
         }
 
@@ -80,12 +78,14 @@ readonly class UserHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countUsers(array $filter): int
     {
         return $this->userRepository->countList($filter, $this->getLocaleId());
     }
+
     /**
      * @return array<string, mixed>
      */
@@ -94,11 +94,11 @@ readonly class UserHelper
         if ($defaultFilter || !$filter = $this->requestStack->getSession()->get('user')) {
             return [
                 'groupGtaId' => 0,
-                'active'     => null,
-                'role'       => '0',
-                'search'     => '',
-                'page'       => 1,
-                'order'      => ['user-firstname' => 'ASC', 'user-lastname' => 'ASC']
+                'active' => null,
+                'role' => '0',
+                'search' => '',
+                'page' => 1,
+                'order' => ['user-firstname' => 'ASC', 'user-lastname' => 'ASC'],
             ];
         }
 
@@ -107,7 +107,9 @@ readonly class UserHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getFilterActives(array $filter): array
@@ -117,7 +119,9 @@ readonly class UserHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|int
+     *
      * @throws DoctrineDBALException
      */
     public function getFilterGroupGtaIds(array $filter): array|int
@@ -127,7 +131,9 @@ readonly class UserHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|int
+     *
      * @throws DoctrineDBALException
      */
     public function getFilterRoles(array $filter): array|int
@@ -140,6 +146,7 @@ readonly class UserHelper
      */
     /**
      * @return list<User>
+     *
      * @throws DoctrineDBALException
      */
     public function getInactiveUsersToAnonymize(): array
@@ -151,11 +158,12 @@ readonly class UserHelper
 
     /**
      * @return list<User>
+     *
      * @throws DoctrineDBALException
      */
     public function getInactiveUsersToWarn(): array
     {
-        $limit = new DateTime('- ' . self::INACTIVITY_LIMIT)->modify('+ ' . self::INACTIVITY_WARNING)->format('Y-m-d H:i:s');
+        $limit = new \DateTime('- '.self::INACTIVITY_LIMIT)->modify('+ '.self::INACTIVITY_WARNING)->format('Y-m-d H:i:s');
 
         return $this->userRepository->findInactiveToWarn($limit, self::ANONYMIZED_DOMAIN);
     }
@@ -173,8 +181,8 @@ readonly class UserHelper
             return ucfirst($this->configurationHelper->getTranslateLocale('the_password_must_contain_at_least', ['count' => self::PASSWORD_MIN_LENGTH]));
         }
 
-        $normalize = fn(string $text): string => (string)transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $text);
-        $password  = $normalize($password);
+        $normalize = fn (string $text): string => (string) transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $text);
+        $password = $normalize($password);
 
         foreach ([$lastname, $firstname, $username, explode('@', $mail)[0]] as $personalData) {
             foreach (preg_split('/[^a-z0-9]+/', $normalize($personalData), -1, PREG_SPLIT_NO_EMPTY) as $word) {
@@ -189,6 +197,7 @@ readonly class UserHelper
 
     /**
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getPersonalDatas(User $user): array
@@ -209,16 +218,16 @@ readonly class UserHelper
             $object = json_decode($object, true);
         }
 
-        if (!is_array($object) || $object === []) {
-            return "";
+        if (!is_array($object) || [] === $object) {
+            return '';
         }
 
         $roles = array_map(
-            fn(mixed $role): string => "<span>" . htmlspecialchars((string) $role, ENT_QUOTES) . "</span>",
+            fn (mixed $role): string => '<span>'.htmlspecialchars((string) $role, ENT_QUOTES).'</span>',
             array_values($object)
         );
 
-        return implode("<br/>", $roles);
+        return implode('<br/>', $roles);
     }
 
     /**
@@ -242,6 +251,7 @@ readonly class UserHelper
      */
     /**
      * @return list<User>
+     *
      * @throws DoctrineDBALException
      */
     public function getUnverifiedUsers(): array
@@ -259,7 +269,9 @@ readonly class UserHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getUsers(array $filter): array
@@ -291,7 +303,7 @@ readonly class UserHelper
      */
     public function sendAccountAlreadyExists(User $user): void
     {
-        if (!$this->accountMailRecipientLimiter->create((string)$user->id)->consume()->isAccepted()) {
+        if (!$this->accountMailRecipientLimiter->create((string) $user->id)->consume()->isAccepted()) {
             return;
         }
 
@@ -303,7 +315,7 @@ readonly class UserHelper
      */
     public function sendLink(User $user, string $type): void
     {
-        if (!$this->accountMailRecipientLimiter->create((string)$user->id)->consume()->isAccepted()) {
+        if (!$this->accountMailRecipientLimiter->create((string) $user->id)->consume()->isAccepted()) {
             return;
         }
 
@@ -312,7 +324,7 @@ readonly class UserHelper
         $code = bin2hex(random_bytes(32));
 
         $user->setVerifyCode(hash('sha256', $code));
-        $user->setVerifyCodeExpiresAt(new DateTime('+' . $hours . ' hours'));
+        $user->setVerifyCodeExpiresAt(new \DateTime('+'.$hours.' hours'));
         $user->setVerifyAttempts(0);
 
         $this->entityManager->flush();
@@ -327,7 +339,7 @@ readonly class UserHelper
     {
         $this->sendMail($user, 'Email/inactive_account.html.twig', 'your_inactive_account_will_be_deleted', ['url' => $this->getSiteUrl('login')]);
 
-        $user->setInactivityWarnedAt(new DateTime());
+        $user->setInactivityWarnedAt(new \DateTime());
         $this->entityManager->flush();
     }
 
@@ -348,11 +360,11 @@ readonly class UserHelper
     }
 
     /**
-     * @throws DateMalformedStringException
+     * @throws \DateMalformedStringException
      */
     private function getDate(string $duration): string
     {
-        return new DateTime('- ' . $duration)->format('Y-m-d H:i:s');
+        return new \DateTime('- '.$duration)->format('Y-m-d H:i:s');
     }
 
     private function getLocaleId(): int
@@ -365,17 +377,18 @@ readonly class UserHelper
      */
     private function getSiteUrl(string $route, array $parameters = []): string
     {
-        return rtrim($this->parameterBag->get('url_site'), '/') . $this->urlGenerator->generate($route, $parameters);
+        return rtrim($this->parameterBag->get('url_site'), '/').$this->urlGenerator->generate($route, $parameters);
     }
 
     /**
      * @param array<string, mixed> $mailContext
+     *
      * @throws DoctrineDBALException|TransportExceptionInterface
      */
     private function sendMail(User $user, string $template, string $subject, array $mailContext): void
     {
         $locale = $user->getLocale()->getCode();
-        $from   = $this->configurationHelper->getTranslateLocale('no_reply_mail_local_part', [], $locale) . '@' . $this->parameterBag->get('mailer_domain');
+        $from = $this->configurationHelper->getTranslateLocale('no_reply_mail_local_part', [], $locale).'@'.$this->parameterBag->get('mailer_domain');
 
         $this->mailer->send(
             new TemplatedEmail()
@@ -389,7 +402,9 @@ readonly class UserHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

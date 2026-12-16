@@ -26,7 +26,7 @@ class FilterController extends AbstractController
     #[Route(path: '/weapon-manufacturer/filter', name: 'filter_weapon-manufacturer')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function filter(
-        ReferenceListResponder $referenceListResponder, Request $request, WeaponManufacturerHelper $weaponManufacturerHelper
+        ReferenceListResponder $referenceListResponder, Request $request, WeaponManufacturerHelper $weaponManufacturerHelper,
     ): JsonResponse {
         return $referenceListResponder->filter($weaponManufacturerHelper, WeaponManufacturer::PERMISSION_WEAPON_MANUFACTURER_VIEW, $request);
     }

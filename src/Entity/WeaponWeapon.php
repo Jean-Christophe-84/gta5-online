@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'weapon_weapon')]
 class WeaponWeapon
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'weaponWeaponOnes')]
@@ -23,8 +24,6 @@ class WeaponWeapon
 
     #[ORM\Column(nullable: false, options: ['default' => 1])]
     private int $position;
-
-    use InfoUpdateTrait;
 
     public function getWeaponOne(): ?Weapon
     {

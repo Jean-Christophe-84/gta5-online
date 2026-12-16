@@ -23,7 +23,7 @@ class FilterController extends AbstractController
     #[Route(path: '/bounty-target/filter', name: 'filter_bounty-target')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function filter(
-        BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper, Request $request, RequestStack $requestStack
+        BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper, Request $request, RequestStack $requestStack,
     ): Response {
         if (!$this->isGranted(BountyTarget::PERMISSION_BOUNTY_TARGET_VIEW)) {
             return new JsonResponse(
@@ -31,8 +31,8 @@ class FilterController extends AbstractController
             );
         }
 
-        $filter['search'] = (string)$request->query->get('search');
-        $filter['page']   = max(1, (int)$request->query->get('page'));
+        $filter['search'] = (string) $request->query->get('search');
+        $filter['page'] = max(1, (int) $request->query->get('page'));
 
         if (!$request->query->get('orderNew')) {
             $filter['order'] = $bountyTargetHelper->getFilter()['order'];
@@ -49,10 +49,10 @@ class FilterController extends AbstractController
         return new JsonResponse(
             [
                 'bountyTargets' => $parameters['bountyTargets'],
-                'filter'        => $this->renderView('BountyTarget/_partial/filter.html.twig', $parameters),
-                'success'       => true,
-                'summary'       => $this->renderView('_partial/summary.html.twig', ['entity' => 'bounty_targets', 'summary' => $parameters['summary']]),
-                'template'      => $this->renderView('BountyTarget/_partial/template.html.twig', $parameters)
+                'filter' => $this->renderView('BountyTarget/_partial/filter.html.twig', $parameters),
+                'success' => true,
+                'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'bounty_targets', 'summary' => $parameters['summary']]),
+                'template' => $this->renderView('BountyTarget/_partial/template.html.twig', $parameters),
             ]
         );
     }

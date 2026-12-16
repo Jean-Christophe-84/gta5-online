@@ -13,6 +13,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[UniqueEntity(fields: ['locale', 'name'])]
 class VehicleAcquisitionLocale
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'vehicleAcquisitionLocales')]
@@ -25,8 +26,6 @@ class VehicleAcquisitionLocale
 
     #[ORM\Column(length: 256, nullable: false)]
     private string $name;
-
-    use InfoUpdateTrait;
 
     public function getVehicleAcquisition(): ?VehicleAcquisition
     {

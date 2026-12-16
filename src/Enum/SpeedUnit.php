@@ -10,7 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 enum SpeedUnit: string implements TranslatableInterface
 {
     case KILOMETERS = 'kilometers';
-    case MILES      = 'miles';
+    case MILES = 'miles';
 
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {

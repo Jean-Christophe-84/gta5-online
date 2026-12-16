@@ -27,8 +27,6 @@ use App\Service\LinkSynchronizer;
 use DeepL\DeepLException;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use DOMXPath;
-use Exception;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -42,25 +40,25 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class GetVehiclesCommand extends Command
 {
-    const float KILOMETERS_PER_MILE = 1.609344;
+    public const float KILOMETERS_PER_MILE = 1.609344;
 
     public function __construct(
         private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
-        private readonly GtaBaseReader          $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly VehicleHelper $vehicleHelper
+        private readonly GtaBaseReader $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly VehicleHelper $vehicleHelper,
     ) {
         parent::__construct(AsCommand::class);
     }
 
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $configuration = $this->configurationRepository->get();
-        $urls          = $this->vehicleHelper->getUrls();
-        $localesDb     = $this->entityManager->getRepository(Locale::class)->findAll();
-        $numberDatas   = count($urls);
-        $i             = 1;
+        $urls = $this->vehicleHelper->getUrls();
+        $localesDb = $this->entityManager->getRepository(Locale::class)->findAll();
+        $numberDatas = count($urls);
+        $i = 1;
 
         $progressBar = new ProgressBar($output, $numberDatas);
         $progressBar->setFormat('debug');
@@ -69,12 +67,12 @@ class GetVehiclesCommand extends Command
             $this->processVehicleItem($url, $localesDb);
 
             if ($numberDatas > 0 && round(($i / $numberDatas) * 100) > 0) {
-                $configuration->setPercentage(BackgroundJob::VEHICLES, (int)round(($i / $numberDatas) * 100));
+                $configuration->setPercentage(BackgroundJob::VEHICLES, (int) round(($i / $numberDatas) * 100));
             }
 
             $this->configurationRepository->save($configuration);
 
-            $i++;
+            ++$i;
 
             $progressBar->advance();
         }
@@ -92,17 +90,18 @@ class GetVehiclesCommand extends Command
 
     /**
      * @param Locale[] $localesDb
-     * @throws Exception
+     *
+     * @throws \Exception
      */
     private function processVehicleItem(string $url, array $localesDb): void
     {
-        $xpath   = $this->gtaBaseReader->load(file_get_contents($url));
-        $name    = $this->gtaBaseReader->getName($xpath);
+        $xpath = $this->gtaBaseReader->load(file_get_contents($url));
+        $name = $this->gtaBaseReader->getName($xpath);
         $vehicle = $this->entityManager->getRepository(Vehicle::class)->findOneBy(['name' => $name]);
 
         if (!$this->gtaBaseReader->isGtaOnline($xpath)) {
             if ($vehicle instanceof Vehicle) {
-                throw new Exception('The following vehicle does not exist in GTA 5 Online: ' . $name . ' (' . $vehicle->id . ')');
+                throw new \Exception('The following vehicle does not exist in GTA 5 Online: '.$name.' ('.$vehicle->id.')');
             }
 
             return;
@@ -114,7 +113,7 @@ class GetVehiclesCommand extends Command
         }
 
         $howToUnlock = $this->gtaBaseReader->getFieldValue($xpath, 'how-to-unlock');
-        $topSpeed    = $this->gtaBaseReader->getFieldFloat($xpath, 'top-speed');
+        $topSpeed = $this->gtaBaseReader->getFieldFloat($xpath, 'top-speed');
         $topSpeedMax = $this->gtaBaseReader->getFieldFloat($xpath, 'top-speed-broughy');
 
         $vehicle->setVehicleManufacturer($this->getVehicleManufacturer($xpath));
@@ -124,12 +123,12 @@ class GetVehiclesCommand extends Command
         $vehicle->setRealLifeVehicle($this->gtaBaseReader->getFieldValue($xpath, 'based-on'));
         $vehicle->setPrice($this->gtaBaseReader->getFieldInt($xpath, 'price'));
         $vehicle->setDiscountedPrice($this->gtaBaseReader->getFieldInt($xpath, 'trade-price'));
-        $vehicle->setEvolution($howToUnlock !== null && str_contains($howToUnlock, 'variant'));
+        $vehicle->setEvolution(null !== $howToUnlock && str_contains($howToUnlock, 'variant'));
         $vehicle->setTopSpeedMiles($topSpeed);
-        $vehicle->setTopSpeedKilometers($topSpeed !== null ? round($topSpeed * self::KILOMETERS_PER_MILE, 2) : null);
+        $vehicle->setTopSpeedKilometers(null !== $topSpeed ? round($topSpeed * self::KILOMETERS_PER_MILE, 2) : null);
         $vehicle->setTopSpeedMilesMaximum($topSpeedMax);
-        $vehicle->setTopSpeedKilometersMaximum($topSpeedMax !== null ? round($topSpeedMax * self::KILOMETERS_PER_MILE, 2) : null);
-        $vehicle->setSeats((int)$this->gtaBaseReader->getFieldInt($xpath, 'seats'));
+        $vehicle->setTopSpeedKilometersMaximum(null !== $topSpeedMax ? round($topSpeedMax * self::KILOMETERS_PER_MILE, 2) : null);
+        $vehicle->setSeats((int) $this->gtaBaseReader->getFieldInt($xpath, 'seats'));
         $vehicle->setWeight($this->gtaBaseReader->getFieldInt($xpath, 'weight'));
         $vehicle->setGears($this->gtaBaseReader->getFieldInt($xpath, 'gears'));
         $vehicle->setSpeed($this->gtaBaseReader->getFieldFloat($xpath, 'speed'));
@@ -143,7 +142,7 @@ class GetVehiclesCommand extends Command
         $vehicle->setPath($this->gtaBaseImporter->saveImage($this->gtaBaseReader->getThumbnail($xpath), 'vehicle', $vehicle->id));
 
         foreach ($localesDb as $localeDb) {
-            $comment       = $this->gtaBaseImporter->translate($this->gtaBaseReader->getFieldValue($xpath, 'notes'), $localeDb);
+            $comment = $this->gtaBaseImporter->translate($this->gtaBaseReader->getFieldValue($xpath, 'notes'), $localeDb);
             $unlockVehicle = $this->gtaBaseImporter->translate($howToUnlock, $localeDb);
 
             if ($comment || $unlockVehicle) {
@@ -167,40 +166,40 @@ class GetVehiclesCommand extends Command
         $this->linkSynchronizer->sync(
             $vehicleRepository->findBy(['vehicleTwo' => $vehicle]), 'VehicleOne',
             $this->getVehicles($this->gtaBaseReader->getRelatedNames($xpath, 'converted-from')),
-            fn(Vehicle $vehicleOne) => new VehicleVehicle()->setVehicleOne($vehicleOne)->setVehicleTwo($vehicle)
+            fn (Vehicle $vehicleOne) => new VehicleVehicle()->setVehicleOne($vehicleOne)->setVehicleTwo($vehicle)
         );
         $this->linkSynchronizer->sync(
             $vehicleRepository->findBy(['vehicleOne' => $vehicle]), 'VehicleTwo',
             $this->getVehicles($this->gtaBaseReader->getRelatedNames($xpath, 'variant-conversion')),
-            fn(Vehicle $vehicleTwo) => new VehicleVehicle()->setVehicleOne($vehicle)->setVehicleTwo($vehicleTwo)
+            fn (Vehicle $vehicleTwo) => new VehicleVehicle()->setVehicleOne($vehicle)->setVehicleTwo($vehicleTwo)
         );
         $this->linkSynchronizer->sync(
             array_filter(
                 $this->entityManager->getRepository(VehicleVehicleAcquisition::class)->findBy(['vehicle' => $vehicle]),
-                fn(VehicleVehicleAcquisition $vehicleVehicleAcquisition) => !$vehicleVehicleAcquisition->getVehicleAcquisition()->isPromotion()
+                fn (VehicleVehicleAcquisition $vehicleVehicleAcquisition) => !$vehicleVehicleAcquisition->getVehicleAcquisition()->isPromotion()
             ), 'VehicleAcquisition',
             $this->getLocalizedList($xpath, 'purchase', 'Acquisition Method: ', VehicleAcquisition::class, $localesDb),
-            fn(VehicleAcquisition $vehicleAcquisition) => new VehicleVehicleAcquisition()->setVehicle($vehicle)->setVehicleAcquisition($vehicleAcquisition)
+            fn (VehicleAcquisition $vehicleAcquisition) => new VehicleVehicleAcquisition()->setVehicle($vehicle)->setVehicleAcquisition($vehicleAcquisition)
         );
         $this->linkSynchronizer->sync(
             $this->entityManager->getRepository(VehicleDeliveryMethod::class)->findBy(['vehicle' => $vehicle]), 'DeliveryMethod',
             $this->getLocalizedList($xpath, 'request-delivery', 'Delivery Method: ', DeliveryMethod::class, $localesDb),
-            fn(DeliveryMethod $deliveryMethod) => new VehicleDeliveryMethod()->setVehicle($vehicle)->setDeliveryMethod($deliveryMethod)
+            fn (DeliveryMethod $deliveryMethod) => new VehicleDeliveryMethod()->setVehicle($vehicle)->setDeliveryMethod($deliveryMethod)
         );
         $this->linkSynchronizer->sync(
             $this->entityManager->getRepository(VehicleModificationLocation::class)->findBy(['vehicle' => $vehicle]), 'ModificationLocation',
             $this->getLocalizedList($xpath, 'modifications', 'Modifications: ', ModificationLocation::class, $localesDb),
-            fn(ModificationLocation $modificationLocation) => new VehicleModificationLocation()->setVehicle($vehicle)->setModificationLocation($modificationLocation)
+            fn (ModificationLocation $modificationLocation) => new VehicleModificationLocation()->setVehicle($vehicle)->setModificationLocation($modificationLocation)
         );
         $this->linkSynchronizer->sync(
             $this->entityManager->getRepository(VehicleStorageLocation::class)->findBy(['vehicle' => $vehicle]), 'StorageLocation',
             $this->getLocalizedList($xpath, 'storage', 'Storage Location: ', StorageLocation::class, $localesDb),
-            fn(StorageLocation $storageLocation) => new VehicleStorageLocation()->setVehicle($vehicle)->setStorageLocation($storageLocation)
+            fn (StorageLocation $storageLocation) => new VehicleStorageLocation()->setVehicle($vehicle)->setStorageLocation($storageLocation)
         );
         $this->linkSynchronizer->sync(
             $this->entityManager->getRepository(VehicleVehicleClass::class)->findBy(['vehicle' => $vehicle]), 'VehicleClass',
             $this->getLocalizedList($xpath, 'vehicle-class', 'Vehicle Class: ', VehicleClass::class, $localesDb),
-            fn(VehicleClass $vehicleClass) => new VehicleVehicleClass()->setVehicle($vehicle)->setVehicleClass($vehicleClass)
+            fn (VehicleClass $vehicleClass) => new VehicleVehicleClass()->setVehicle($vehicle)->setVehicleClass($vehicleClass)
         );
 
         $this->entityManager->flush();
@@ -208,52 +207,56 @@ class GetVehiclesCommand extends Command
 
     /**
      * @param class-string $entityClass
-     * @param Locale[] $localesDb
+     * @param Locale[]     $localesDb
+     *
      * @return list<object>
+     *
      * @throws DeepLException
      */
-    private function getLocalizedList(DOMXPath $xpath, string $field, string $prefix, string $entityClass, array $localesDb): array
+    private function getLocalizedList(\DOMXPath $xpath, string $field, string $prefix, string $entityClass, array $localesDb): array
     {
         return array_map(
-            fn(string $name) => $this->gtaBaseImporter->getLocalized($entityClass, $name, $localesDb),
+            fn (string $name) => $this->gtaBaseImporter->getLocalized($entityClass, $name, $localesDb),
             $this->gtaBaseReader->getFieldLinkTitles($xpath, $field, $prefix)
         );
     }
 
     /**
      * @param Locale[] $localesDb
+     *
      * @throws DeepLException
      */
-    private function getVehicleDrivetrain(DOMXPath $xpath, array $localesDb): ?VehicleDrivetrain
+    private function getVehicleDrivetrain(\DOMXPath $xpath, array $localesDb): ?VehicleDrivetrain
     {
         $shortName = $this->gtaBaseReader->getFieldValue($xpath, 'drivetrain');
 
-        if ($shortName === null) {
+        if (null === $shortName) {
             return null;
         }
 
         return $this->gtaBaseImporter->getLocalized(
-            VehicleDrivetrain::class, $shortName, $localesDb, fn(VehicleDrivetrain $vehicleDrivetrain) => $vehicleDrivetrain->setShortName($shortName),
+            VehicleDrivetrain::class, $shortName, $localesDb, fn (VehicleDrivetrain $vehicleDrivetrain) => $vehicleDrivetrain->setShortName($shortName),
             'shortName'
         );
     }
 
-    private function getVehicleManufacturer(DOMXPath $xpath): ?VehicleManufacturer
+    private function getVehicleManufacturer(\DOMXPath $xpath): ?VehicleManufacturer
     {
         $name = $this->gtaBaseReader->getFieldValue($xpath, 'manufacturer');
 
-        return $name !== null ? $this->gtaBaseImporter->getNamed(VehicleManufacturer::class, $name) : null;
+        return null !== $name ? $this->gtaBaseImporter->getNamed(VehicleManufacturer::class, $name) : null;
     }
 
     /**
      * @param list<string> $names
+     *
      * @return list<Vehicle>
      */
     private function getVehicles(array $names): array
     {
-        $vehicles = $names !== [] ? $this->entityManager->getRepository(Vehicle::class)->findBy(['name' => $names]) : [];
+        $vehicles = [] !== $names ? $this->entityManager->getRepository(Vehicle::class)->findBy(['name' => $names]) : [];
 
-        usort($vehicles, fn(Vehicle $a, Vehicle $b) => array_search($a->getName(), $names) <=> array_search($b->getName(), $names));
+        usort($vehicles, fn (Vehicle $a, Vehicle $b) => array_search($a->getName(), $names) <=> array_search($b->getName(), $names));
 
         return $vehicles;
     }

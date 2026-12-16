@@ -46,7 +46,7 @@ class HeistCasinoGunman
     public function __construct()
     {
         $this->heistCasinoGunmanWeapons = new ArrayCollection();
-        $this->heistCasinos             = new ArrayCollection();
+        $this->heistCasinos = new ArrayCollection();
     }
 
     public function getName(): ?string

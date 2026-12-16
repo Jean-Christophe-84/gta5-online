@@ -23,7 +23,7 @@ class FilterController extends AbstractController
     #[Route(path: '/business-good/filter', name: 'filter_business_good')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function filter(
-        BusinessGoodHelper $businessGoodHelper, ConfigurationHelper $configurationHelper, Request $request, RequestStack $requestStack
+        BusinessGoodHelper $businessGoodHelper, ConfigurationHelper $configurationHelper, Request $request, RequestStack $requestStack,
     ): Response {
         if (!$this->isGranted(BusinessGood::PERMISSION_BUSINESS_GOOD_VIEW)) {
             return new JsonResponse(
@@ -31,8 +31,8 @@ class FilterController extends AbstractController
             );
         }
 
-        $filter['search'] = (string)$request->query->get('search');
-        $filter['page']   = max(1, (int)$request->query->get('page'));
+        $filter['search'] = (string) $request->query->get('search');
+        $filter['page'] = max(1, (int) $request->query->get('page'));
 
         if (!$request->query->get('orderNew')) {
             $filter['order'] = $businessGoodHelper->getFilter()['order'];
@@ -44,22 +44,22 @@ class FilterController extends AbstractController
 
         $requestStack->getSession()->set('businessGood', $filter);
 
-        $filter        = $businessGoodHelper->getFilter();
+        $filter = $businessGoodHelper->getFilter();
         $businessGoods = $businessGoodHelper->getBusinessGoods($filter);
 
         return new JsonResponse(
             [
                 'businessGoods' => $businessGoods,
-                'filter'        => $this->renderView('BusinessGood/_partial/filter.html.twig', ['filter' => $filter]),
-                'success'       => true,
-                'template'      => $this->renderView(
+                'filter' => $this->renderView('BusinessGood/_partial/filter.html.twig', ['filter' => $filter]),
+                'success' => true,
+                'template' => $this->renderView(
                     'BusinessGood/_partial/template.html.twig',
                     [
                         'businessGoods' => $businessGoods,
-                        'filter'        => $filter,
-                        'totalNames'    => $businessGoodHelper->getTotalNames()
+                        'filter' => $filter,
+                        'totalNames' => $businessGoodHelper->getTotalNames(),
                     ]
-                )
+                ),
             ]
         );
     }

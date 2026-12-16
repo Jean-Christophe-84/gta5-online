@@ -32,14 +32,11 @@ readonly class UserChecker implements UserCheckerInterface
         }
 
         if (!$user->getActive()) {
-            throw new CustomUserMessageAccountStatusException(ucfirst($this->configurationHelper->getTranslateLocale('this_account_is_disabled')) . '.');
+            throw new CustomUserMessageAccountStatusException(ucfirst($this->configurationHelper->getTranslateLocale('this_account_is_disabled')).'.');
         }
 
         if (!$user->getVerifyMail()) {
-            throw new CustomUserMessageAccountStatusException(
-                ucfirst($this->configurationHelper->getTranslateLocale('the_account_exists_but_it_was_not_verified')) . '. '
-                . ucfirst($this->configurationHelper->getTranslateLocale('please_click_on_the_link_received_in_the_mail_for_totally_complete_your_register')) . '.'
-            );
+            throw new CustomUserMessageAccountStatusException(ucfirst($this->configurationHelper->getTranslateLocale('the_account_exists_but_it_was_not_verified')).'. '.ucfirst($this->configurationHelper->getTranslateLocale('please_click_on_the_link_received_in_the_mail_for_totally_complete_your_register')).'.');
         }
     }
 }

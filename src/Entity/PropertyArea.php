@@ -42,7 +42,7 @@ class PropertyArea
 
     public function __construct()
     {
-        $this->properties        = new ArrayCollection();
+        $this->properties = new ArrayCollection();
         $this->propertyLocations = new ArrayCollection();
     }
 

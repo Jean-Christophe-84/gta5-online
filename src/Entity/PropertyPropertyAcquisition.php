@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'property_property_acquisition')]
 class PropertyPropertyAcquisition
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyPropertyAcquisitions')]
@@ -23,8 +24,6 @@ class PropertyPropertyAcquisition
 
     #[ORM\Column(nullable: false, options: ['default' => 1])]
     private int $position;
-
-    use InfoUpdateTrait;
 
     public function getProperty(): ?Property
     {

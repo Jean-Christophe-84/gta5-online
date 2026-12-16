@@ -23,20 +23,21 @@ class PropertyFilterTest extends AppWebTestCase
 
         $this->assertTrue($response['success']);
         $this->assertCount(
-            (int)$this->fetchOne('SELECT COUNT(*) FROM property WHERE property_location_id = ?', [$locationId]), $response['properties']
+            (int) $this->fetchOne('SELECT COUNT(*) FROM property WHERE property_location_id = ?', [$locationId]), $response['properties']
         );
 
         $response = $this->filterProperties(['propertyAreaId' => $areaId, 'propertyLocationId' => $locationId]);
 
         $this->assertTrue($response['success']);
         $this->assertCount(
-            (int)$this->fetchOne('SELECT COUNT(*) FROM property WHERE property_area_id = ? AND property_location_id = ?', [$areaId, $locationId]),
+            (int) $this->fetchOne('SELECT COUNT(*) FROM property WHERE property_area_id = ? AND property_location_id = ?', [$areaId, $locationId]),
             $response['properties']
         );
     }
 
     /**
      * @param array<int|string, mixed> $parameters
+     *
      * @return array<string, mixed>
      */
     private function filterProperties(array $parameters): array
@@ -45,16 +46,16 @@ class PropertyFilterTest extends AppWebTestCase
             'GET',
             '/property/filter',
             $parameters + [
-                'businessId'       => 0,
+                'businessId' => 0,
                 'capacityBicycles' => 'null',
                 'capacityVehicles' => 'null',
-                'owned'            => 'null',
-                'page'             => 1,
-                'propertyAreaId'   => 0,
-                'propertyTypeId'   => 0,
-                'search'           => '',
-                'titleUpdateId'    => 0,
-                'wanted'           => 'null'
+                'owned' => 'null',
+                'page' => 1,
+                'propertyAreaId' => 0,
+                'propertyTypeId' => 0,
+                'search' => '',
+                'titleUpdateId' => 0,
+                'wanted' => 'null',
             ]
         );
 

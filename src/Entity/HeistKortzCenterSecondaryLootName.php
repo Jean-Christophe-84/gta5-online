@@ -44,7 +44,7 @@ class HeistKortzCenterSecondaryLootName
     public function __construct()
     {
         $this->heistKortzCenterHeistKortzCenterSecondaryLoots = new ArrayCollection();
-        $this->heistKortzCenterSecondaryLootNameLocales       = new ArrayCollection();
+        $this->heistKortzCenterSecondaryLootNameLocales = new ArrayCollection();
     }
 
     public function getHeistKortzCenterSecondaryLoot(): ?HeistKortzCenterSecondaryLoot

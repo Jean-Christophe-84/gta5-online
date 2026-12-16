@@ -13,21 +13,22 @@ use Symfony\Component\Mime\Email;
 
 abstract class AppWebTestCase extends WebTestCase
 {
-    const string TURNSTILE_RESPONSE = 'XXXX.DUMMY.TOKEN.XXXX';
+    public const string TURNSTILE_RESPONSE = 'XXXX.DUMMY.TOKEN.XXXX';
 
-    const int USER_ID = 1;
+    public const int USER_ID = 1;
 
     protected KernelBrowser $client;
-    protected Connection    $connection;
+    protected Connection $connection;
 
     protected function setUp(): void
     {
-        $this->client     = static::createClient();
+        $this->client = static::createClient();
         $this->connection = static::getContainer()->get(Connection::class);
     }
 
     /**
      * @param array<int|string, mixed> $parameters
+     *
      * @throws DoctrineDBALException
      */
     protected function fetchOne(string $query, array $parameters = []): mixed
@@ -45,6 +46,7 @@ abstract class AppWebTestCase extends WebTestCase
 
     /**
      * @param array<int|string, mixed> $parameters
+     *
      * @return array<string, list<string|null>|string>
      */
     protected function getModalFields(string $uri, array $parameters = []): array
@@ -52,21 +54,21 @@ abstract class AppWebTestCase extends WebTestCase
         $this->client->request('GET', $uri, $parameters);
 
         $crawler = new Crawler(json_decode($this->client->getResponse()->getContent(), true)['template'] ?? '');
-        $fields  = [];
+        $fields = [];
 
         $crawler->filter('input[name], select[name], textarea[name]')->each(function (Crawler $node) use (&$fields) {
             $name = $node->attr('name');
 
             if (str_ends_with($name, '[]')) {
-                $fields[substr($name, 0, -2)] = $node->filter('option[selected]')->each(fn(Crawler $option) => $option->attr('value'));
-            } elseif ($node->nodeName() === 'select') {
+                $fields[substr($name, 0, -2)] = $node->filter('option[selected]')->each(fn (Crawler $option) => $option->attr('value'));
+            } elseif ('select' === $node->nodeName()) {
                 $fields[$name] = $node->filter('option[selected]')->count() ? $node->filter('option[selected]')->attr('value') : '';
-            } elseif ($node->attr('type') === 'checkbox') {
-                $fields[$name] = $node->attr('checked') !== null ? '1' : '0';
-            } elseif ($node->nodeName() === 'textarea') {
+            } elseif ('checkbox' === $node->attr('type')) {
+                $fields[$name] = null !== $node->attr('checked') ? '1' : '0';
+            } elseif ('textarea' === $node->nodeName()) {
                 $fields[$name] = $node->text('');
             } else {
-                $fields[$name] = (string)$node->attr('value');
+                $fields[$name] = (string) $node->attr('value');
             }
         });
 
@@ -91,6 +93,7 @@ abstract class AppWebTestCase extends WebTestCase
 
     /**
      * @param array<int|string, mixed> $parameters
+     *
      * @return array<string, mixed>
      */
     protected function post(string $uri, array $parameters, string $page): array
@@ -104,24 +107,25 @@ abstract class AppWebTestCase extends WebTestCase
 
     /**
      * @param array<int, bool> $owneds
+     *
      * @throws DoctrineDBALException
      */
     protected function setOwned(string $table, string $column, array $owneds): void
     {
         foreach ($owneds as $id => $owned) {
             $this->connection->executeStatement(
-                'UPDATE ' . $table . ' SET owned = :owned WHERE user_id = :userId AND ' . $column . ' = :id',
-                ['id' => $id, 'owned' => (int)$owned, 'userId' => self::USER_ID]
+                'UPDATE '.$table.' SET owned = :owned WHERE user_id = :userId AND '.$column.' = :id',
+                ['id' => $id, 'owned' => (int) $owned, 'userId' => self::USER_ID]
             );
         }
     }
 
     protected function submitLogin(string $mail, string $password, ?string $turnstileResponse = self::TURNSTILE_RESPONSE): void
     {
-        $form   = $this->client->request('GET', '/login')->filter('form.validation_login')->form(['_username' => $mail, '_password' => $password]);
+        $form = $this->client->request('GET', '/login')->filter('form.validation_login')->form(['_username' => $mail, '_password' => $password]);
         $values = $form->getPhpValues();
 
-        if ($turnstileResponse !== null) {
+        if (null !== $turnstileResponse) {
             $values['cf-turnstile-response'] = $turnstileResponse;
         }
 

@@ -26,7 +26,7 @@ class DeleteController extends AbstractController
     #[Route(path: '/modification-location/delete', name: 'delete_modification-location', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function delete(
-        ReferenceListResponder $referenceListResponder, Request $request, ModificationLocationHelper $modificationLocationHelper
+        ReferenceListResponder $referenceListResponder, Request $request, ModificationLocationHelper $modificationLocationHelper,
     ): JsonResponse {
         return $referenceListResponder->delete($modificationLocationHelper, ModificationLocation::PERMISSION_MODIFICATION_LOCATION_DELETE, $request);
     }

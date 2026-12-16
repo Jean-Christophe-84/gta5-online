@@ -19,11 +19,12 @@ class LoginSuccessRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countList(array $filter): int
     {
-        return (int)$this->fetchList($filter, 0, true);
+        return (int) $this->fetchList($filter, 0, true);
     }
 
     /**
@@ -31,12 +32,14 @@ class LoginSuccessRepository extends AbstractRepository
      */
     public function deleteOlderThan(string $limit): int
     {
-        return (int)$this->getConnection()->executeStatement('DELETE FROM login_success WHERE date < :limit', ['limit' => $limit]);
+        return (int) $this->getConnection()->executeStatement('DELETE FROM login_success WHERE date < :limit', ['limit' => $limit]);
     }
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findList(array $filter, int $perPage): array
@@ -46,7 +49,9 @@ class LoginSuccessRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|array<string, mixed>|int
+     *
      * @throws DoctrineDBALException
      */
     private function fetchList(array $filter, int $perPage, bool $count): array|int
@@ -54,32 +59,32 @@ class LoginSuccessRepository extends AbstractRepository
         $values = $filter['search'] ? explode(' ', $filter['search']) : [];
 
         if ($count) {
-            $query = "SELECT COUNT(login_success.id) AS count";
+            $query = 'SELECT COUNT(login_success.id) AS count';
         } else {
-            $query = "
+            $query = '
                 SELECT login_success.id, login_success.date, login_success.ip, user.firstname, user.lastname, user.username, user.mail
-            ";
+            ';
         }
 
-        $query .= " FROM login_success INNER JOIN user ON user.id = login_success.user_id";
+        $query .= ' FROM login_success INNER JOIN user ON user.id = login_success.user_id';
 
         foreach ($values as $key => $value) {
-            $query .= ($key ? " AND" : " WHERE") . " (
-                user.firstname LIKE :search_" . $key . " OR user.lastname LIKE :search_" . $key . " OR user.username LIKE :search_" . $key . "
-                OR user.mail LIKE :search_" . $key . " OR login_success.ip LIKE :search_" . $key . "
-            )";
+            $query .= ($key ? ' AND' : ' WHERE').' (
+                user.firstname LIKE :search_'.$key.' OR user.lastname LIKE :search_'.$key.' OR user.username LIKE :search_'.$key.'
+                OR user.mail LIKE :search_'.$key.' OR login_success.ip LIKE :search_'.$key.'
+            )';
         }
 
         if (!$count && !empty($filter['order'])) {
             $query .= $this->orderByBuilder->build($query, $filter['order']);
         }
 
-        $query .= $count ? "" : " LIMIT " . $perPage . " OFFSET " . ($perPage * ($filter['page'] - 1));
+        $query .= $count ? '' : ' LIMIT '.$perPage.' OFFSET '.($perPage * ($filter['page'] - 1));
 
         $statement = $this->getConnection()->prepare($query);
 
         foreach ($values as $key => $value) {
-            $statement->bindValue('search_' . $key, '%' . $value . '%');
+            $statement->bindValue('search_'.$key, '%'.$value.'%');
         }
 
         if ($count) {

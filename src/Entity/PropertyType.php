@@ -14,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'property_type')]
 class PropertyType
 {
-    const string PERMISSION_PROPERTY_TYPE_VIEW   = 'PROPERTY_TYPE_VIEW';
-    const string PERMISSION_PROPERTY_TYPE_ADD    = 'PROPERTY_TYPE_ADD';
-    const string PERMISSION_PROPERTY_TYPE_EDIT   = 'PROPERTY_TYPE_EDIT';
-    const string PERMISSION_PROPERTY_TYPE_DELETE = 'PROPERTY_TYPE_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_PROPERTY_TYPE_VIEW = 'PROPERTY_TYPE_VIEW';
+    public const string PERMISSION_PROPERTY_TYPE_ADD = 'PROPERTY_TYPE_ADD';
+    public const string PERMISSION_PROPERTY_TYPE_EDIT = 'PROPERTY_TYPE_EDIT';
+    public const string PERMISSION_PROPERTY_TYPE_DELETE = 'PROPERTY_TYPE_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -60,13 +61,11 @@ class PropertyType
         }
     }
 
-    use InfoUpdateTrait;
-
     public function __construct()
     {
-        $this->businesses                   = new ArrayCollection();
-        $this->properties                   = new ArrayCollection();
-        $this->propertyTypeLocales          = new ArrayCollection();
+        $this->businesses = new ArrayCollection();
+        $this->properties = new ArrayCollection();
+        $this->propertyTypeLocales = new ArrayCollection();
         $this->propertyTypeStorageLocations = new ArrayCollection();
     }
 }

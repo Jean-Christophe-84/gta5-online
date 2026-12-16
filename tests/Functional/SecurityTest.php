@@ -13,7 +13,7 @@ class SecurityTest extends AppWebTestCase
 
             $this->client->request('GET', $url);
 
-            $policy = (string)$this->client->getResponse()->headers->get('Content-Security-Policy');
+            $policy = (string) $this->client->getResponse()->headers->get('Content-Security-Policy');
 
             $this->assertSame(1, preg_match('/script-src ([^;]+)/', $policy, $scriptSources), $url);
 
@@ -41,7 +41,7 @@ class SecurityTest extends AppWebTestCase
         $this->client->request('POST', '/weapon/update', ['weaponId' => 72, 'owned' => 1]);
 
         $this->assertResponseStatusCodeSame(403);
-        $this->assertSame(0, (int)$this->fetchOne('SELECT owned FROM weapon_user WHERE user_id = 1 AND weapon_id = 72'));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT owned FROM weapon_user WHERE user_id = 1 AND weapon_id = 72'));
     }
 
     public function testPostWithInvalidCsrfTokenIsRejected(): void
@@ -60,7 +60,7 @@ class SecurityTest extends AppWebTestCase
         $response = $this->post('/weapon/update', ['weaponId' => 72, 'owned' => 1], '/weapons');
 
         $this->assertTrue($response['success']);
-        $this->assertSame(1, (int)$this->fetchOne('SELECT owned FROM weapon_user WHERE user_id = 1 AND weapon_id = 72'));
+        $this->assertSame(1, (int) $this->fetchOne('SELECT owned FROM weapon_user WHERE user_id = 1 AND weapon_id = 72'));
     }
 
     public function testUsersPageIsReservedToAdmin(): void
@@ -95,8 +95,8 @@ class SecurityTest extends AppWebTestCase
     {
         $this->loginAs(1, 'ROLE_ADMIN');
 
-        $driverId = (int)$this->fetchOne('SELECT heist_casino_driver_id FROM heist_casino_driver_vehicle LIMIT 1');
-        $name     = $this->fetchOne('SELECT name FROM heist_casino_driver WHERE id = ?', [$driverId]);
+        $driverId = (int) $this->fetchOne('SELECT heist_casino_driver_id FROM heist_casino_driver_vehicle LIMIT 1');
+        $name = $this->fetchOne('SELECT name FROM heist_casino_driver WHERE id = ?', [$driverId]);
 
         try {
             $this->connection->executeStatement("UPDATE heist_casino_driver SET name = '<b id=\"injected\">x</b>' WHERE id = :id", ['id' => $driverId]);

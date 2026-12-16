@@ -9,7 +9,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 enum HeistKortzCenterWeapon: string implements TranslatableInterface
 {
-    case STREET_ARSENAL   = 'street-arsenal';
+    case STREET_ARSENAL = 'street-arsenal';
     case SECURITY_ARSENAL = 'security-arsenal';
     case MILITARY_ARSENAL = 'military-arsenal';
 

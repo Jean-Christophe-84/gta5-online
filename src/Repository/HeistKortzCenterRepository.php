@@ -21,25 +21,27 @@ class HeistKortzCenterRepository extends AbstractRepository
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findMainLoots(int $localeId): array
     {
         return $this->getConnection()->fetchAllAssociative(
-            "
+            '
             SELECT heist_kortz_center_main_loot.id, heist_kortz_center_main_loot_locale.name, heist_kortz_center_main_loot.price
             FROM heist_kortz_center_main_loot
             LEFT JOIN heist_kortz_center_main_loot_locale
                 ON heist_kortz_center_main_loot_locale.heist_kortz_center_main_loot_id = heist_kortz_center_main_loot.id
                 AND heist_kortz_center_main_loot_locale.locale_id = :localeId
             ORDER BY heist_kortz_center_main_loot_locale.name
-        ",
+        ',
             ['localeId' => $localeId]
         );
     }
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findSecondaryLoots(int $userId, int $localeId, ?bool $active = null, bool $solo = false): array
@@ -64,20 +66,20 @@ class HeistKortzCenterRepository extends AbstractRepository
         ";
 
         if ($solo) {
-            $query .= " WHERE heist_kortz_center_secondary_loot.id NOT BETWEEN 7 AND 13";
+            $query .= ' WHERE heist_kortz_center_secondary_loot.id NOT BETWEEN 7 AND 13';
         }
 
-        $query .= " GROUP BY heist_kortz_center_secondary_loot.id";
+        $query .= ' GROUP BY heist_kortz_center_secondary_loot.id';
 
-        if ($active !== null) {
-            $query .= " HAVING active = :active";
+        if (null !== $active) {
+            $query .= ' HAVING active = :active';
         }
 
         $statement = $this->getConnection()->prepare($query);
         $statement->bindValue('localeId', $localeId);
         $statement->bindValue('userId', $userId);
 
-        if ($active !== null) {
+        if (null !== $active) {
             $statement->bindValue('active', $active);
         }
 
@@ -89,7 +91,7 @@ class HeistKortzCenterRepository extends AbstractRepository
      */
     public function hasMainLoot(string $value): bool
     {
-        return (bool)$this->getConnection()->fetchOne('SELECT 1 FROM heist_kortz_center_main_loot WHERE id = ?', [$value]);
+        return (bool) $this->getConnection()->fetchOne('SELECT 1 FROM heist_kortz_center_main_loot WHERE id = ?', [$value]);
     }
 
     /**
@@ -97,7 +99,7 @@ class HeistKortzCenterRepository extends AbstractRepository
      */
     public function hasSecondaryLootName(string $value, int $secondaryLootId): bool
     {
-        return (bool)$this->getConnection()->fetchOne(
+        return (bool) $this->getConnection()->fetchOne(
             'SELECT 1 FROM heist_kortz_center_secondary_loot_name WHERE id = ? AND heist_kortz_center_secondary_loot_id = ?', [$value, $secondaryLootId]
         );
     }
@@ -108,13 +110,13 @@ class HeistKortzCenterRepository extends AbstractRepository
     public function reset(int $userId): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 UPDATE heist_kortz_center
                 SET heist_kortz_center.first_time_in_week = NULL, heist_kortz_center.difficulty = NULL, heist_kortz_center.material = NULL,
                     heist_kortz_center.weapon = NULL, heist_kortz_center.vehicle = NULL, heist_kortz_center.main_loot_id = NULL,
                     heist_kortz_center.updated_at = :updatedAt, heist_kortz_center.updated_by_id = :userId
                 WHERE heist_kortz_center.user_id = :userId
-            ",
+            ',
             ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId]
         );
 
@@ -135,11 +137,11 @@ class HeistKortzCenterRepository extends AbstractRepository
     public function updateChoice(int $userId, string $place, ?string $value): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 UPDATE heist_kortz_center
-                SET heist_kortz_center." . $place . " = :value, heist_kortz_center.updated_at = :updatedAt, heist_kortz_center.updated_by_id = :userId
+                SET heist_kortz_center.'.$place.' = :value, heist_kortz_center.updated_at = :updatedAt, heist_kortz_center.updated_by_id = :userId
                 WHERE heist_kortz_center.user_id = :userId
-            ",
+            ',
             ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId, 'value' => $value]
         );
     }
@@ -150,15 +152,15 @@ class HeistKortzCenterRepository extends AbstractRepository
     public function updateSecondaryLoot(int $userId, int $secondaryLootId, string $type, ?string $value): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 UPDATE heist_kortz_center_heist_kortz_center_secondary_loot
                 INNER JOIN heist_kortz_center_secondary_loot_name
                     ON heist_kortz_center_heist_kortz_center_secondary_loot.heist_kortz_center_secondary_loot_name_id = heist_kortz_center_secondary_loot_name.id
-                SET heist_kortz_center_heist_kortz_center_secondary_loot." . $type . " = :value, heist_kortz_center_heist_kortz_center_secondary_loot.updated_at = :updatedAt,
+                SET heist_kortz_center_heist_kortz_center_secondary_loot.'.$type.' = :value, heist_kortz_center_heist_kortz_center_secondary_loot.updated_at = :updatedAt,
                     heist_kortz_center_heist_kortz_center_secondary_loot.updated_by_id = :userId
                 WHERE heist_kortz_center_secondary_loot_name.heist_kortz_center_secondary_loot_id = :id
                 AND heist_kortz_center_heist_kortz_center_secondary_loot.user_id = :userId
-            ",
+            ',
             ['id' => $secondaryLootId, 'updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId, 'value' => $value]
         );
     }

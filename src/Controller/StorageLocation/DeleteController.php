@@ -26,7 +26,7 @@ class DeleteController extends AbstractController
     #[Route(path: '/storage-location/delete', name: 'delete_storage-location', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function delete(
-        ReferenceListResponder $referenceListResponder, Request $request, StorageLocationHelper $storageLocationHelper
+        ReferenceListResponder $referenceListResponder, Request $request, StorageLocationHelper $storageLocationHelper,
     ): JsonResponse {
         return $referenceListResponder->delete($storageLocationHelper, StorageLocation::PERMISSION_STORAGE_LOCATION_DELETE, $request);
     }

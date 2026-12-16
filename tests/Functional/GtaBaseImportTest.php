@@ -15,14 +15,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class GtaBaseImportTest extends AppWebTestCase
 {
-    private const string FIXTURES = __DIR__ . '/../Fixtures/gtabase/';
+    private const string FIXTURES = __DIR__.'/../Fixtures/gtabase/';
 
     /**
      * @throws DoctrineDBALException
      */
     public function testPropertiesAreImported(): void
     {
-        $propertyTypeId = (int)$this->fetchOne('SELECT MIN(id) FROM property_type');
+        $propertyTypeId = (int) $this->fetchOne('SELECT MIN(id) FROM property_type');
 
         $this->setFixtureUrl('property', 'Fixture Residence (Mansion)', 'property.html', ['price' => 0]);
         $this->setFixtureUrl('property', 'Fixture Guide Penthouse', 'property_guide.html', ['price' => 5]);
@@ -46,9 +46,9 @@ class GtaBaseImportTest extends AppWebTestCase
         $this->assertSame(
             [
                 'price' => 12200000, 'area' => 'Fixture Area', 'location' => 'Fixture Drive, Vinewood Hills', 'type' => '[fr] Fixture Type',
-                'comment' => '[fr] Comes with a garage for 20 vehicles.', 'titleUpdate' => '1.01 Game Launch'
+                'comment' => '[fr] Comes with a garage for 20 vehicles.', 'titleUpdate' => '1.01 Game Launch',
             ],
-            ['price' => (int)$property['price']] + array_diff_key($property, ['id' => 0])
+            ['price' => (int) $property['price']] + array_diff_key($property, ['id' => 0])
         );
         $this->assertSame(
             'Prix Luxury Real Estate',
@@ -63,11 +63,11 @@ class GtaBaseImportTest extends AppWebTestCase
 
         $guide = $this->connection->fetchAssociative('SELECT id, price, property_type_id FROM property WHERE name = ?', ['Fixture Guide Penthouse']);
 
-        $this->assertSame(5, (int)$guide['price'], 'Un prix « Free » ne remplace pas le prix saisi');
-        $this->assertSame($propertyTypeId, (int)$guide['property_type_id'], 'Une fiche sans type garde le type saisi');
+        $this->assertSame(5, (int) $guide['price'], 'Un prix « Free » ne remplace pas le prix saisi');
+        $this->assertSame($propertyTypeId, (int) $guide['property_type_id'], 'Une fiche sans type garde le type saisi');
         $this->assertSame(
             0,
-            (int)$this->fetchOne("SELECT COUNT(*) FROM property_locale WHERE property_id = ? AND comment LIKE '[%'", [$guide['id']]),
+            (int) $this->fetchOne("SELECT COUNT(*) FROM property_locale WHERE property_id = ? AND comment LIKE '[%'", [$guide['id']]),
             'Une note vide n\'est pas envoyée à DeepL'
         );
     }
@@ -81,8 +81,8 @@ class GtaBaseImportTest extends AppWebTestCase
         $this->setFixtureUrl('vehicle', 'Test Coupe', 'vehicle.html', []);
         $this->setFixtureUrl('vehicle', 'Fixture Story Link', 'vehicle_story.html', []);
 
-        $vehicleId   = (int)$this->fetchOne('SELECT id FROM vehicle WHERE name = ?', ['Test Coupe']);
-        $promotionId = (int)$this->fetchOne('SELECT MIN(id) FROM vehicle_acquisition WHERE promotion = 1');
+        $vehicleId = (int) $this->fetchOne('SELECT id FROM vehicle WHERE name = ?', ['Test Coupe']);
+        $promotionId = (int) $this->fetchOne('SELECT MIN(id) FROM vehicle_acquisition WHERE promotion = 1');
 
         $this->connection->executeStatement('DELETE FROM vehicle_vehicle_acquisition WHERE vehicle_id = ?', [$vehicleId]);
         $this->connection->insert('vehicle_vehicle_acquisition', ['position' => 1, 'vehicle_acquisition_id' => $promotionId, 'vehicle_id' => $vehicleId]);
@@ -101,11 +101,11 @@ class GtaBaseImportTest extends AppWebTestCase
 
         $this->assertSame(['Fixture Motors', 'AWD', '1.01 Game Launch'], [$vehicle['manufacturer'], $vehicle['drivetrain'], $vehicle['titleUpdate']]);
         $this->assertSame([904000, 550000, 2, 1450, 5, 1], array_map(intval(...), [
-            $vehicle['price'], $vehicle['discounted_price'], $vehicle['seats'], $vehicle['weight'], $vehicle['gears'], $vehicle['evolution']
+            $vehicle['price'], $vehicle['discounted_price'], $vehicle['seats'], $vehicle['weight'], $vehicle['gears'], $vehicle['evolution'],
         ]));
         $this->assertSame([91.96, 148.0, 115.5, 185.88, 79.41, 82.5, 33.33, 81.82], array_map(floatval(...), [
             $vehicle['top_speed_miles'], $vehicle['top_speed_kilometers'], $vehicle['top_speed_miles_maximum'], $vehicle['top_speed_kilometers_maximum'],
-            $vehicle['speed'], $vehicle['acceleration'], $vehicle['braking'], $vehicle['handling']
+            $vehicle['speed'], $vehicle['acceleration'], $vehicle['braking'], $vehicle['handling'],
         ]));
         $this->assertSame(
             '[fr] The discounted price becomes available after a heist.',
@@ -132,10 +132,10 @@ class GtaBaseImportTest extends AppWebTestCase
         );
 
         foreach (['vehicle_delivery_method', 'vehicle_modification_location', 'vehicle_storage_location'] as $table) {
-            $this->assertSame(1, (int)$this->fetchOne('SELECT COUNT(*) FROM ' . $table . ' WHERE vehicle_id = ?', [$vehicleId]), $table);
+            $this->assertSame(1, (int) $this->fetchOne('SELECT COUNT(*) FROM '.$table.' WHERE vehicle_id = ?', [$vehicleId]), $table);
         }
 
-        $this->assertSame(2, (int)$this->fetchOne('SELECT COUNT(*) FROM vehicle_vehicle_acquisition WHERE vehicle_id = ?', [$vehicleId]), 'Promotion gardée');
+        $this->assertSame(2, (int) $this->fetchOne('SELECT COUNT(*) FROM vehicle_vehicle_acquisition WHERE vehicle_id = ?', [$vehicleId]), 'Promotion gardée');
         $this->assertSame(
             'Fixture Base Coupe',
             $this->fetchOne(
@@ -146,7 +146,7 @@ class GtaBaseImportTest extends AppWebTestCase
         );
         $this->assertFalse($this->fetchOne('SELECT id FROM vehicle WHERE name = ?', ['Story Coupe']), 'Véhicule du mode histoire ignoré');
 
-        $counts = fn() => $this->connection->fetchNumeric(
+        $counts = fn () => $this->connection->fetchNumeric(
             'SELECT (SELECT COUNT(*) FROM vehicle_manufacturer), (SELECT COUNT(*) FROM vehicle_class), (SELECT COUNT(*) FROM vehicle_locale),
                     (SELECT COUNT(*) FROM vehicle_vehicle), (SELECT COUNT(*) FROM vehicle_vehicle_class), (SELECT COUNT(*) FROM vehicle_vehicle_acquisition)'
         );
@@ -162,9 +162,9 @@ class GtaBaseImportTest extends AppWebTestCase
      */
     public function testWeaponsAreImported(): void
     {
-        foreach (['Test Rifle' => self::FIXTURES . 'weapon.html', 'Test Rifle Mk II' => null] as $name => $url) {
+        foreach (['Test Rifle' => self::FIXTURES.'weapon.html', 'Test Rifle Mk II' => null] as $name => $url) {
             $this->connection->insert('weapon', ['url' => $url]);
-            $weaponId = (int)$this->connection->lastInsertId();
+            $weaponId = (int) $this->connection->lastInsertId();
 
             foreach ([1, 2] as $localeId) {
                 $this->connection->insert('weapon_locale', ['locale_id' => $localeId, 'name' => $name, 'weapon_id' => $weaponId]);
@@ -176,18 +176,18 @@ class GtaBaseImportTest extends AppWebTestCase
         $weapon = $this->connection->fetchAssociative(
             'SELECT weapon.*, weapon_manufacturer.name AS manufacturer FROM weapon
              INNER JOIN weapon_manufacturer ON weapon_manufacturer.id = weapon.weapon_manufacturer_id WHERE weapon.url = ?',
-            [self::FIXTURES . 'weapon.html']
+            [self::FIXTURES.'weapon.html']
         );
 
         $this->assertSame('Fixture Arms', $weapon['manufacturer']);
-        $this->assertSame([14250, 70], [(int)$weapon['price'], (int)$weapon['unlock_rank']]);
+        $this->assertSame([14250, 70], [(int) $weapon['price'], (int) $weapon['unlock_rank']]);
         $this->assertSame(
             [34.0, 60.0, 55.0, 45.0, 40.0],
             array_map(floatval(...), [$weapon['damage'], $weapon['fire_rate'], $weapon['accuracy'], $weapon['range_weapon'], $weapon['clip_size']])
         );
 
         foreach (['weapon_weapon_class' => 1, 'weapon_weapon_acquisition' => 2, 'weapon_customization' => 1] as $table => $count) {
-            $this->assertSame($count, (int)$this->fetchOne('SELECT COUNT(*) FROM ' . $table . ' WHERE weapon_id = ?', [$weapon['id']]), $table);
+            $this->assertSame($count, (int) $this->fetchOne('SELECT COUNT(*) FROM '.$table.' WHERE weapon_id = ?', [$weapon['id']]), $table);
         }
 
         $this->assertSame(
@@ -200,7 +200,7 @@ class GtaBaseImportTest extends AppWebTestCase
             ),
             'Le nom français passe par DeepL'
         );
-        $this->assertSame(1, (int)$this->fetchOne('SELECT COUNT(*) FROM weapon_weapon WHERE weapon_one_id = ?', [$weapon['id']]), 'Variante liée');
+        $this->assertSame(1, (int) $this->fetchOne('SELECT COUNT(*) FROM weapon_weapon WHERE weapon_one_id = ?', [$weapon['id']]), 'Variante liée');
     }
 
     protected function setUp(): void
@@ -208,18 +208,15 @@ class GtaBaseImportTest extends AppWebTestCase
         parent::setUp();
 
         foreach (['property', 'vehicle', 'weapon'] as $table) {
-            $this->connection->executeStatement('UPDATE ' . $table . ' SET url = NULL');
+            $this->connection->executeStatement('UPDATE '.$table.' SET url = NULL');
         }
 
         $container = static::getContainer();
 
-        $container->set(ConfigurationHelper::class, new readonly class(
-            $container->get(EntityManagerInterface::class), $container->get(ParameterBagInterface::class), $container->get(RequestStack::class),
-            $container->get(Security::class), $container->get(TranslatorInterface::class)
-        ) extends ConfigurationHelper {
+        $container->set(ConfigurationHelper::class, new readonly class($container->get(EntityManagerInterface::class), $container->get(ParameterBagInterface::class), $container->get(RequestStack::class), $container->get(Security::class), $container->get(TranslatorInterface::class)) extends ConfigurationHelper {
             public function translate(?string $text, ?string $source = null, string $target = 'en'): string
             {
-                return '[' . $target . '] ' . $text;
+                return '['.$target.'] '.$text;
             }
         });
     }
@@ -233,13 +230,14 @@ class GtaBaseImportTest extends AppWebTestCase
 
     /**
      * @param array<string, mixed> $defaults
+     *
      * @throws DoctrineDBALException
      */
     private function setFixtureUrl(string $table, string $name, ?string $file, array $defaults): void
     {
-        $url = $file !== null ? self::FIXTURES . $file : null;
+        $url = null !== $file ? self::FIXTURES.$file : null;
 
-        if ($this->fetchOne('SELECT COUNT(*) FROM ' . $table . ' WHERE name = ?', [$name])) {
+        if ($this->fetchOne('SELECT COUNT(*) FROM '.$table.' WHERE name = ?', [$name])) {
             $this->connection->update($table, ['url' => $url], ['name' => $name]);
         } else {
             $this->connection->insert($table, ['name' => $name, 'url' => $url] + $defaults);

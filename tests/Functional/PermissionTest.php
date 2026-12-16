@@ -31,7 +31,7 @@ class PermissionTest extends AppWebTestCase
         $response = $this->post('/vehicle/update', ['vehicleId' => 305, 'owned' => 0], '/vehicles');
 
         $this->assertFalse($response['success']);
-        $this->assertSame(1, (int)$this->fetchOne('SELECT owned FROM vehicle_user WHERE user_id = 1 AND vehicle_id = 305'));
+        $this->assertSame(1, (int) $this->fetchOne('SELECT owned FROM vehicle_user WHERE user_id = 1 AND vehicle_id = 305'));
     }
 
     public function testSubscriberSeesPersonalDataButNoExternalData(): void
@@ -52,8 +52,8 @@ class PermissionTest extends AppWebTestCase
             $this->client->request('GET', $page);
 
             $this->assertResponseIsSuccessful();
-            $this->assertStringNotContainsString('/' . $entity . '/launch-command', $this->client->getResponse()->getContent());
-            $this->assertStringNotContainsString('/' . $entity . '/check-command', $this->client->getResponse()->getContent());
+            $this->assertStringNotContainsString('/'.$entity.'/launch-command', $this->client->getResponse()->getContent());
+            $this->assertStringNotContainsString('/'.$entity.'/check-command', $this->client->getResponse()->getContent());
         }
     }
 
@@ -83,12 +83,12 @@ class PermissionTest extends AppWebTestCase
     {
         $this->loginAs(1, 'ROLE_ADMIN');
 
-        $this->client->request('GET', '/user/filter?groupGtaId=0&active=null&role=0&search=' . urlencode('sanna proton') . '&page=1');
+        $this->client->request('GET', '/user/filter?groupGtaId=0&active=null&role=0&search='.urlencode('sanna proton').'&page=1');
         $response = json_decode($this->client->getResponse()->getContent(), true);
         $this->assertTrue($response['success']);
         $this->assertCount(1, $response['users']);
 
-        $this->client->request('GET', '/group-gta/filter?search=' . urlencode('utilisateur pay') . '&page=1');
+        $this->client->request('GET', '/group-gta/filter?search='.urlencode('utilisateur pay').'&page=1');
         $response = json_decode($this->client->getResponse()->getContent(), true);
         $this->assertTrue($response['success']);
         $this->assertSame([3], array_column($response['groupGtas'], 'id'));
@@ -99,12 +99,12 @@ class PermissionTest extends AppWebTestCase
      */
     public function testGroupPermissionsCanBeEdited(): void
     {
-        $active = fn(): array => array_map(intval(...), $this->connection->fetchFirstColumn(
+        $active = fn (): array => array_map(intval(...), $this->connection->fetchFirstColumn(
             'SELECT permission_id FROM permission_group_gta WHERE group_gta_id = 4 AND active = 1 ORDER BY permission_id'
         ));
         $before = $active();
-        $name   = $this->fetchOne('SELECT name FROM group_gta_locale WHERE group_gta_id = 4 AND locale_id = 1');
-        $fields = ['groupGtaId' => 4, 'name' => $name, 'description' => (string)$this->fetchOne('SELECT description FROM group_gta_locale WHERE group_gta_id = 4 AND locale_id = 1'), 'default' => 0];
+        $name = $this->fetchOne('SELECT name FROM group_gta_locale WHERE group_gta_id = 4 AND locale_id = 1');
+        $fields = ['groupGtaId' => 4, 'name' => $name, 'description' => (string) $this->fetchOne('SELECT description FROM group_gta_locale WHERE group_gta_id = 4 AND locale_id = 1'), 'default' => 0];
 
         $this->loginAs(1, 'ROLE_ADMIN');
 
@@ -112,9 +112,9 @@ class PermissionTest extends AppWebTestCase
             $this->client->request('GET', '/group-gta/get', ['groupGtaId' => 4]);
             $modal = new Crawler(json_decode($this->client->getResponse()->getContent(), true)['template']);
 
-            $this->assertSame(['', 'Voir', 'Ajouter', 'Modifier', 'Supprimer'], array_slice($modal->filter('table.permissions thead th')->each(fn(Crawler $th) => trim($th->text())), 0, 5));
-            $this->assertCount((int)$this->fetchOne('SELECT COUNT(*) FROM permission'), $modal->filter('input[type="checkbox"][name="permissionIds[]"]'));
-            $this->assertSame([''], $modal->filter('input[type="hidden"][name="permissionIds[]"]')->each(fn(Crawler $input) => $input->attr('value')));
+            $this->assertSame(['', 'Voir', 'Ajouter', 'Modifier', 'Supprimer'], array_slice($modal->filter('table.permissions thead th')->each(fn (Crawler $th) => trim($th->text())), 0, 5));
+            $this->assertCount((int) $this->fetchOne('SELECT COUNT(*) FROM permission'), $modal->filter('input[type="checkbox"][name="permissionIds[]"]'));
+            $this->assertSame([''], $modal->filter('input[type="hidden"][name="permissionIds[]"]')->each(fn (Crawler $input) => $input->attr('value')));
             $this->assertCount(count($before), $modal->filter('input[name="permissionIds[]"][checked]'));
 
             $kept = array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM permission WHERE attribute IN ("VEHICLE_VIEW", "WEAPON_VIEW") ORDER BY id'));
@@ -182,7 +182,7 @@ class PermissionTest extends AppWebTestCase
         $this->connection->executeStatement(
             'UPDATE permission_group_gta INNER JOIN permission ON permission.id = permission_group_gta.permission_id
              SET permission_group_gta.active = :active WHERE permission.attribute = :attribute AND permission_group_gta.group_gta_id = :groupGtaId',
-            ['active' => (int)$active, 'attribute' => $attribute, 'groupGtaId' => $groupGtaId]
+            ['active' => (int) $active, 'attribute' => $attribute, 'groupGtaId' => $groupGtaId]
         );
     }
 }

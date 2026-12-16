@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Controller\Heist\Knoway;
 
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,7 +13,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class IndexController extends AbstractController
 {
     /**
-     * @throws Exception
+     * @throws \Exception
      */
     #[Route(path: '/heist/knoway', name: 'knoway_heist')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]

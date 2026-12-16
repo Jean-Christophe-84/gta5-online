@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/vehicle-manufacturer/get', name: 'get_vehicle-manufacturer')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getVehicleManufacturer(
-        ReferenceListResponder $referenceListResponder, Request $request, VehicleManufacturerHelper $vehicleManufacturerHelper
+        ReferenceListResponder $referenceListResponder, Request $request, VehicleManufacturerHelper $vehicleManufacturerHelper,
     ): JsonResponse {
         return $referenceListResponder->get(
             $vehicleManufacturerHelper,
             [
-                'add'    => VehicleManufacturer::PERMISSION_VEHICLE_MANUFACTURER_ADD,
+                'add' => VehicleManufacturer::PERMISSION_VEHICLE_MANUFACTURER_ADD,
                 'delete' => VehicleManufacturer::PERMISSION_VEHICLE_MANUFACTURER_DELETE,
-                'edit'   => VehicleManufacturer::PERMISSION_VEHICLE_MANUFACTURER_EDIT
+                'edit' => VehicleManufacturer::PERMISSION_VEHICLE_MANUFACTURER_EDIT,
             ],
             $request
         );

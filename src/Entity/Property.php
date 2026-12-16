@@ -14,12 +14,13 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'property')]
 class Property
 {
-    const string PERMISSION_PROPERTY_VIEW          = 'PROPERTY_VIEW';
-    const string PERMISSION_PROPERTY_ADD           = 'PROPERTY_ADD';
-    const string PERMISSION_PROPERTY_EDIT          = 'PROPERTY_EDIT';
-    const string PERMISSION_PROPERTY_CONFIGURATION = 'PROPERTY_CONFIGURATION';
-    const string PERMISSION_PROPERTY_OWN           = 'PROPERTY_OWN';
-    const string PERMISSION_PROPERTY_DELETE        = 'PROPERTY_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_PROPERTY_VIEW = 'PROPERTY_VIEW';
+    public const string PERMISSION_PROPERTY_ADD = 'PROPERTY_ADD';
+    public const string PERMISSION_PROPERTY_EDIT = 'PROPERTY_EDIT';
+    public const string PERMISSION_PROPERTY_CONFIGURATION = 'PROPERTY_CONFIGURATION';
+    public const string PERMISSION_PROPERTY_OWN = 'PROPERTY_OWN';
+    public const string PERMISSION_PROPERTY_DELETE = 'PROPERTY_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -135,17 +136,15 @@ class Property
         }
     }
 
-    use InfoUpdateTrait;
-
     public function __construct()
     {
-        $this->propertyLocales              = new ArrayCollection();
+        $this->propertyLocales = new ArrayCollection();
         $this->propertyPropertyAcquisitions = new ArrayCollection();
-        $this->propertyPropertyOnes         = new ArrayCollection();
-        $this->propertyPropertyTwos         = new ArrayCollection();
-        $this->propertyUsers                = new ArrayCollection();
-        $this->vehicleUsers                 = new ArrayCollection();
-        $this->wantedVehicleUsers           = new ArrayCollection();
+        $this->propertyPropertyOnes = new ArrayCollection();
+        $this->propertyPropertyTwos = new ArrayCollection();
+        $this->propertyUsers = new ArrayCollection();
+        $this->vehicleUsers = new ArrayCollection();
+        $this->wantedVehicleUsers = new ArrayCollection();
     }
 
     public function getPropertyType(): ?PropertyType
@@ -300,7 +299,7 @@ class Property
     public function setFile(?UploadedFile $file): static
     {
         $this->file = $file;
-        if ($this->path !== null) {
+        if (null !== $this->path) {
             $this->temp = $this->path;
             $this->path = null;
         } else {

@@ -11,17 +11,16 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
-use Throwable;
 
 readonly class ErrorResponder
 {
     public function __construct(
         private ConfigurationHelper $configurationHelper, private LoggerInterface $logger, private Security $security,
-        #[Autowire('%kernel.project_dir%/src/')] private string $sourceDir
+        #[Autowire('%kernel.project_dir%/src/')] private string $sourceDir,
     ) {
     }
 
-    public function getMessage(Throwable $exception, string $message = ''): string
+    public function getMessage(\Throwable $exception, string $message = ''): string
     {
         if (!$this->security->isGranted('ROLE_ADMIN')) {
             return $message;
@@ -34,7 +33,7 @@ readonly class ErrorResponder
         );
     }
 
-    public function json(Throwable $exception, string $message): JsonResponse
+    public function json(\Throwable $exception, string $message): JsonResponse
     {
         $this->logger->error($message, ['exception' => $exception]);
 
@@ -47,7 +46,7 @@ readonly class ErrorResponder
     /**
      * @return array{string, int}
      */
-    private function getSourceLocation(Throwable $exception): array
+    private function getSourceLocation(\Throwable $exception): array
     {
         if (str_starts_with($exception->getFile(), $this->sourceDir)) {
             return [$exception->getFile(), $exception->getLine()];

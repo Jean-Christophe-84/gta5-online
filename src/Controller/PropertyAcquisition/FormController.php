@@ -11,7 +11,6 @@ use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,17 +27,17 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
-        ErrorResponder      $errorResponder, PropertyAcquisitionHelper $propertyAcquisitionHelper, ReferenceListResponder $referenceListResponder,
-        Request             $request
+        ErrorResponder $errorResponder, PropertyAcquisitionHelper $propertyAcquisitionHelper, ReferenceListResponder $referenceListResponder,
+        Request $request,
     ): JsonResponse {
-        $type = $request->request->get('propertyAcquisitionId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('propertyAcquisitionId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['name' => 'please_enter_the_name'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
         try {
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(PropertyAcquisition::PERMISSION_PROPERTY_ACQUISITION_EDIT)) {
                     return $referenceListResponder->forbidden();
                 }
@@ -55,7 +54,7 @@ class FormController extends AbstractController
             $propertyAcquisitionLocale = $entityLocaleResolver->resolve($propertyAcquisition, PropertyAcquisitionLocale::class);
             $propertyAcquisitionLocale->setName(trim($request->request->get('name')));
 
-            $propertyAcquisition->setPromotion((bool)$request->request->get('promotion'));
+            $propertyAcquisition->setPromotion((bool) $request->request->get('promotion'));
 
             $entityManager->persist($propertyAcquisitionLocale);
             $entityManager->persist($propertyAcquisition);
@@ -64,7 +63,7 @@ class FormController extends AbstractController
             return $referenceListResponder->saved(
                 $propertyAcquisitionHelper, 'success_property_acquisition_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_property_acquisition_form', ['name' => trim($request->request->get('name')), 'type' => $type]

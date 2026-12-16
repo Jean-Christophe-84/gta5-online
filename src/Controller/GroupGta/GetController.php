@@ -29,9 +29,9 @@ class GetController extends AbstractController
         return $referenceListResponder->get(
             $groupGtaHelper,
             [
-                'add'    => 'ROLE_ADMIN',
+                'add' => 'ROLE_ADMIN',
                 'delete' => 'ROLE_ADMIN',
-                'edit'   => 'ROLE_ADMIN'
+                'edit' => 'ROLE_ADMIN',
             ],
             $request
         );

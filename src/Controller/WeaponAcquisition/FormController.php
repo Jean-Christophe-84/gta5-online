@@ -11,7 +11,6 @@ use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,18 +26,18 @@ class FormController extends AbstractController
     #[Route(path: '/weapon-acquisition/form', name: 'form_weapon-acquisition', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper     $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
-        ErrorResponder          $errorResponder, ReferenceListResponder $referenceListResponder, Request $request,
-        WeaponAcquisitionHelper $weaponAcquisitionHelper
+        ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
+        ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request,
+        WeaponAcquisitionHelper $weaponAcquisitionHelper,
     ): JsonResponse {
-        $type = $request->request->get('weaponAcquisitionId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('weaponAcquisitionId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['name' => 'please_enter_the_name'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
         try {
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(WeaponAcquisition::PERMISSION_WEAPON_ACQUISITION_EDIT)) {
                     return $referenceListResponder->forbidden();
                 }
@@ -55,7 +54,7 @@ class FormController extends AbstractController
             $weaponAcquisitionLocale = $entityLocaleResolver->resolve($weaponAcquisition, WeaponAcquisitionLocale::class);
             $weaponAcquisitionLocale->setName(trim($request->request->get('name')));
 
-            $weaponAcquisition->setPromotion((bool)$request->request->get('promotion'));
+            $weaponAcquisition->setPromotion((bool) $request->request->get('promotion'));
 
             $entityManager->persist($weaponAcquisitionLocale);
             $entityManager->persist($weaponAcquisition);
@@ -64,7 +63,7 @@ class FormController extends AbstractController
             return $referenceListResponder->saved(
                 $weaponAcquisitionHelper, 'success_weapon_acquisition_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_weapon_acquisition_form', ['name' => trim($request->request->get('name')), 'type' => $type]

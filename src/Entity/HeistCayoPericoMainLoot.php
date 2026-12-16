@@ -52,7 +52,7 @@ class HeistCayoPericoMainLoot
     public function __construct()
     {
         $this->heistCayoPericoMainLootLocales = new ArrayCollection();
-        $this->heistCayoPericos               = new ArrayCollection();
+        $this->heistCayoPericos = new ArrayCollection();
     }
 
     public function getPrice(): ?int

@@ -25,7 +25,7 @@ class ModificationLocationRepository extends AbstractReferenceRepository
     protected function getDeletionBlockerQueries(): array
     {
         return [
-            'vehicles' => "SELECT vehicle.name FROM vehicle_modification_location INNER JOIN vehicle ON vehicle.id = vehicle_modification_location.vehicle_id WHERE vehicle_modification_location.modification_location_id = :id ORDER BY vehicle.name"
+            'vehicles' => 'SELECT vehicle.name FROM vehicle_modification_location INNER JOIN vehicle ON vehicle.id = vehicle_modification_location.vehicle_id WHERE vehicle_modification_location.modification_location_id = :id ORDER BY vehicle.name',
         ];
     }
 }

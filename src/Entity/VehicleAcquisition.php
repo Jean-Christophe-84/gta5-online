@@ -14,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'vehicle_acquisition')]
 class VehicleAcquisition
 {
-    const string PERMISSION_VEHICLE_ACQUISITION_VIEW   = 'VEHICLE_ACQUISITION_VIEW';
-    const string PERMISSION_VEHICLE_ACQUISITION_ADD    = 'VEHICLE_ACQUISITION_ADD';
-    const string PERMISSION_VEHICLE_ACQUISITION_EDIT   = 'VEHICLE_ACQUISITION_EDIT';
-    const string PERMISSION_VEHICLE_ACQUISITION_DELETE = 'VEHICLE_ACQUISITION_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_VEHICLE_ACQUISITION_VIEW = 'VEHICLE_ACQUISITION_VIEW';
+    public const string PERMISSION_VEHICLE_ACQUISITION_ADD = 'VEHICLE_ACQUISITION_ADD';
+    public const string PERMISSION_VEHICLE_ACQUISITION_EDIT = 'VEHICLE_ACQUISITION_EDIT';
+    public const string PERMISSION_VEHICLE_ACQUISITION_DELETE = 'VEHICLE_ACQUISITION_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -53,11 +54,9 @@ class VehicleAcquisition
         }
     }
 
-    use InfoUpdateTrait;
-
     public function __construct()
     {
-        $this->vehicleAcquisitionLocales  = new ArrayCollection();
+        $this->vehicleAcquisitionLocales = new ArrayCollection();
         $this->vehicleVehicleAcquisitions = new ArrayCollection();
     }
 

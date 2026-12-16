@@ -12,7 +12,7 @@ readonly class BountyTargetHelper
 {
     public function __construct(
         private BountyTargetRepository $bountyTargetRepository, private ConfigurationHelper $configurationHelper, private RequestStack $requestStack,
-        private Security               $security
+        private Security $security,
     ) {
     }
 
@@ -34,6 +34,7 @@ readonly class BountyTargetHelper
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function getBountyTarget(int $bountyTargetId): array|false
@@ -43,7 +44,9 @@ readonly class BountyTargetHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|array<string, mixed>|int
+     *
      * @throws DoctrineDBALException
      */
     public function getBountyTargets(array $filter, string $type = ''): array|int
@@ -53,6 +56,7 @@ readonly class BountyTargetHelper
 
     /**
      * @return array{blockers: list<array{count: int, names: list<mixed>, type: string}>, warnings: list<string>}
+     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $bountyTargetId): array
@@ -67,7 +71,7 @@ readonly class BountyTargetHelper
 
         return [
             'blockers' => [],
-            'warnings' => $warnings
+            'warnings' => $warnings,
         ];
     }
 
@@ -85,16 +89,18 @@ readonly class BountyTargetHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getParameters(array $filter): array
     {
         return [
             'bountyTargets' => $this->getBountyTargets($filter),
-            'filter'        => $filter,
-            'summary'       => $this->security->isGranted(BountyTarget::PERMISSION_BOUNTY_TARGET_DONE) ? $this->getBountyTargets($filter, 'summary') : null,
-            'totalNames'    => $this->getTotalNames()
+            'filter' => $filter,
+            'summary' => $this->security->isGranted(BountyTarget::PERMISSION_BOUNTY_TARGET_DONE) ? $this->getBountyTargets($filter, 'summary') : null,
+            'totalNames' => $this->getTotalNames(),
         ];
     }
 
@@ -126,7 +132,9 @@ readonly class BountyTargetHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

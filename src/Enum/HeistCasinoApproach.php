@@ -9,9 +9,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 enum HeistCasinoApproach: string implements TranslatableInterface
 {
-    case CUNNING  = 'cunning';
+    case CUNNING = 'cunning';
     case STEALTHY = 'stealthy';
-    case BRUTAL   = 'brutal';
+    case BRUTAL = 'brutal';
 
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {

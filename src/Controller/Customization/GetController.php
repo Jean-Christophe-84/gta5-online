@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/customization/get', name: 'get_customization')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getCustomization(
-        ReferenceListResponder $referenceListResponder, Request $request, CustomizationHelper $customizationHelper
+        ReferenceListResponder $referenceListResponder, Request $request, CustomizationHelper $customizationHelper,
     ): JsonResponse {
         return $referenceListResponder->get(
             $customizationHelper,
             [
-                'add'    => Customization::PERMISSION_CUSTOMIZATION_ADD,
+                'add' => Customization::PERMISSION_CUSTOMIZATION_ADD,
                 'delete' => Customization::PERMISSION_CUSTOMIZATION_DELETE,
-                'edit'   => Customization::PERMISSION_CUSTOMIZATION_EDIT
+                'edit' => Customization::PERMISSION_CUSTOMIZATION_EDIT,
             ],
             $request
         );

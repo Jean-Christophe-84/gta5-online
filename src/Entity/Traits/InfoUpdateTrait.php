@@ -3,7 +3,6 @@
 namespace App\Entity\Traits;
 
 use App\Entity\User;
-use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\HasLifecycleCallbacks]
@@ -18,10 +17,10 @@ trait InfoUpdateTrait
     private ?User $updatedBy = null;
 
     #[ORM\Column(nullable: true)]
-    private ?DateTime $createdAt = null;
+    private ?\DateTime $createdAt = null;
 
     #[ORM\Column(nullable: true)]
-    private ?DateTime $updatedAt = null;
+    private ?\DateTime $updatedAt = null;
 
     public function getCreatedBy(): ?User
     {
@@ -47,26 +46,26 @@ trait InfoUpdateTrait
         return $this;
     }
 
-    public function getCreatedAt(): ?DateTime
+    public function getCreatedAt(): ?\DateTime
     {
         return $this->createdAt;
     }
 
     public function setCreatedAt(): static
     {
-        $this->createdAt = new DateTime();
+        $this->createdAt = new \DateTime();
 
         return $this;
     }
 
-    public function getUpdatedAt(): ?DateTime
+    public function getUpdatedAt(): ?\DateTime
     {
         return $this->updatedAt;
     }
 
     public function setUpdatedAt(): static
     {
-        $this->updatedAt = new DateTime();
+        $this->updatedAt = new \DateTime();
 
         return $this;
     }

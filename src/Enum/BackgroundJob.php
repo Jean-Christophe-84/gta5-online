@@ -8,21 +8,21 @@ enum BackgroundJob: string
 {
     case PROPERTIES = 'properties';
     case PROMOTIONS = 'promotions';
-    case VEHICLES   = 'vehicles';
-    case WEAPONS    = 'weapons';
+    case VEHICLES = 'vehicles';
+    case WEAPONS = 'weapons';
 
     public function getCommand(): string
     {
-        return $this->value . ':' . $this->getAction();
+        return $this->value.':'.$this->getAction();
     }
 
     public function getName(): string
     {
-        return $this->value . '_' . $this->getAction();
+        return $this->value.'_'.$this->getAction();
     }
 
     private function getAction(): string
     {
-        return $this === self::PROMOTIONS ? 'remove' : 'get';
+        return self::PROMOTIONS === $this ? 'remove' : 'get';
     }
 }

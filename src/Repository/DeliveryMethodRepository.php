@@ -25,7 +25,7 @@ class DeliveryMethodRepository extends AbstractReferenceRepository
     protected function getDeletionBlockerQueries(): array
     {
         return [
-            'vehicles' => "SELECT vehicle.name FROM vehicle_delivery_method INNER JOIN vehicle ON vehicle.id = vehicle_delivery_method.vehicle_id WHERE vehicle_delivery_method.delivery_method_id = :id ORDER BY vehicle.name"
+            'vehicles' => 'SELECT vehicle.name FROM vehicle_delivery_method INNER JOIN vehicle ON vehicle.id = vehicle_delivery_method.vehicle_id WHERE vehicle_delivery_method.delivery_method_id = :id ORDER BY vehicle.name',
         ];
     }
 }

@@ -9,7 +9,6 @@ use App\Helper\HeistCayoPericoHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,13 +18,13 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class ResetController extends AbstractController
 {
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     #[Route(path: '/heist/cayo-perico/reset', name: 'reset_cayo_perico_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistCayoPericoHelper $heistCayoPericoHelper
+        HeistCayoPericoHelper $heistCayoPericoHelper,
     ): JsonResponse {
         if (!$this->isGranted(HeistCayoPerico::PERMISSION_HEIST_CAYO_PERICO_DELETE)) {
             return new JsonResponse(
@@ -48,19 +47,19 @@ class ResetController extends AbstractController
                     'template' => $this->renderView(
                         'Heist/CayoPerico/_partial/loots.html.twig',
                         [
-                            'difficulties'                   => $heistCayoPericoHelper->getDifficulties(),
-                            'heistCayoPerico'                => $heistCayoPerico,
-                            'heistCayoPericoMainLoots'       => $heistCayoPericoHelper->getHeistCayoPericoMainLoots(),
-                            'heistCayoPericoSecondaryLoots'  => $heistCayoPericoHelper->getHeistCayoPericoSecondaryLoots(),
-                            'optimizeProfitsForOnePlayer'    => $heistCayoPericoHelper->optimizeProfits($heistCayoPerico, 1),
-                            'optimizeProfitsForTwoPlayers'   => $heistCayoPericoHelper->optimizeProfits($heistCayoPerico, 2),
+                            'difficulties' => $heistCayoPericoHelper->getDifficulties(),
+                            'heistCayoPerico' => $heistCayoPerico,
+                            'heistCayoPericoMainLoots' => $heistCayoPericoHelper->getHeistCayoPericoMainLoots(),
+                            'heistCayoPericoSecondaryLoots' => $heistCayoPericoHelper->getHeistCayoPericoSecondaryLoots(),
+                            'optimizeProfitsForOnePlayer' => $heistCayoPericoHelper->optimizeProfits($heistCayoPerico, 1),
+                            'optimizeProfitsForTwoPlayers' => $heistCayoPericoHelper->optimizeProfits($heistCayoPerico, 2),
                             'optimizeProfitsForThreePlayers' => $heistCayoPericoHelper->optimizeProfits($heistCayoPerico, 3),
-                            'optimizeProfitsForFourPlayers'  => $heistCayoPericoHelper->optimizeProfits($heistCayoPerico, 4)
+                            'optimizeProfitsForFourPlayers' => $heistCayoPericoHelper->optimizeProfits($heistCayoPerico, 4),
                         ]
-                    )
+                    ),
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst($configurationHelper->getTranslateLocale('error_heist', ['heist' => 'cayo_perico', 'type' => 'reset']));
 
             return $errorResponder->json($exception, $message);

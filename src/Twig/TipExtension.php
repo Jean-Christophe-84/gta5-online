@@ -10,10 +10,10 @@ class TipExtension
     private const array TIPS = [
         'bounty_targets' => ['tip_reward_dead' => ['divisor' => BountyTarget::PRICE_DEAD_DIVISOR]],
         'business_goods' => ['tip_dealer_stock_order' => [], 'tip_dealer_double_price' => [], 'tip_production_online_only' => []],
-        'cayo_perico'    => ['tip_loot_cutting' => [], 'tip_minimal_preparation' => [], 'tip_phantom_wedge_longfin' => []],
-        'kortz_center'   => ['tip_glass_cutter_required' => [], 'tip_itineraries_show_guards' => []],
-        'properties'     => ['tip_prefer_largest_garages' => []],
-        'vehicles'       => ['tip_one_sale_per_day' => []]
+        'cayo_perico' => ['tip_loot_cutting' => [], 'tip_minimal_preparation' => [], 'tip_phantom_wedge_longfin' => []],
+        'kortz_center' => ['tip_glass_cutter_required' => [], 'tip_itineraries_show_guards' => []],
+        'properties' => ['tip_prefer_largest_garages' => []],
+        'vehicles' => ['tip_one_sale_per_day' => []],
     ];
 
     /**

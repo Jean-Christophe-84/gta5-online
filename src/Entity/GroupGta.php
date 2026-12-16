@@ -14,6 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'group_gta')]
 class GroupGta
 {
+    use InfoUpdateTrait;
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
     #[ORM\Id]
@@ -50,13 +51,11 @@ class GroupGta
         }
     }
 
-    use InfoUpdateTrait;
-
     public function __construct()
     {
-        $this->groupGtaLocales  = new ArrayCollection();
+        $this->groupGtaLocales = new ArrayCollection();
         $this->permissionGroups = new ArrayCollection();
-        $this->users            = new ArrayCollection();
+        $this->users = new ArrayCollection();
     }
 
     public function getId(): ?int

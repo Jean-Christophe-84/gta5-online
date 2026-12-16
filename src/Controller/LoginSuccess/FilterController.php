@@ -6,7 +6,6 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\LoginSuccessHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -23,11 +22,11 @@ class FilterController extends AbstractController
     #[Route(path: '/login-success/filter', name: 'filter_login-success')]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
     public function filter(
-        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, LoginSuccessHelper $loginSuccessHelper, Request $request, RequestStack $requestStack
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, LoginSuccessHelper $loginSuccessHelper, Request $request, RequestStack $requestStack,
     ): JsonResponse {
         try {
-            $filter['search'] = (string)$request->query->get('search');
-            $filter['page']   = max(1, (int)$request->query->get('page'));
+            $filter['search'] = (string) $request->query->get('search');
+            $filter['page'] = max(1, (int) $request->query->get('page'));
 
             if (!$request->query->get('orderNew')) {
                 $filter['order'] = $loginSuccessHelper->getFilter()['order'];
@@ -43,20 +42,20 @@ class FilterController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'filter'   => $this->renderView('LoginSuccess/_partial/filter.html.twig', ['filter' => $filter]),
-                    'success'  => true,
+                    'filter' => $this->renderView('LoginSuccess/_partial/filter.html.twig', ['filter' => $filter]),
+                    'success' => true,
                     'template' => $this->renderView(
                         'LoginSuccess/_partial/template.html.twig',
                         [
-                            'filter'         => $filter,
+                            'filter' => $filter,
                             'loginSuccesses' => $loginSuccessHelper->getLoginSuccesses($filter),
-                            'totalNames'     => $loginSuccessHelper->getTotalNames()
+                            'totalNames' => $loginSuccessHelper->getTotalNames(),
                         ]
-                    )
+                    ),
                 ]
             );
-        } catch (Exception $exception) {
-            $message = ucfirst($configurationHelper->getTranslateLocale("an_error_occurred_while_changing_the_filter"));
+        } catch (\Exception $exception) {
+            $message = ucfirst($configurationHelper->getTranslateLocale('an_error_occurred_while_changing_the_filter'));
 
             return $errorResponder->json($exception, $message);
         }

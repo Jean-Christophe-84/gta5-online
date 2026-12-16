@@ -9,7 +9,6 @@ use App\Helper\HeistCasinoHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,13 +18,13 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class ResetController extends AbstractController
 {
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     #[Route(path: '/heist/casino/reset', name: 'reset_casino_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistCasinoHelper   $heistCasinoHelper
+        HeistCasinoHelper $heistCasinoHelper,
     ): JsonResponse {
         if (!$this->isGranted(HeistCasino::PERMISSION_HEIST_CASINO_DELETE)) {
             return new JsonResponse(
@@ -43,24 +42,24 @@ class ResetController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'message'  => ucfirst($configurationHelper->getTranslateLocale('success_heist', ['heist' => 'casino', 'type' => 'reset'])),
-                    'success'  => true,
+                    'message' => ucfirst($configurationHelper->getTranslateLocale('success_heist', ['heist' => 'casino', 'type' => 'reset'])),
+                    'success' => true,
                     'template' => $this->renderView(
                         'Heist/Casino/_partial/loots.html.twig',
                         [
-                            'approaches'           => $heistCasinoHelper->getApproaches(),
-                            'difficulties'         => $heistCasinoHelper->getDifficulties(),
-                            'heistCasino'          => $heistCasino,
-                            'heistCasinoDrivers'   => $heistCasinoHelper->getHeistCasinoDrivers(),
-                            'heistCasinoHackers'   => $heistCasinoHelper->getHeistCasinoHackers(),
+                            'approaches' => $heistCasinoHelper->getApproaches(),
+                            'difficulties' => $heistCasinoHelper->getDifficulties(),
+                            'heistCasino' => $heistCasino,
+                            'heistCasinoDrivers' => $heistCasinoHelper->getHeistCasinoDrivers(),
+                            'heistCasinoHackers' => $heistCasinoHelper->getHeistCasinoHackers(),
                             'heistCasinoMainLoots' => $heistCasinoHelper->getHeistCasinoMainLoots(),
-                            'heistCasinoGunmen'    => $heistCasinoHelper->getHeistCasinoGunmen(),
-                            'optimizeProfits'      => $heistCasinoHelper->optimizeProfits($heistCasino)
+                            'heistCasinoGunmen' => $heistCasinoHelper->getHeistCasinoGunmen(),
+                            'optimizeProfits' => $heistCasinoHelper->optimizeProfits($heistCasino),
                         ]
-                    )
+                    ),
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst($configurationHelper->getTranslateLocale('error_heist', ['heist' => 'casino', 'type' => 'reset']));
 
             return $errorResponder->json($exception, $message);

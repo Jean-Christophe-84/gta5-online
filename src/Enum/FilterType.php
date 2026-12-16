@@ -16,9 +16,9 @@ enum FilterType
     public function getDefault(): mixed
     {
         return match ($this) {
-            self::Choice, self::Id      => 0,
-            self::Exclude, self::Ids    => [],
-            self::Flag, self::Number    => null
+            self::Choice, self::Id => 0,
+            self::Exclude, self::Ids => [],
+            self::Flag, self::Number => null,
         };
     }
 }

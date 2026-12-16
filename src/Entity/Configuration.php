@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'configuration')]
 class Configuration
 {
+    use InfoUpdateTrait;
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
     #[ORM\Id]
@@ -32,15 +33,13 @@ class Configuration
     #[ORM\Column(nullable: false, options: ['default' => 0])]
     private int $percentagePromotions = 0;
 
-    use InfoUpdateTrait;
-
     public function getPercentage(BackgroundJob $backgroundJob): int
     {
         return match ($backgroundJob) {
             BackgroundJob::PROPERTIES => $this->percentageProperties,
             BackgroundJob::PROMOTIONS => $this->percentagePromotions,
-            BackgroundJob::VEHICLES   => $this->percentageVehicles,
-            BackgroundJob::WEAPONS    => $this->percentageWeapons
+            BackgroundJob::VEHICLES => $this->percentageVehicles,
+            BackgroundJob::WEAPONS => $this->percentageWeapons,
         };
     }
 
@@ -49,8 +48,8 @@ class Configuration
         match ($backgroundJob) {
             BackgroundJob::PROPERTIES => $this->percentageProperties = $percentage,
             BackgroundJob::PROMOTIONS => $this->percentagePromotions = $percentage,
-            BackgroundJob::VEHICLES   => $this->percentageVehicles   = $percentage,
-            BackgroundJob::WEAPONS    => $this->percentageWeapons    = $percentage
+            BackgroundJob::VEHICLES => $this->percentageVehicles = $percentage,
+            BackgroundJob::WEAPONS => $this->percentageWeapons = $percentage,
         };
 
         return $this;

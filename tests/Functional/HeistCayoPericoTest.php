@@ -12,7 +12,7 @@ class HeistCayoPericoTest extends AppWebTestCase
     public function testHardModeAddsTenPercentToTheMainLoot(): void
     {
         [$mainLootId, $mainLootPrice] = $this->getCheapestMainLoot();
-        [$safeMinimum, $safeMaximum]  = $this->getSecondaryLootPrices('safe_cash');
+        [$safeMinimum, $safeMaximum] = $this->getSecondaryLootPrices('safe_cash');
 
         $this->loginAs(1, 'ROLE_ADMIN');
 
@@ -23,7 +23,7 @@ class HeistCayoPericoTest extends AppWebTestCase
 
         foreach ([1, 2, 3, 4] as $players) {
             $this->assertSame(
-                [(int)round($mainLootPrice * 1.1 + $safeMinimum), (int)round($mainLootPrice * 1.1 + $safeMaximum)], $this->getLootOnTheExit($players)
+                [(int) round($mainLootPrice * 1.1 + $safeMinimum), (int) round($mainLootPrice * 1.1 + $safeMaximum)], $this->getLootOnTheExit($players)
             );
         }
     }
@@ -33,8 +33,8 @@ class HeistCayoPericoTest extends AppWebTestCase
      */
     public function testSecondaryLootIsAddedToTheTotal(): void
     {
-        [$mainLootId, $mainLootPrice]      = $this->getCheapestMainLoot();
-        [$safeMinimum, $safeMaximum]       = $this->getSecondaryLootPrices('safe_cash');
+        [$mainLootId, $mainLootPrice] = $this->getCheapestMainLoot();
+        [$safeMinimum, $safeMaximum] = $this->getSecondaryLootPrices('safe_cash');
         [$cocaineMinimum, $cocaineMaximum] = $this->getSecondaryLootPrices('cocaine');
 
         $this->loginAs(1, 'ROLE_ADMIN');
@@ -59,17 +59,17 @@ class HeistCayoPericoTest extends AppWebTestCase
         ) {
             $response = $this->post('/heist/cayo-perico/form', ['place' => $place, 'value' => $value], '/heist/cayo-perico');
 
-            $this->assertFalse($response['success'] ?? false, $place . ' : une valeur invalide doit être refusée');
+            $this->assertFalse($response['success'] ?? false, $place.' : une valeur invalide doit être refusée');
             $this->assertLessThan(500, $this->client->getResponse()->getStatusCode(), $place);
         }
 
         $this->assertSame('normal', $this->fetchOne('SELECT difficulty FROM heist_cayo_perico WHERE user_id = ?', [self::USER_ID]));
-        $this->assertSame(2, (int)$this->fetchOne('SELECT gold_main_west FROM heist_cayo_perico WHERE user_id = ?', [self::USER_ID]));
+        $this->assertSame(2, (int) $this->fetchOne('SELECT gold_main_west FROM heist_cayo_perico WHERE user_id = ?', [self::USER_ID]));
 
         $response = $this->post('/heist/cayo-perico/form', ['place' => 'gold_main_west', 'value' => '3'], '/heist/cayo-perico');
 
         $this->assertTrue($response['success']);
-        $this->assertSame(3, (int)$this->fetchOne('SELECT gold_main_west FROM heist_cayo_perico WHERE user_id = ?', [self::USER_ID]));
+        $this->assertSame(3, (int) $this->fetchOne('SELECT gold_main_west FROM heist_cayo_perico WHERE user_id = ?', [self::USER_ID]));
 
         $this->client->request('GET', '/heist/cayo-perico');
 
@@ -81,8 +81,8 @@ class HeistCayoPericoTest extends AppWebTestCase
      */
     public function testMainLootBonusAppliesToSecondaryLootOnly(): void
     {
-        [$mainLootId, $mainLootPrice]      = $this->getCheapestMainLoot();
-        [$safeMinimum, $safeMaximum]       = $this->getSecondaryLootPrices('safe_cash');
+        [$mainLootId, $mainLootPrice] = $this->getCheapestMainLoot();
+        [$safeMinimum, $safeMaximum] = $this->getSecondaryLootPrices('safe_cash');
         [$cocaineMinimum, $cocaineMaximum] = $this->getSecondaryLootPrices('cocaine');
 
         $this->loginAs(1, 'ROLE_ADMIN');
@@ -91,8 +91,8 @@ class HeistCayoPericoTest extends AppWebTestCase
 
         $this->assertSame(
             [
-                (int)round($mainLootPrice * 1.1 + $cocaineMinimum * 1.2 + $safeMinimum),
-                (int)round($mainLootPrice * 1.1 + $cocaineMaximum * 1.2 + $safeMaximum)
+                (int) round($mainLootPrice * 1.1 + $cocaineMinimum * 1.2 + $safeMinimum),
+                (int) round($mainLootPrice * 1.1 + $cocaineMaximum * 1.2 + $safeMaximum),
             ],
             $this->getLootOnTheExit(1)
         );
@@ -125,13 +125,14 @@ class HeistCayoPericoTest extends AppWebTestCase
 
     /**
      * @return array{int, int}
+     *
      * @throws DoctrineDBALException
      */
     private function getCheapestMainLoot(): array
     {
         $mainLoot = $this->connection->fetchAssociative('SELECT id, price FROM heist_cayo_perico_main_loot ORDER BY price LIMIT 1');
 
-        return [(int)$mainLoot['id'], (int)$mainLoot['price']];
+        return [(int) $mainLoot['id'], (int) $mainLoot['price']];
     }
 
     /**
@@ -143,15 +144,16 @@ class HeistCayoPericoTest extends AppWebTestCase
 
         $this->assertResponseIsSuccessful();
 
-        $row = $crawler->filter('tr')->reduce(fn($tableRow) => $tableRow->filter('th')->count() === 1 && str_contains($tableRow->filter('th')->text(), '(100'));
+        $row = $crawler->filter('tr')->reduce(fn ($tableRow) => 1 === $tableRow->filter('th')->count() && str_contains($tableRow->filter('th')->text(), '(100'));
 
         $this->assertCount(1, $row);
 
-        return array_map(fn($amount) => (int)preg_replace('/\D/', '', $amount), explode(' - ', $row->filter('td')->eq($players - 1)->text()));
+        return array_map(fn ($amount) => (int) preg_replace('/\D/', '', $amount), explode(' - ', $row->filter('td')->eq($players - 1)->text()));
     }
 
     /**
      * @return array{int, int}
+     *
      * @throws DoctrineDBALException
      */
     private function getSecondaryLootPrices(string $name): array
@@ -160,7 +162,7 @@ class HeistCayoPericoTest extends AppWebTestCase
             'SELECT price_minimum, price_maximum FROM heist_cayo_perico_secondary_loot WHERE name = ?', [$name]
         );
 
-        return [(int)$loot['price_minimum'], (int)$loot['price_maximum']];
+        return [(int) $loot['price_minimum'], (int) $loot['price_maximum']];
     }
 
     /**
@@ -175,6 +177,7 @@ class HeistCayoPericoTest extends AppWebTestCase
 
     /**
      * @param array<string, mixed> $values
+     *
      * @throws DoctrineDBALException
      */
     private function resetHeist(array $values): void
@@ -185,10 +188,10 @@ class HeistCayoPericoTest extends AppWebTestCase
         );
 
         $values = array_merge(array_fill_keys($columns, 0), $values);
-        $sets   = array_map(fn($column) => $column . ' = :' . $column, array_keys($values));
+        $sets = array_map(fn ($column) => $column.' = :'.$column, array_keys($values));
 
         $this->connection->executeStatement(
-            'UPDATE heist_cayo_perico SET ' . implode(', ', $sets) . ' WHERE user_id = :userId', [...$values, 'userId' => self::USER_ID]
+            'UPDATE heist_cayo_perico SET '.implode(', ', $sets).' WHERE user_id = :userId', [...$values, 'userId' => self::USER_ID]
         );
     }
 }

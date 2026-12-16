@@ -13,6 +13,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[UniqueEntity(fields: ['locale', 'additionalInformations'])]
 class BusinessGoodLocale
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'businessGoodLocales')]
@@ -25,8 +26,6 @@ class BusinessGoodLocale
 
     #[ORM\Column(nullable: true)]
     private ?string $additionalInformations = null;
-
-    use InfoUpdateTrait;
 
     public function getBusinessGood(): ?BusinessGood
     {

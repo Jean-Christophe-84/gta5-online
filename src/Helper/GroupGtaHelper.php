@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 readonly class GroupGtaHelper extends AbstractReferenceHelper
 {
-    const array ACTIONS = ['VIEW', 'ADD', 'EDIT', 'DELETE'];
+    public const array ACTIONS = ['VIEW', 'ADD', 'EDIT', 'DELETE'];
 
     public function __construct(ConfigurationHelper $configurationHelper, private GroupGtaRepository $groupGtaRepository, RequestStack $requestStack)
     {
@@ -19,12 +19,14 @@ readonly class GroupGtaHelper extends AbstractReferenceHelper
 
     /**
      * @param array<string, mixed>|false|null $row
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getBodyParameters(array|false|null $row): array
     {
-        return ['permissions' => $this->getPermissions($row ? (int)$row['id'] : null)];
+        return ['permissions' => $this->getPermissions($row ? (int) $row['id'] : null)];
     }
 
     public function getPermission(): ?string
@@ -34,6 +36,7 @@ readonly class GroupGtaHelper extends AbstractReferenceHelper
 
     /**
      * @return array{actions: string[], bundles: array<string, array<string, array{id: int, active: bool}>>}
+     *
      * @throws DoctrineDBALException
      */
     public function getPermissions(?int $groupGtaId): array
@@ -44,9 +47,9 @@ readonly class GroupGtaHelper extends AbstractReferenceHelper
         $bundles = [];
 
         foreach ($rows as $row) {
-            $action                           = substr($row['attribute'], strlen($row['bundle']) + 1);
-            $actions[$action]                 = true;
-            $bundles[$row['bundle']][$action] = ['id' => (int)$row['id'], 'active' => (bool)$row['active']];
+            $action = substr($row['attribute'], strlen($row['bundle']) + 1);
+            $actions[$action] = true;
+            $bundles[$row['bundle']][$action] = ['id' => (int) $row['id'], 'active' => (bool) $row['active']];
         }
 
         $actions = array_keys($actions);
@@ -54,7 +57,7 @@ readonly class GroupGtaHelper extends AbstractReferenceHelper
             $rankA = array_search($a, self::ACTIONS, true);
             $rankB = array_search($b, self::ACTIONS, true);
 
-            return [$rankA === false, $rankA, $a] <=> [$rankB === false, $rankB, $b];
+            return [false === $rankA, $rankA, $a] <=> [false === $rankB, $rankB, $b];
         });
 
         return ['actions' => $actions, 'bundles' => $bundles];
@@ -62,6 +65,7 @@ readonly class GroupGtaHelper extends AbstractReferenceHelper
 
     /**
      * @param list<int> $permissionIds
+     *
      * @throws DoctrineDBALException
      */
     public function savePermissions(int $groupGtaId, array $permissionIds): void

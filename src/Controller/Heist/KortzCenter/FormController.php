@@ -9,7 +9,6 @@ use App\Helper\HeistKortzCenterHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,17 +20,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class FormController extends AbstractController
 {
     private const array PLACES = [
-        'difficulty', 'first_time_in_week', 'main_loot_id', 'material', 'vehicle', 'weapon'
+        'difficulty', 'first_time_in_week', 'main_loot_id', 'material', 'vehicle', 'weapon',
     ];
 
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     #[Route(path: '/heist/kortz-center/form', name: 'form_kortz_center_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistKortzCenterHelper $heistKortzCenterHelper, Request $request
+        HeistKortzCenterHelper $heistKortzCenterHelper, Request $request,
     ): JsonResponse {
         if (!$this->isGranted(HeistKortzCenter::PERMISSION_HEIST_KORTZ_CENTER_EDIT)) {
             return new JsonResponse(
@@ -46,17 +45,17 @@ class FormController extends AbstractController
             $place = $request->request->get('place');
 
             if (!in_array($place, self::PLACES, true)) {
-                throw new BadRequestHttpException('Unknown place "' . $place . '"');
+                throw new BadRequestHttpException('Unknown place "'.$place.'"');
             }
 
             $value = $request->request->get('value');
 
-            if (($place !== 'first_time_in_week' && $value === '0') || ($place === 'first_time_in_week' && $value === 'null')) {
+            if (('first_time_in_week' !== $place && '0' === $value) || ('first_time_in_week' === $place && 'null' === $value)) {
                 $value = null;
             }
 
             if (!$heistKortzCenterHelper->isValidValue($place, $value)) {
-                throw new BadRequestHttpException('Invalid value "' . $value . '" for "' . $place . '"');
+                throw new BadRequestHttpException('Invalid value "'.$value.'" for "'.$place.'"');
             }
 
             $heistKortzCenterHelper->updateChoice($place, $value);
@@ -65,27 +64,27 @@ class FormController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'message'  => ucfirst($configurationHelper->getTranslateLocale('success_heist', ['heist' => 'kortz_center', 'type' => 'update'])),
-                    'success'  => true,
+                    'message' => ucfirst($configurationHelper->getTranslateLocale('success_heist', ['heist' => 'kortz_center', 'type' => 'update'])),
+                    'success' => true,
                     'template' => $this->renderView(
                         'Heist/KortzCenter/_partial/loots.html.twig',
                         [
-                            'difficulties'                   => $heistKortzCenterHelper->getDifficulties(),
-                            'heistKortzCenter'               => $heistKortzCenter,
-                            'heistKortzCenterMainLoots'      => $heistKortzCenterHelper->getHeistKortzCenterMainLoots(),
+                            'difficulties' => $heistKortzCenterHelper->getDifficulties(),
+                            'heistKortzCenter' => $heistKortzCenter,
+                            'heistKortzCenterMainLoots' => $heistKortzCenterHelper->getHeistKortzCenterMainLoots(),
                             'heistKortzCenterSecondaryLoots' => $heistKortzCenterHelper->getHeistKortzCenterSecondaryLoots($user->id),
-                            'materials'                      => $heistKortzCenterHelper->getMaterials(),
-                            'optimizeProfitsForOnePlayer'    => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 1),
-                            'optimizeProfitsForTwoPlayers'   => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 2),
+                            'materials' => $heistKortzCenterHelper->getMaterials(),
+                            'optimizeProfitsForOnePlayer' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 1),
+                            'optimizeProfitsForTwoPlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 2),
                             'optimizeProfitsForThreePlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 3),
-                            'optimizeProfitsForFourPlayers'  => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 4),
-                            'vehicles'                       => $heistKortzCenterHelper->getVehicles(),
-                            'weapons'                        => $heistKortzCenterHelper->getWeapons()
+                            'optimizeProfitsForFourPlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 4),
+                            'vehicles' => $heistKortzCenterHelper->getVehicles(),
+                            'weapons' => $heistKortzCenterHelper->getWeapons(),
                         ]
-                    )
+                    ),
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst($configurationHelper->getTranslateLocale('error_heist', ['heist' => 'kortz_center', 'type' => 'update']));
 
             return $errorResponder->json($exception, $message);

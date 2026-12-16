@@ -43,7 +43,7 @@ class HeistKortzCenterMainLoot
     public function __construct()
     {
         $this->heistKortzCenterMainLootLocales = new ArrayCollection();
-        $this->heistKortzCenters               = new ArrayCollection();
+        $this->heistKortzCenters = new ArrayCollection();
     }
 
     public function getPrice(): ?int

@@ -20,8 +20,8 @@ readonly class WeaponHelper
     private const string FILTER_SESSION = 'weapon';
 
     public function __construct(
-        private ConfigurationHelper  $configurationHelper, private RequestStack $requestStack, private Security $security,
-        private WeaponListRepository $weaponListRepository, private WeaponRepository $weaponRepository
+        private ConfigurationHelper $configurationHelper, private RequestStack $requestStack, private Security $security,
+        private WeaponListRepository $weaponListRepository, private WeaponRepository $weaponRepository,
     ) {
     }
 
@@ -35,6 +35,7 @@ readonly class WeaponHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countWeapons(array $filter): int
@@ -56,6 +57,7 @@ readonly class WeaponHelper
 
     /**
      * @return array{blockers: list<array{count: int, names: list<mixed>, type: string}>, warnings: list<string>}
+     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $weaponId): array
@@ -77,15 +79,15 @@ readonly class WeaponHelper
     public function getEvolutionLabelWeapon(int $evolution): string
     {
         $filter = match ($evolution) {
-            Weapon::FILTER_EVOLUTION_ALL             => 'all',
-            Weapon::FILTER_EVOLUTION_YES             => 'yes',
+            Weapon::FILTER_EVOLUTION_ALL => 'all',
+            Weapon::FILTER_EVOLUTION_YES => 'yes',
             Weapon::FILTER_EVOLUTION_YES_WITH_OTHERS => 'yes_with_others',
-            Weapon::FILTER_EVOLUTION_NO_WITH_OTHERS  => 'no_with_others',
-            Weapon::FILTER_EVOLUTION_NO              => 'no',
-            default                                  => null,
+            Weapon::FILTER_EVOLUTION_NO_WITH_OTHERS => 'no_with_others',
+            Weapon::FILTER_EVOLUTION_NO => 'no',
+            default => null,
         };
 
-        if ($filter === null) {
+        if (null === $filter) {
             return '';
         }
 
@@ -94,16 +96,6 @@ readonly class WeaponHelper
         );
     }
 
-
-
-
-
-
-
-
-
-
-
     /**
      * @throws DoctrineDBALException
      */
@@ -111,28 +103,32 @@ readonly class WeaponHelper
     {
         $weapon = $this->weaponRepository->findNameAndAverage($weaponId, $this->getLocaleId());
 
-        return ($weapon['name'] ?? '') . ' (' . $this->configurationHelper->formatPercent($weapon['average'] ?? 0, 2) . ')';
+        return ($weapon['name'] ?? '').' ('.$this->configurationHelper->formatPercent($weapon['average'] ?? 0, 2).')';
     }
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getParameters(array $filter): array
     {
         return [
-            'filter'     => $filter,
+            'filter' => $filter,
             ...$this->weaponListRepository->findFilters($filter, $this->getUserId(), $this->getLocaleId()),
-            'summary'    => $this->security->isGranted(Weapon::PERMISSION_WEAPON_OWN) ? $this->getSummary($filter) : null,
+            'summary' => $this->security->isGranted(Weapon::PERMISSION_WEAPON_OWN) ? $this->getSummary($filter) : null,
             'totalNames' => $this->getTotalNames(),
-            'weapons'    => $this->getWeapons($filter)
+            'weapons' => $this->getWeapons($filter),
         ];
     }
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getSummary(array $filter): array
@@ -150,6 +146,7 @@ readonly class WeaponHelper
 
     /**
      * @return list<mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getUrls(): array
@@ -159,6 +156,7 @@ readonly class WeaponHelper
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function getWeapon(int $weaponId): array|false
@@ -168,7 +166,9 @@ readonly class WeaponHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getWeapons(array $filter): array
@@ -184,15 +184,15 @@ readonly class WeaponHelper
     public function getWeaponTwoLabelWeapon(int $weaponTwo): string
     {
         $filter = match ($weaponTwo) {
-            Weapon::FILTER_WEAPON_TWO_ALL             => 'all',
-            Weapon::FILTER_WEAPON_TWO_YES             => 'yes',
+            Weapon::FILTER_WEAPON_TWO_ALL => 'all',
+            Weapon::FILTER_WEAPON_TWO_YES => 'yes',
             Weapon::FILTER_WEAPON_TWO_YES_WITH_OTHERS => 'yes_with_others',
-            Weapon::FILTER_WEAPON_TWO_NO_WITH_OTHERS  => 'no_with_others',
-            Weapon::FILTER_WEAPON_TWO_NO              => 'no',
-            default                                   => null,
+            Weapon::FILTER_WEAPON_TWO_NO_WITH_OTHERS => 'no_with_others',
+            Weapon::FILTER_WEAPON_TWO_NO => 'no',
+            default => null,
         };
 
-        if ($filter === null) {
+        if (null === $filter) {
             return '';
         }
 
@@ -241,7 +241,9 @@ readonly class WeaponHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

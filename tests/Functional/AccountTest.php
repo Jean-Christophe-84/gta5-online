@@ -11,7 +11,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 class AccountTest extends AppWebTestCase
 {
-    const string PASSWORD = 'MotDePasse-2026';
+    public const string PASSWORD = 'MotDePasse-2026';
 
     /**
      * @throws DoctrineDBALException
@@ -25,10 +25,10 @@ class AccountTest extends AppWebTestCase
 
         $user = $this->connection->fetchAssociative('SELECT * FROM user WHERE mail = ?', ['register@example.com']);
 
-        $this->assertSame((int)$this->fetchOne('SELECT id FROM group_gta WHERE `default` = 1'), (int)$user['group_gta_id']);
+        $this->assertSame((int) $this->fetchOne('SELECT id FROM group_gta WHERE `default` = 1'), (int) $user['group_gta_id']);
         $this->assertSame('ne-pas-repondre@gta5-online.fr', $this->getEmail()->getFrom()[0]->getAddress());
         $this->assertSame(['ROLE_USER'], json_decode($user['roles'], true));
-        $this->assertSame([1, 0, 0], [(int)$user['active'], (int)$user['verify_mail'], (int)$user['verify_attempts']]);
+        $this->assertSame([1, 0, 0], [(int) $user['active'], (int) $user['verify_mail'], (int) $user['verify_attempts']]);
         $this->assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $user['verify_code']);
         $this->assertNotNull($user['verify_code_expires_at']);
         $this->assertNotNull($user['created_at']);
@@ -42,11 +42,11 @@ class AccountTest extends AppWebTestCase
      */
     public function testRegisterWithAnAlreadyUsedMailGivesTheSameAnswer(): void
     {
-        $first  = $this->register('duplicate@example.com');
+        $first = $this->register('duplicate@example.com');
         $second = $this->register('duplicate@example.com');
 
         $this->assertSame($first, $second);
-        $this->assertSame(1, (int)$this->fetchOne('SELECT COUNT(*) FROM user WHERE mail = ?', ['duplicate@example.com']));
+        $this->assertSame(1, (int) $this->fetchOne('SELECT COUNT(*) FROM user WHERE mail = ?', ['duplicate@example.com']));
 
         $this->assertEmailCount(1);
         $this->assertStringContainsString('/login', $this->getEmail()->getHtmlBody());
@@ -56,7 +56,7 @@ class AccountTest extends AppWebTestCase
     public function testRegisterRefusesInvalidFields(): void
     {
         $this->assertFalse($this->register('not-a-mail')['success']);
-        $this->assertFalse($this->register(str_repeat('a', 250) . '@example.com')['success']);
+        $this->assertFalse($this->register(str_repeat('a', 250).'@example.com')['success']);
     }
 
     public function testRegisterRefusesWeakPasswords(): void
@@ -99,7 +99,7 @@ class AccountTest extends AppWebTestCase
 
         $html = $this->getEmail()->getHtmlBody();
 
-        $this->assertStringContainsString('href="' . rtrim($_ENV['URL_SITE'], '/') . '/user/verify-mail/', $html);
+        $this->assertStringContainsString('href="'.rtrim($_ENV['URL_SITE'], '/').'/user/verify-mail/', $html);
         $this->assertStringNotContainsString('evil.example', $html);
         $this->assertStringNotContainsString('<img', $html);
     }
@@ -141,11 +141,11 @@ class AccountTest extends AppWebTestCase
     {
         $this->register('verify@example.com');
 
-        $userId   = (int)$this->fetchOne('SELECT id FROM user WHERE mail = ?', ['verify@example.com']);
+        $userId = (int) $this->fetchOne('SELECT id FROM user WHERE mail = ?', ['verify@example.com']);
         $response = $this->post('/user/verify-mail', ['userId' => $userId, 'code' => $this->getLinkCode()], '/login');
 
         $this->assertTrue($response['success']);
-        $this->assertSame(1, (int)$this->fetchOne('SELECT verify_mail FROM user WHERE id = ?', [$userId]));
+        $this->assertSame(1, (int) $this->fetchOne('SELECT verify_mail FROM user WHERE id = ?', [$userId]));
         $this->assertSame('', $this->fetchOne('SELECT verify_code FROM user WHERE id = ?', [$userId]));
 
         $this->client->request('GET', '/');
@@ -159,10 +159,10 @@ class AccountTest extends AppWebTestCase
     {
         $this->register('attempts@example.com');
 
-        $userId = (int)$this->fetchOne('SELECT id FROM user WHERE mail = ?', ['attempts@example.com']);
-        $code   = $this->getLinkCode();
+        $userId = (int) $this->fetchOne('SELECT id FROM user WHERE mail = ?', ['attempts@example.com']);
+        $code = $this->getLinkCode();
 
-        for ($i = 0; $i < 3; $i++) {
+        for ($i = 0; $i < 3; ++$i) {
             $this->assertFalse($this->post('/user/verify-mail', ['userId' => $userId, 'code' => str_repeat('0', 64)], '/login')['success']);
         }
 
@@ -170,7 +170,7 @@ class AccountTest extends AppWebTestCase
 
         $this->assertFalse($response['success']);
         $this->assertTrue($response['resend']);
-        $this->assertSame(0, (int)$this->fetchOne('SELECT verify_mail FROM user WHERE id = ?', [$userId]));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT verify_mail FROM user WHERE id = ?', [$userId]));
 
         $this->post('/user/verify-mail/resend', ['userId' => $userId], '/login');
         $this->assertTrue($this->post('/user/verify-mail', ['userId' => $userId, 'code' => $this->getLinkCode()], '/login')['success']);
@@ -183,7 +183,7 @@ class AccountTest extends AppWebTestCase
     {
         $this->register('expired@example.com');
 
-        $userId = (int)$this->fetchOne('SELECT id FROM user WHERE mail = ?', ['expired@example.com']);
+        $userId = (int) $this->fetchOne('SELECT id FROM user WHERE mail = ?', ['expired@example.com']);
         $this->connection->executeStatement('UPDATE user SET verify_code_expires_at = ? WHERE id = ?', ['2000-01-01 00:00:00', $userId]);
 
         $this->assertFalse($this->post('/user/verify-mail', ['userId' => $userId, 'code' => $this->getLinkCode()], '/login')['success']);
@@ -213,9 +213,9 @@ class AccountTest extends AppWebTestCase
         $this->register('reset@example.com');
         $this->post('/user/forgot-password', ['mail' => 'reset@example.com'], '/login');
 
-        $userId   = (int)$this->fetchOne('SELECT id FROM user WHERE mail = ?', ['reset@example.com']);
+        $userId = (int) $this->fetchOne('SELECT id FROM user WHERE mail = ?', ['reset@example.com']);
         $password = $this->fetchOne('SELECT password FROM user WHERE id = ?', [$userId]);
-        $code     = $this->getLinkCode();
+        $code = $this->getLinkCode();
 
         $mismatch = $this->post(
             '/user/reset-password', ['userId' => $userId, 'code' => $code, 'password' => 'NouveauMotDePasse-2026', 'passwordConfirmation' => 'autre'], '/login'
@@ -235,7 +235,7 @@ class AccountTest extends AppWebTestCase
         $this->assertEmailCount(1);
         $this->assertStringContainsString('/login', $this->getEmail()->getHtmlBody());
         $this->assertNotSame($password, $this->fetchOne('SELECT password FROM user WHERE id = ?', [$userId]));
-        $this->assertSame(1, (int)$this->fetchOne('SELECT verify_mail FROM user WHERE id = ?', [$userId]));
+        $this->assertSame(1, (int) $this->fetchOne('SELECT verify_mail FROM user WHERE id = ?', [$userId]));
 
         $this->client->request('GET', '/');
         $this->assertResponseIsSuccessful();
@@ -249,11 +249,11 @@ class AccountTest extends AppWebTestCase
         $this->register('reveal@example.com');
         $this->post('/user/forgot-password', ['mail' => 'reveal@example.com'], '/login');
 
-        $userId = (int)$this->fetchOne('SELECT id FROM user WHERE mail = ?', ['reveal@example.com']);
-        $wrong  = str_repeat('0', 64);
+        $userId = (int) $this->fetchOne('SELECT id FROM user WHERE mail = ?', ['reveal@example.com']);
+        $wrong = str_repeat('0', 64);
 
         $personal = $this->post('/user/reset-password', ['userId' => $userId, 'code' => $wrong, 'password' => 'Pseudo-Secret-1', 'passwordConfirmation' => 'Pseudo-Secret-1'], '/login');
-        $other    = $this->post('/user/reset-password', ['userId' => $userId, 'code' => $wrong, 'password' => 'Autre-Secret-1', 'passwordConfirmation' => 'Autre-Secret-1'], '/login');
+        $other = $this->post('/user/reset-password', ['userId' => $userId, 'code' => $wrong, 'password' => 'Autre-Secret-1', 'passwordConfirmation' => 'Autre-Secret-1'], '/login');
 
         $this->assertFalse($personal['success']);
         $this->assertSame($other['message'], $personal['message']);
@@ -268,14 +268,14 @@ class AccountTest extends AppWebTestCase
 
         $fields = [
             'lastname' => 'Nom', 'firstname' => 'Prénom', 'mail' => 'admin-password@example.com', 'password' => 'motdepasse', 'username' => 'Pseudo',
-            'active'   => 1, 'groupGtaId' => 3, 'role' => 'ROLE_USER', 'userId' => ''
+            'active' => 1, 'groupGtaId' => 3, 'role' => 'ROLE_USER', 'userId' => '',
         ];
 
         $this->assertFalse($this->post('/user/form', $fields, '/users')['success']);
         $this->assertTrue($this->post('/user/form', [...$fields, 'password' => self::PASSWORD], '/users')['success']);
 
-        $userId = (int)$this->fetchOne('SELECT id FROM user WHERE mail = ?', ['admin-password@example.com']);
-        $hash   = $this->fetchOne('SELECT password FROM user WHERE id = ?', [$userId]);
+        $userId = (int) $this->fetchOne('SELECT id FROM user WHERE mail = ?', ['admin-password@example.com']);
+        $hash = $this->fetchOne('SELECT password FROM user WHERE id = ?', [$userId]);
 
         $this->assertTrue($this->post('/user/form', [...$fields, 'password' => '', 'userId' => $userId], '/users')['success']);
         $this->assertSame($hash, $this->fetchOne('SELECT password FROM user WHERE id = ?', [$userId]));
@@ -298,13 +298,13 @@ class AccountTest extends AppWebTestCase
             '/user/form',
             [
                 'lastname' => 'Nom', 'firstname' => 'Prénom', 'mail' => 'admin-created@example.com', 'password' => self::PASSWORD, 'username' => 'Pseudo',
-                'active'   => 1, 'groupGtaId' => 3, 'role' => 'ROLE_USER', 'userId' => ''
+                'active' => 1, 'groupGtaId' => 3, 'role' => 'ROLE_USER', 'userId' => '',
             ],
             '/users'
         );
 
         $this->assertTrue($response['success']);
-        $this->assertSame(0, (int)$this->fetchOne('SELECT verify_mail FROM user WHERE mail = ?', ['admin-created@example.com']));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT verify_mail FROM user WHERE mail = ?', ['admin-created@example.com']));
         $this->assertStringContainsString('/user/verify-mail/', $this->getEmail()->getHtmlBody());
     }
 
@@ -313,15 +313,15 @@ class AccountTest extends AppWebTestCase
      */
     public function testDefaultGroupCanOnlyBeMoved(): void
     {
-        $defaultId = (int)$this->fetchOne('SELECT id FROM group_gta WHERE `default` = 1');
+        $defaultId = (int) $this->fetchOne('SELECT id FROM group_gta WHERE `default` = 1');
 
         $this->loginAs(1, 'ROLE_ADMIN');
 
         $response = $this->post('/group-gta/form', ['groupGtaId' => $defaultId, 'name' => 'Groupe', 'description' => 'Description', 'default' => 0], '/group-gtas');
         $this->assertFalse($response['success']);
-        $this->assertSame($defaultId, (int)$this->fetchOne('SELECT id FROM group_gta WHERE `default` = 1'));
+        $this->assertSame($defaultId, (int) $this->fetchOne('SELECT id FROM group_gta WHERE `default` = 1'));
 
-        $otherId = $defaultId === 4 ? 3 : 4;
+        $otherId = 4 === $defaultId ? 3 : 4;
         $this->post('/group-gta/form', ['groupGtaId' => $otherId, 'name' => 'Groupe', 'description' => 'Description', 'default' => 1], '/group-gtas');
         $this->assertSame([$otherId], array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM group_gta WHERE `default` = 1')));
 
@@ -338,7 +338,7 @@ class AccountTest extends AppWebTestCase
 
         $this->assertFalse($response['success']);
         $this->assertEmailCount(0);
-        $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM user WHERE mail = ?', ['no-consent@example.com']));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT COUNT(*) FROM user WHERE mail = ?', ['no-consent@example.com']));
     }
 
     public function testLegalMentionsArePublicAndAccountIsNot(): void
@@ -373,9 +373,9 @@ class AccountTest extends AppWebTestCase
 
         $this->assertTrue($this->post('/user/account/delete', ['password' => self::PASSWORD], '/user/account')['success']);
 
-        $this->assertSame('user-' . $id . '@' . UserHelper::ANONYMIZED_DOMAIN, $this->fetchOne('SELECT mail FROM user WHERE id = ?', [$id]));
+        $this->assertSame('user-'.$id.'@'.UserHelper::ANONYMIZED_DOMAIN, $this->fetchOne('SELECT mail FROM user WHERE id = ?', [$id]));
         $this->assertSame('anonymized', $this->fetchOne('SELECT lastname FROM user WHERE id = ?', [$id]));
-        $this->assertSame(0, (int)$this->fetchOne('SELECT active FROM user WHERE id = ?', [$id]));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT active FROM user WHERE id = ?', [$id]));
     }
 
     public function testPurgeWarnsThenAnonymizesInactiveAccounts(): void
@@ -415,7 +415,7 @@ class AccountTest extends AppWebTestCase
     {
         $this->register($mail);
 
-        $id            = (int)$this->fetchOne('SELECT id FROM user WHERE mail = ?', [$mail]);
+        $id = (int) $this->fetchOne('SELECT id FROM user WHERE mail = ?', [$mail]);
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
 
         $entityManager->clear();

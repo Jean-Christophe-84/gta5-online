@@ -5,9 +5,7 @@ namespace App\Controller\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\UserStatisticHelper;
 use App\Service\ErrorResponder;
-use DateTime;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,13 +23,13 @@ class StatisticController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
     public function statistics(
         ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request, RequestStack $requestStack,
-        UserStatisticHelper $userStatisticHelper
+        UserStatisticHelper $userStatisticHelper,
     ): JsonResponse {
         try {
             if ($request->query->has('start') && $request->query->has('end')) {
                 $dates = array_map(
-                    fn (string $date) => DateTime::createFromFormat('!Y-m-d', $date) ?: new DateTime('today'),
-                    [(string)$request->query->get('start'), (string)$request->query->get('end')]
+                    fn (string $date) => \DateTime::createFromFormat('!Y-m-d', $date) ?: new \DateTime('today'),
+                    [(string) $request->query->get('start'), (string) $request->query->get('end')]
                 );
 
                 sort($dates);
@@ -44,14 +42,14 @@ class StatisticController extends AbstractController
             return new JsonResponse(
                 [
                     ...$userStatisticHelper->getStatistics($filter),
-                    'end'     => $filter['end'],
-                    'filter'  => $filter['start'] != date('Y-m-d') || $filter['end'] != date('Y-m-d'),
-                    'start'   => $filter['start'],
-                    'success' => true
+                    'end' => $filter['end'],
+                    'filter' => $filter['start'] != date('Y-m-d') || $filter['end'] != date('Y-m-d'),
+                    'start' => $filter['start'],
+                    'success' => true,
                 ]
             );
-        } catch (Exception $exception) {
-            $message = ucfirst($configurationHelper->getTranslateLocale("an_error_occurred_while_displaying_the_graphic"));
+        } catch (\Exception $exception) {
+            $message = ucfirst($configurationHelper->getTranslateLocale('an_error_occurred_while_displaying_the_graphic'));
 
             return $errorResponder->json($exception, $message);
         }

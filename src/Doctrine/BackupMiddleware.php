@@ -12,7 +12,6 @@ use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractStatementMiddleware;
 use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Driver\Statement;
-use SensitiveParameter;
 use Symfony\Component\DependencyInjection\Attribute\When;
 
 #[AsMiddleware]
@@ -21,7 +20,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
 readonly class BackupMiddleware implements Middleware
 {
     private const string TRUNCATE = '/^\s*TRUNCATE\b/i';
-    private const string WRITE    = '/^\s*\(?\s*(INSERT|UPDATE|DELETE|REPLACE|TRUNCATE)\b/i';
+    private const string WRITE = '/^\s*\(?\s*(INSERT|UPDATE|DELETE|REPLACE|TRUNCATE)\b/i';
 
     public function __construct(private BackupListener $backupListener)
     {
@@ -35,7 +34,7 @@ readonly class BackupMiddleware implements Middleware
                 parent::__construct($driver);
             }
 
-            public function connect(#[SensitiveParameter] array $params): Connection
+            public function connect(#[\SensitiveParameter] array $params): Connection
             {
                 return new class(parent::connect($params), $this->backupListener) extends AbstractConnectionMiddleware {
                     public function __construct(Connection $connection, private readonly BackupListener $backupListener)
@@ -96,11 +95,11 @@ readonly class BackupMiddleware implements Middleware
 
     public static function hasChanged(string $sql, int|string $count): bool
     {
-        return self::isWrite($sql) && ((int)$count > 0 || preg_match(self::TRUNCATE, $sql));
+        return self::isWrite($sql) && ((int) $count > 0 || preg_match(self::TRUNCATE, $sql));
     }
 
     public static function isWrite(string $sql): bool
     {
-        return (bool)preg_match(self::WRITE, $sql);
+        return (bool) preg_match(self::WRITE, $sql);
     }
 }

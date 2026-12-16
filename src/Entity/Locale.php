@@ -227,29 +227,29 @@ class Locale
 
     public function __construct()
     {
-        $this->bountyMissionLocales                     = new ArrayCollection();
-        $this->businessGoodLocales                      = new ArrayCollection();
-        $this->businessLocales                          = new ArrayCollection();
-        $this->customizationLocales                     = new ArrayCollection();
-        $this->deliveryMethodLocales                    = new ArrayCollection();
-        $this->groupGtaLocales                          = new ArrayCollection();
-        $this->heistCasinoMainLootLocales               = new ArrayCollection();
-        $this->heistCayoPericoMainLootLocales           = new ArrayCollection();
-        $this->heistKortzCenterMainLootLocales          = new ArrayCollection();
+        $this->bountyMissionLocales = new ArrayCollection();
+        $this->businessGoodLocales = new ArrayCollection();
+        $this->businessLocales = new ArrayCollection();
+        $this->customizationLocales = new ArrayCollection();
+        $this->deliveryMethodLocales = new ArrayCollection();
+        $this->groupGtaLocales = new ArrayCollection();
+        $this->heistCasinoMainLootLocales = new ArrayCollection();
+        $this->heistCayoPericoMainLootLocales = new ArrayCollection();
+        $this->heistKortzCenterMainLootLocales = new ArrayCollection();
         $this->heistKortzCenterSecondaryLootNameLocales = new ArrayCollection();
-        $this->modificationLocationLocales              = new ArrayCollection();
-        $this->propertyAcquisitionLocales               = new ArrayCollection();
-        $this->propertyLocales                          = new ArrayCollection();
-        $this->propertyTypeLocales                      = new ArrayCollection();
-        $this->storageLocationLocales                   = new ArrayCollection();
-        $this->users                                    = new ArrayCollection();
-        $this->vehicleAcquisitionLocales                = new ArrayCollection();
-        $this->vehicleClassLocales                      = new ArrayCollection();
-        $this->vehicleDrivetrainLocales                 = new ArrayCollection();
-        $this->vehicleLocales                           = new ArrayCollection();
-        $this->weaponAcquisitionLocales                 = new ArrayCollection();
-        $this->weaponClassLocales                       = new ArrayCollection();
-        $this->weaponLocales                            = new ArrayCollection();
+        $this->modificationLocationLocales = new ArrayCollection();
+        $this->propertyAcquisitionLocales = new ArrayCollection();
+        $this->propertyLocales = new ArrayCollection();
+        $this->propertyTypeLocales = new ArrayCollection();
+        $this->storageLocationLocales = new ArrayCollection();
+        $this->users = new ArrayCollection();
+        $this->vehicleAcquisitionLocales = new ArrayCollection();
+        $this->vehicleClassLocales = new ArrayCollection();
+        $this->vehicleDrivetrainLocales = new ArrayCollection();
+        $this->vehicleLocales = new ArrayCollection();
+        $this->weaponAcquisitionLocales = new ArrayCollection();
+        $this->weaponClassLocales = new ArrayCollection();
+        $this->weaponLocales = new ArrayCollection();
     }
 
     public function getName(): ?string

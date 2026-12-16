@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/property-acquisition/get', name: 'get_property-acquisition')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getPropertyAcquisition(
-        ReferenceListResponder $referenceListResponder, Request $request, PropertyAcquisitionHelper $propertyAcquisitionHelper
+        ReferenceListResponder $referenceListResponder, Request $request, PropertyAcquisitionHelper $propertyAcquisitionHelper,
     ): JsonResponse {
         return $referenceListResponder->get(
             $propertyAcquisitionHelper,
             [
-                'add'    => PropertyAcquisition::PERMISSION_PROPERTY_ACQUISITION_ADD,
+                'add' => PropertyAcquisition::PERMISSION_PROPERTY_ACQUISITION_ADD,
                 'delete' => PropertyAcquisition::PERMISSION_PROPERTY_ACQUISITION_DELETE,
-                'edit'   => PropertyAcquisition::PERMISSION_PROPERTY_ACQUISITION_EDIT
+                'edit' => PropertyAcquisition::PERMISSION_PROPERTY_ACQUISITION_EDIT,
             ],
             $request
         );

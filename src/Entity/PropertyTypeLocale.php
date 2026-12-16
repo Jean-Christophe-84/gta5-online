@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'property_type_locale')]
 class PropertyTypeLocale
 {
+    use InfoUpdateTrait;
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
     #[ORM\Id]
@@ -30,8 +31,6 @@ class PropertyTypeLocale
 
     #[ORM\Column(length: 256, nullable: false)]
     private string $name;
-
-    use InfoUpdateTrait;
 
     public function getPropertyType(): ?PropertyType
     {

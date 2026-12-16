@@ -10,7 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 enum HeistCayoPericoDifficulty: string implements TranslatableInterface
 {
     case NORMAL = 'normal';
-    case HARD   = 'hard';
+    case HARD = 'hard';
 
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {

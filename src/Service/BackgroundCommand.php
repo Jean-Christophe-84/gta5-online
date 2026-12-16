@@ -11,18 +11,18 @@ readonly class BackgroundCommand
 {
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')] private string $projectDirectory,
-        #[Autowire(param: 'command_run_directory')] private string $runDirectory
+        #[Autowire(param: 'command_run_directory')] private string $runDirectory,
     ) {
     }
 
     public function getExitFile(string $name): string
     {
-        return $this->runDirectory . '/' . $name . '.exit';
+        return $this->runDirectory.'/'.$name.'.exit';
     }
 
     public function getLogFile(string $name): string
     {
-        return $this->projectDirectory . '/var/log/' . $name . '.log';
+        return $this->projectDirectory.'/var/log/'.$name.'.log';
     }
 
     public function getProcessId(string $name): int
@@ -31,12 +31,12 @@ readonly class BackgroundCommand
             return 0;
         }
 
-        return (int)trim((string)file_get_contents($this->getProcessIdFile($name)));
+        return (int) trim((string) file_get_contents($this->getProcessIdFile($name)));
     }
 
     public function getProcessIdFile(string $name): string
     {
-        return $this->runDirectory . '/' . $name . '.pid';
+        return $this->runDirectory.'/'.$name.'.pid';
     }
 
     public function isRunning(string $name): bool
@@ -47,7 +47,7 @@ readonly class BackgroundCommand
             return false;
         }
 
-        $process = new Process(['kill', '-0', (string)$processId]);
+        $process = new Process(['kill', '-0', (string) $processId]);
         $process->run();
 
         return $process->isSuccessful();
@@ -57,9 +57,9 @@ readonly class BackgroundCommand
     {
         new Filesystem()->mkdir($this->runDirectory);
 
-        $lock = fopen($this->runDirectory . '/' . $name . '.lock', 'c');
+        $lock = fopen($this->runDirectory.'/'.$name.'.lock', 'c');
 
-        if ($lock === false) {
+        if (false === $lock) {
             return false;
         }
 
@@ -91,7 +91,7 @@ readonly class BackgroundCommand
             $process->run();
 
             file_put_contents(
-                $this->projectDirectory . '/var/log/commands_history.log',
+                $this->projectDirectory.'/var/log/commands_history.log',
                 sprintf("[%s] %s launched\n", date('Y-m-d H:i:s'), $command),
                 FILE_APPEND
             );
@@ -105,7 +105,7 @@ readonly class BackgroundCommand
 
     public function stop(string $name): bool
     {
-        $process = new Process(['kill', '-TERM', '--', '-' . $this->getProcessId($name)]);
+        $process = new Process(['kill', '-TERM', '--', '-'.$this->getProcessId($name)]);
         $process->run();
 
         return $process->isSuccessful();

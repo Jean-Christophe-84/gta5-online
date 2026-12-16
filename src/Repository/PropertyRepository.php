@@ -20,13 +20,14 @@ class PropertyRepository extends AbstractRepository
 
     /**
      * @return array<string, int>
+     *
      * @throws DoctrineDBALException
      */
     public function countDeletionWarnings(int $propertyId): array
     {
         return [
-            'deletion_removed_from_users' => (int)$this->getConnection()->fetchOne("SELECT COUNT(*) FROM property_user WHERE property_id = :id AND (owned = 1 OR wanted = 1)", ['id' => $propertyId]),
-            'deletion_vehicles_taken_out' => (int)$this->getConnection()->fetchOne("SELECT COUNT(*) FROM vehicle_user WHERE property_id = :id OR wanted_property_id = :id", ['id' => $propertyId])
+            'deletion_removed_from_users' => (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM property_user WHERE property_id = :id AND (owned = 1 OR wanted = 1)', ['id' => $propertyId]),
+            'deletion_vehicles_taken_out' => (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM vehicle_user WHERE property_id = :id OR wanted_property_id = :id', ['id' => $propertyId]),
         ];
     }
 
@@ -37,13 +38,13 @@ class PropertyRepository extends AbstractRepository
     {
         $this->deleteRows(
             [
-                "DELETE FROM property_locale WHERE property_id = :id",
-                "DELETE FROM property_property WHERE property_one_id = :id",
-                "DELETE FROM property_property_acquisition WHERE property_id = :id",
-                "DELETE FROM property_user WHERE property_id = :id",
-                "UPDATE vehicle_user SET property_id = NULL WHERE property_id = :id",
-                "UPDATE vehicle_user SET wanted_property_id = NULL WHERE wanted_property_id = :id",
-                "DELETE FROM property WHERE id = :id"
+                'DELETE FROM property_locale WHERE property_id = :id',
+                'DELETE FROM property_property WHERE property_one_id = :id',
+                'DELETE FROM property_property_acquisition WHERE property_id = :id',
+                'DELETE FROM property_user WHERE property_id = :id',
+                'UPDATE vehicle_user SET property_id = NULL WHERE property_id = :id',
+                'UPDATE vehicle_user SET wanted_property_id = NULL WHERE wanted_property_id = :id',
+                'DELETE FROM property WHERE id = :id',
             ],
             $propertyId
         );
@@ -51,12 +52,13 @@ class PropertyRepository extends AbstractRepository
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findBusinessMaximums(?int $propertyId, int $userId, int $localeId): array
     {
         return $this->getConnection()->fetchAllAssociative(
-            "
+            '
             SELECT business.id, business.property_type_id AS propertyTypeId, business.maximum_number AS maximumNumber, business_locale.name AS businessName,
                    COUNT(DISTINCT IF(property_user.owned = 1, property.id, NULL)) AS owned,
                    COUNT(DISTINCT IF(property_user.wanted = 1, property.id, NULL)) AS wanted
@@ -67,19 +69,21 @@ class PropertyRepository extends AbstractRepository
             LEFT JOIN property_user ON property_user.property_id = property.id AND property_user.user_id = :userId
             GROUP BY business.id
             ORDER BY business_locale.name
-        ",
+        ',
             ['localeId' => $localeId, 'propertyId' => $propertyId ?? 0, 'userId' => $userId]
         );
     }
 
     /**
      * @param array<int|string> $propertyIds
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findByIds(array $propertyIds, int $userId, int $localeId): array
     {
-        if ($propertyIds === []) {
+        if ([] === $propertyIds) {
             return [];
         }
 
@@ -175,9 +179,9 @@ class PropertyRepository extends AbstractRepository
             GROUP BY property.id
         ",
             [
-                'localeId'    => $localeId,
+                'localeId' => $localeId,
                 'propertyIds' => array_map(intval(...), $propertyIds),
-                'userId'      => $userId
+                'userId' => $userId,
             ],
             ['propertyIds' => ArrayParameterType::INTEGER]
         )->fetchAllAssociative();
@@ -185,13 +189,14 @@ class PropertyRepository extends AbstractRepository
 
     /**
      * @return list<array{count: int, names: list<mixed>, type: string}>
+     *
      * @throws DoctrineDBALException
      */
     public function findDeletionBlockers(int $propertyId, int $localeId): array
     {
         return $this->fetchDeletionBlockers(
             [
-                'parent_properties' => "SELECT property.name FROM property_property INNER JOIN property ON property.id = property_property.property_one_id WHERE property_property.property_two_id = :id ORDER BY property.name"
+                'parent_properties' => 'SELECT property.name FROM property_property INNER JOIN property ON property.id = property_property.property_one_id WHERE property_property.property_two_id = :id ORDER BY property.name',
             ],
             $propertyId,
             $localeId
@@ -200,6 +205,7 @@ class PropertyRepository extends AbstractRepository
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function findParentProperties(int $propertyId, int $userId): array|false
@@ -221,16 +227,17 @@ class PropertyRepository extends AbstractRepository
      */
     public function findPath(int $propertyId): ?string
     {
-        return $this->getConnection()->fetchOne("SELECT path FROM property WHERE id = :id", ['id' => $propertyId]) ? : null;
+        return $this->getConnection()->fetchOne('SELECT path FROM property WHERE id = :id', ['id' => $propertyId]) ?: null;
     }
 
     /**
      * @return list<mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function findUrls(): array
     {
-        $query = "SELECT property.url FROM property WHERE property.url IS NOT NULL";
+        $query = 'SELECT property.url FROM property WHERE property.url IS NOT NULL';
 
         $statement = $this->getConnection()->prepare($query);
 
@@ -239,6 +246,7 @@ class PropertyRepository extends AbstractRepository
 
     /**
      * @return array<string, mixed>|int
+     *
      * @throws DoctrineDBALException
      */
     public function findWantedProperty(int $propertyId, int $userId, int $localeId): array|int
@@ -323,11 +331,11 @@ class PropertyRepository extends AbstractRepository
     public function insertMissingUserRows(int $userId): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 INSERT INTO property_user (user_id, property_id, created_at, created_by_id, updated_at, updated_by_id)
                 SELECT :userId, property.id, :createdAt, :userId, :createdAt, :userId FROM property
                 WHERE NOT EXISTS (SELECT 1 FROM property_user WHERE user_id = :userId AND property_id = property.id)
-            ",
+            ',
             ['createdAt' => date('Y-m-d H:i:s'), 'userId' => $userId]
         );
     }
@@ -337,7 +345,7 @@ class PropertyRepository extends AbstractRepository
      */
     public function isPropertyTwo(int $propertyId): bool
     {
-        return (bool)$this->getConnection()->fetchOne("SELECT 1 FROM property_property WHERE property_two_id = :propertyId LIMIT 1", ['propertyId' => $propertyId]);
+        return (bool) $this->getConnection()->fetchOne('SELECT 1 FROM property_property WHERE property_two_id = :propertyId LIMIT 1', ['propertyId' => $propertyId]);
     }
 
     /**
@@ -346,7 +354,7 @@ class PropertyRepository extends AbstractRepository
     public function releaseSubproperties(int $propertyId, int $userId): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 UPDATE property
                 LEFT JOIN property_user ON property.id = property_user.property_id AND property_user.user_id = :userId
                 SET property_user.owned = :owned, property_user.updated_at = :updatedAt, property_user.updated_by_id = :userId
@@ -361,7 +369,7 @@ class PropertyRepository extends AbstractRepository
                             AND parent_property_user.owned = 1
                     ) AS owned_parent
                 )
-            ",
+            ',
             ['owned' => 0, 'propertyId' => $propertyId, 'updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId]
         );
     }
@@ -372,13 +380,13 @@ class PropertyRepository extends AbstractRepository
     public function updateOwnership(int $propertyId, int $userId, bool $owned, bool $wanted): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 UPDATE property
                 LEFT JOIN property_user ON property.id = property_user.property_id AND property_user.user_id = :userId
                 SET property_user.owned = :owned, property_user.wanted = :wanted, property_user.updated_at = :updatedAt, property_user.updated_by_id = :userId
                 WHERE property.id = :propertyId
-            ",
-            ['owned' => (int)$owned, 'propertyId' => $propertyId, 'updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId, 'wanted' => (int)$wanted]
+            ',
+            ['owned' => (int) $owned, 'propertyId' => $propertyId, 'updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId, 'wanted' => (int) $wanted]
         );
     }
 }

@@ -14,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'business')]
 class Business
 {
-    const string PERMISSION_BUSINESS_VIEW   = 'BUSINESS_VIEW';
-    const string PERMISSION_BUSINESS_ADD    = 'BUSINESS_ADD';
-    const string PERMISSION_BUSINESS_EDIT   = 'BUSINESS_EDIT';
-    const string PERMISSION_BUSINESS_DELETE = 'BUSINESS_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_BUSINESS_VIEW = 'BUSINESS_VIEW';
+    public const string PERMISSION_BUSINESS_ADD = 'BUSINESS_ADD';
+    public const string PERMISSION_BUSINESS_EDIT = 'BUSINESS_EDIT';
+    public const string PERMISSION_BUSINESS_DELETE = 'BUSINESS_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -63,13 +64,11 @@ class Business
         }
     }
 
-    use InfoUpdateTrait;
-
     public function __construct()
     {
-        $this->businessGoods   = new ArrayCollection();
+        $this->businessGoods = new ArrayCollection();
         $this->businessLocales = new ArrayCollection();
-        $this->properties      = new ArrayCollection();
+        $this->properties = new ArrayCollection();
     }
 
     public function getTitleUpdate(): ?TitleUpdate

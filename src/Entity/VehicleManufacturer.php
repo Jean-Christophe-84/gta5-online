@@ -14,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'vehicle_manufacturer')]
 class VehicleManufacturer
 {
-    const string PERMISSION_VEHICLE_MANUFACTURER_VIEW   = 'VEHICLE_MANUFACTURER_VIEW';
-    const string PERMISSION_VEHICLE_MANUFACTURER_ADD    = 'VEHICLE_MANUFACTURER_ADD';
-    const string PERMISSION_VEHICLE_MANUFACTURER_EDIT   = 'VEHICLE_MANUFACTURER_EDIT';
-    const string PERMISSION_VEHICLE_MANUFACTURER_DELETE = 'VEHICLE_MANUFACTURER_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_VEHICLE_MANUFACTURER_VIEW = 'VEHICLE_MANUFACTURER_VIEW';
+    public const string PERMISSION_VEHICLE_MANUFACTURER_ADD = 'VEHICLE_MANUFACTURER_ADD';
+    public const string PERMISSION_VEHICLE_MANUFACTURER_EDIT = 'VEHICLE_MANUFACTURER_EDIT';
+    public const string PERMISSION_VEHICLE_MANUFACTURER_DELETE = 'VEHICLE_MANUFACTURER_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -41,8 +42,6 @@ class VehicleManufacturer
             return $this->vehicles;
         }
     }
-
-    use InfoUpdateTrait;
 
     public function __construct()
     {

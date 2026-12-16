@@ -13,10 +13,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'heist_cayo_perico')]
 class HeistCayoPerico
 {
-    const string PERMISSION_HEIST_CAYO_PERICO_VIEW   = 'HEIST_CAYO_PERICO_VIEW';
-    const string PERMISSION_HEIST_CAYO_PERICO_ADD    = 'HEIST_CAYO_PERICO_ADD';
-    const string PERMISSION_HEIST_CAYO_PERICO_EDIT   = 'HEIST_CAYO_PERICO_EDIT';
-    const string PERMISSION_HEIST_CAYO_PERICO_DELETE = 'HEIST_CAYO_PERICO_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_HEIST_CAYO_PERICO_VIEW = 'HEIST_CAYO_PERICO_VIEW';
+    public const string PERMISSION_HEIST_CAYO_PERICO_ADD = 'HEIST_CAYO_PERICO_ADD';
+    public const string PERMISSION_HEIST_CAYO_PERICO_EDIT = 'HEIST_CAYO_PERICO_EDIT';
+    public const string PERMISSION_HEIST_CAYO_PERICO_DELETE = 'HEIST_CAYO_PERICO_DELETE';
 
     #[ORM\Id]
     #[ORM\JoinColumn]
@@ -119,8 +120,6 @@ class HeistCayoPerico
 
     #[ORM\Column(nullable: false, options: ['default' => 0])]
     private int $cashMainSouth = 0;
-
-    use InfoUpdateTrait;
 
     public function getUser(): ?User
     {

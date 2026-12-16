@@ -27,7 +27,7 @@ class LinkSynchronizerTest extends TestCase
 
     public function testLinksFollowTheTargetsOrder(): void
     {
-        $kept    = $this->createLink(2);
+        $kept = $this->createLink(2);
         $dropped = $this->createLink(1);
 
         $this->createSynchronizer()->sync(
@@ -57,9 +57,9 @@ class LinkSynchronizerTest extends TestCase
         $this->createSynchronizer()->syncIds([], 'VehicleClass', VehicleClass::class, ['2', '99', '1'], $this->create(...));
 
         $this->assertSame(
-            [$this->vehicleClasses[2], $this->vehicleClasses[1]], array_map(fn(VehicleVehicleClass $link) => $link->getVehicleClass(), $this->persisted)
+            [$this->vehicleClasses[2], $this->vehicleClasses[1]], array_map(fn (VehicleVehicleClass $link) => $link->getVehicleClass(), $this->persisted)
         );
-        $this->assertSame([1, 2], array_map(fn(VehicleVehicleClass $link) => $link->getPosition(), $this->persisted), 'Un identifiant inconnu ne prend pas de position');
+        $this->assertSame([1, 2], array_map(fn (VehicleVehicleClass $link) => $link->getPosition(), $this->persisted), 'Un identifiant inconnu ne prend pas de position');
     }
 
     protected function setUp(): void
@@ -67,7 +67,7 @@ class LinkSynchronizerTest extends TestCase
         $this->vehicle = new Vehicle();
 
         foreach ([1, 2, 3] as $id) {
-            $this->vehicleClasses[$id]     = new VehicleClass();
+            $this->vehicleClasses[$id] = new VehicleClass();
             $this->vehicleClasses[$id]->id = $id;
         }
     }
@@ -85,7 +85,7 @@ class LinkSynchronizerTest extends TestCase
     private function createSynchronizer(): LinkSynchronizer
     {
         $repository = $this->createStub(EntityRepository::class);
-        $repository->method('find')->willReturnCallback(fn($id) => $this->vehicleClasses[(int)$id] ?? null);
+        $repository->method('find')->willReturnCallback(fn ($id) => $this->vehicleClasses[(int) $id] ?? null);
 
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('getRepository')->willReturn($repository);

@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'vehicle_user')]
 class VehicleUser
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'vehicleUsers')]
@@ -29,8 +30,6 @@ class VehicleUser
 
     #[ORM\Column(nullable: false, options: ['default' => false])]
     private bool $owned = false;
-
-    use InfoUpdateTrait;
 
     public function getUser(): ?User
     {

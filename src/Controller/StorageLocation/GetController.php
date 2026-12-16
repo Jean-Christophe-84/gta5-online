@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/storage-location/get', name: 'get_storage-location')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getStorageLocation(
-        ReferenceListResponder $referenceListResponder, Request $request, StorageLocationHelper $storageLocationHelper
+        ReferenceListResponder $referenceListResponder, Request $request, StorageLocationHelper $storageLocationHelper,
     ): JsonResponse {
         return $referenceListResponder->get(
             $storageLocationHelper,
             [
-                'add'    => StorageLocation::PERMISSION_STORAGE_LOCATION_ADD,
+                'add' => StorageLocation::PERMISSION_STORAGE_LOCATION_ADD,
                 'delete' => StorageLocation::PERMISSION_STORAGE_LOCATION_DELETE,
-                'edit'   => StorageLocation::PERMISSION_STORAGE_LOCATION_EDIT
+                'edit' => StorageLocation::PERMISSION_STORAGE_LOCATION_EDIT,
             ],
             $request
         );

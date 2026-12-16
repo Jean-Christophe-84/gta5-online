@@ -26,7 +26,7 @@ class DeleteController extends AbstractController
     #[Route(path: '/vehicle-manufacturer/delete', name: 'delete_vehicle-manufacturer', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function delete(
-        ReferenceListResponder $referenceListResponder, Request $request, VehicleManufacturerHelper $vehicleManufacturerHelper
+        ReferenceListResponder $referenceListResponder, Request $request, VehicleManufacturerHelper $vehicleManufacturerHelper,
     ): JsonResponse {
         return $referenceListResponder->delete($vehicleManufacturerHelper, VehicleManufacturer::PERMISSION_VEHICLE_MANUFACTURER_DELETE, $request);
     }

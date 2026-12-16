@@ -14,17 +14,18 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'bounty_target')]
 class BountyTarget
 {
-    const string PERMISSION_BOUNTY_TARGET_VIEW   = 'BOUNTY_TARGET_VIEW';
-    const string PERMISSION_BOUNTY_TARGET_ADD    = 'BOUNTY_TARGET_ADD';
-    const string PERMISSION_BOUNTY_TARGET_EDIT   = 'BOUNTY_TARGET_EDIT';
-    const string PERMISSION_BOUNTY_TARGET_DONE   = 'BOUNTY_TARGET_DONE';
-    const string PERMISSION_BOUNTY_TARGET_DELETE = 'BOUNTY_TARGET_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_BOUNTY_TARGET_VIEW = 'BOUNTY_TARGET_VIEW';
+    public const string PERMISSION_BOUNTY_TARGET_ADD = 'BOUNTY_TARGET_ADD';
+    public const string PERMISSION_BOUNTY_TARGET_EDIT = 'BOUNTY_TARGET_EDIT';
+    public const string PERMISSION_BOUNTY_TARGET_DONE = 'BOUNTY_TARGET_DONE';
+    public const string PERMISSION_BOUNTY_TARGET_DELETE = 'BOUNTY_TARGET_DELETE';
 
-    const int PRICE_MIN             = 50000;
-    const int PRICE_MAX             = 60000;
-    const int PRICE_MOST_WANTED_MIN = 180000;
-    const int PRICE_MOST_WANTED_MAX = 200000;
-    const int PRICE_DEAD_DIVISOR    = 4;
+    public const int PRICE_MIN = 50000;
+    public const int PRICE_MAX = 60000;
+    public const int PRICE_MOST_WANTED_MIN = 180000;
+    public const int PRICE_MOST_WANTED_MAX = 200000;
+    public const int PRICE_DEAD_DIVISOR = 4;
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -52,8 +53,6 @@ class BountyTarget
             return $this->bountyTargetUsers;
         }
     }
-
-    use InfoUpdateTrait;
 
     public function __construct()
     {

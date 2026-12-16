@@ -7,7 +7,6 @@ namespace App\Service;
 use App\Helper\AbstractReferenceHelper;
 use App\Helper\ConfigurationHelper;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,7 +24,7 @@ readonly class ReferenceListResponder
 {
     public function __construct(
         private ConfigurationHelper $configurationHelper, private DeletionResponder $deletionResponder, private ErrorResponder $errorResponder,
-        private RequestStack        $requestStack, private Security $security, private Environment $twig
+        private RequestStack $requestStack, private Security $security, private Environment $twig,
     ) {
     }
 
@@ -38,7 +37,7 @@ readonly class ReferenceListResponder
             return $this->forbidden();
         }
 
-        $id = (int)$request->request->get($this->getCamelName($helper) . 'Id');
+        $id = (int) $request->request->get($this->getCamelName($helper).'Id');
 
         if (!$row = $helper->getOne($id)) {
             return $this->failure('a_technical_error_occurred');
@@ -51,10 +50,10 @@ readonly class ReferenceListResponder
         try {
             $helper->delete($id);
 
-            return $this->saved($helper, 'success_' . $helper->getName() . '_delete', ['name' => $row['name']]);
-        } catch (Exception $exception) {
+            return $this->saved($helper, 'success_'.$helper->getName().'_delete', ['name' => $row['name']]);
+        } catch (\Exception $exception) {
             return $this->errorResponder->json(
-                $exception, ucfirst($this->configurationHelper->getTranslateLocale('error_' . $helper->getName() . '_delete', ['name' => $row['name']]))
+                $exception, ucfirst($this->configurationHelper->getTranslateLocale('error_'.$helper->getName().'_delete', ['name' => $row['name']]))
             );
         }
     }
@@ -71,10 +70,10 @@ readonly class ReferenceListResponder
         $filter = [];
 
         foreach ($helper->getFilterFields() as $key => $default) {
-            $filter[$key] = is_array($default) ? $request->query->all($key) : (string)$request->query->get($key);
+            $filter[$key] = is_array($default) ? $request->query->all($key) : (string) $request->query->get($key);
         }
 
-        $filter = [...$filter, 'search' => (string)$request->query->get('search'), 'page' => max(1, (int)$request->query->get('page'))];
+        $filter = [...$filter, 'search' => (string) $request->query->get('search'), 'page' => max(1, (int) $request->query->get('page'))];
 
         if (!$request->query->get('orderNew')) {
             $filter['order'] = $helper->getFilter()['order'];
@@ -96,12 +95,13 @@ readonly class ReferenceListResponder
 
     /**
      * @param array{add: string, delete: string, edit: string} $permissions
+     *
      * @throws DoctrineDBALException|LoaderError|RuntimeError|SyntaxError
      */
     public function get(AbstractReferenceHelper $helper, array $permissions, Request $request): JsonResponse
     {
         $delete = $request->query->getBoolean('delete');
-        $id     = (int)$request->query->get($this->getCamelName($helper) . 'Id');
+        $id = (int) $request->query->get($this->getCamelName($helper).'Id');
 
         if ($id ? !$this->security->isGranted($delete ? $permissions['delete'] : $permissions['edit'])
             : $delete || !$this->security->isGranted($permissions['add'])
@@ -109,7 +109,7 @@ readonly class ReferenceListResponder
             return $this->forbidden();
         }
 
-        $row      = $id ? $helper->getOne($id) : null;
+        $row = $id ? $helper->getOne($id) : null;
         $template = $this->render(
             $helper, '_partial/body.html.twig', [...$helper->getBodyParameters($row), $this->getCamelName($helper) => $row]
         );
@@ -138,9 +138,9 @@ readonly class ReferenceListResponder
                 'index.html.twig',
                 [
                     ...$helper->getFilterParameters($filter),
-                    'filter'                      => $filter,
+                    'filter' => $filter,
                     $this->getPluralName($helper) => $helper->getList($filter),
-                    'totalNames'                  => $helper->getTotalNames()
+                    'totalNames' => $helper->getTotalNames(),
                 ]
             )
         );
@@ -148,6 +148,7 @@ readonly class ReferenceListResponder
 
     /**
      * @param array<int|string, mixed> $parameters
+     *
      * @throws DoctrineDBALException|LoaderError|RuntimeError|SyntaxError
      */
     public function saved(AbstractReferenceHelper $helper, string $message, array $parameters): JsonResponse
@@ -169,22 +170,23 @@ readonly class ReferenceListResponder
 
     /**
      * @param array<string, mixed> $data
+     *
      * @throws DoctrineDBALException|LoaderError|RuntimeError|SyntaxError
      */
     private function getListResponse(AbstractReferenceHelper $helper, array $data): JsonResponse
     {
         $filter = $helper->getFilter();
-        $list   = $helper->getList($filter);
+        $list = $helper->getList($filter);
         $plural = $this->getPluralName($helper);
 
         return new JsonResponse(
             [
                 ...$data,
-                'filter'   => $this->render($helper, '_partial/filter.html.twig', [...$helper->getFilterParameters($filter), 'filter' => $filter]),
-                $plural    => $list,
+                'filter' => $this->render($helper, '_partial/filter.html.twig', [...$helper->getFilterParameters($filter), 'filter' => $filter]),
+                $plural => $list,
                 'template' => $this->render(
                     $helper, '_partial/template.html.twig', ['filter' => $filter, $plural => $list, 'totalNames' => $helper->getTotalNames()]
-                )
+                ),
             ]
         );
     }
@@ -202,14 +204,14 @@ readonly class ReferenceListResponder
         $plural = $this->getPluralName($helper);
 
         return [
-            'directory'   => $this->getTemplateDirectory($helper),
-            'label'       => $helper->getName(),
-            'name'        => $this->getCamelName($helper),
+            'directory' => $this->getTemplateDirectory($helper),
+            'label' => $helper->getName(),
+            'name' => $this->getCamelName($helper),
             'nameSortKey' => $helper->getNameSortKey(),
-            'permission'  => $helper->getPermission(),
-            'plural'      => $plural,
-            'route'       => str_replace('_', '-', $helper->getName()),
-            'title'       => new UnicodeString($plural)->snake()->toString()
+            'permission' => $helper->getPermission(),
+            'plural' => $plural,
+            'route' => str_replace('_', '-', $helper->getName()),
+            'title' => new UnicodeString($plural)->snake()->toString(),
         ];
     }
 
@@ -220,11 +222,12 @@ readonly class ReferenceListResponder
 
     /**
      * @param array<int|string, mixed> $parameters
+     *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
     private function render(AbstractReferenceHelper $helper, string $file, array $parameters): string
     {
-        return $this->twig->resolveTemplate([$this->getTemplateDirectory($helper) . '/' . $file, 'ReferenceList/' . $file])
+        return $this->twig->resolveTemplate([$this->getTemplateDirectory($helper).'/'.$file, 'ReferenceList/'.$file])
             ->render([...$parameters, 'reference' => $this->getReference($helper)]);
     }
 }

@@ -17,6 +17,7 @@ abstract readonly class AbstractReferenceHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countList(array $filter): int
@@ -34,7 +35,9 @@ abstract readonly class AbstractReferenceHelper
 
     /**
      * @param array<string, mixed>|false|null $row
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getBodyParameters(array|false|null $row): array
@@ -44,6 +47,7 @@ abstract readonly class AbstractReferenceHelper
 
     /**
      * @return array{blockers: list<array{count: int, names: list<mixed>, type: string}>, warnings: list<string>}
+     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $id): array
@@ -53,6 +57,7 @@ abstract readonly class AbstractReferenceHelper
 
     /**
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getFilter(bool $defaultFilter = false): array
@@ -74,7 +79,9 @@ abstract readonly class AbstractReferenceHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getFilterParameters(array $filter): array
@@ -84,7 +91,9 @@ abstract readonly class AbstractReferenceHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getList(array $filter): array
@@ -104,6 +113,7 @@ abstract readonly class AbstractReferenceHelper
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function getOne(int $id): array|false
@@ -141,7 +151,9 @@ abstract readonly class AbstractReferenceHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

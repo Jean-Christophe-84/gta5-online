@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'property_locale')]
 class PropertyLocale
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyLocales')]
@@ -22,8 +23,6 @@ class PropertyLocale
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $comment = null;
-
-    use InfoUpdateTrait;
 
     public function getProperty(): ?Property
     {

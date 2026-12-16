@@ -29,7 +29,7 @@ class BackupMiddlewareTest extends TestCase
             ['DROP DATABASE `db`', 0, false],
             ['ALTER TABLE vehicle ADD color VARCHAR(7)', 0, false],
             ['SET NAMES utf8mb4', 0, false],
-            ['SAVEPOINT DOCTRINE_2', 0, false]
+            ['SAVEPOINT DOCTRINE_2', 0, false],
         ];
     }
 

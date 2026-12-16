@@ -24,7 +24,7 @@ class LocaleTest extends AppWebTestCase
         foreach (['https://example.com/', '//example.com/', '/\\example.com/'] as $targetPath) {
             $this->switchLocale('en', $targetPath);
 
-            $this->assertResponseRedirects('/', null, $targetPath . ' ne doit pas rediriger hors du site');
+            $this->assertResponseRedirects('/', null, $targetPath.' ne doit pas rediriger hors du site');
         }
     }
 

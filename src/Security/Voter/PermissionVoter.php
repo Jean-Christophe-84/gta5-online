@@ -37,7 +37,7 @@ class PermissionVoter implements ResetInterface, VoterInterface
             return self::ACCESS_ABSTAIN;
         }
 
-        $user    = $token->getUser();
+        $user = $token->getUser();
         $granted = $this->getGranted($user instanceof User ? $user->getGroupGta()->id : 0);
 
         if (!array_key_exists($attribute, $granted)) {
@@ -49,6 +49,7 @@ class PermissionVoter implements ResetInterface, VoterInterface
 
     /**
      * @return array<string, bool>
+     *
      * @throws DoctrineDBALException
      */
     private function getGranted(int $groupGtaId): array

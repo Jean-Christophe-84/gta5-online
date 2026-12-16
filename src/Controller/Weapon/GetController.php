@@ -33,7 +33,7 @@ class GetController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getWeapon(
         ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder, EntityManagerInterface $entityManager, Request $request,
-        WeaponHelper        $weaponHelper
+        WeaponHelper $weaponHelper,
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
@@ -63,24 +63,24 @@ class GetController extends AbstractController
         $template = $this->renderView(
             'Weapon/_partial/body.html.twig',
             [
-                'customizationLocales'     => $entityManager->getRepository(CustomizationLocale::class)->findBy(
+                'customizationLocales' => $entityManager->getRepository(CustomizationLocale::class)->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'titleUpdates'             => $entityManager->getRepository(TitleUpdate::class)->findBy([], ['name' => 'ASC']),
-                'weapon'                   => $weapon,
+                'titleUpdates' => $entityManager->getRepository(TitleUpdate::class)->findBy([], ['name' => 'ASC']),
+                'weapon' => $weapon,
                 'weaponAcquisitionLocales' => $entityManager->getRepository(WeaponAcquisitionLocale::class)->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'weaponClassLocales'       => $entityManager->getRepository(WeaponClassLocale::class)->findBy(
+                'weaponClassLocales' => $entityManager->getRepository(WeaponClassLocale::class)->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'weaponManufacturers'      => $entityManager->getRepository(WeaponManufacturer::class)->findBy([], ['name' => 'ASC']),
-                'weaponOneLocales'         => $entityManager->getRepository(WeaponLocale::class)->findBy([], ['name' => 'ASC'])
+                'weaponManufacturers' => $entityManager->getRepository(WeaponManufacturer::class)->findBy([], ['name' => 'ASC']),
+                'weaponOneLocales' => $entityManager->getRepository(WeaponLocale::class)->findBy([], ['name' => 'ASC']),
             ]
         );
 
         if ($delete) {
-            return $deletionResponder->json($template, $weaponHelper->getDeletion((int)$request->query->get('weaponId')));
+            return $deletionResponder->json($template, $weaponHelper->getDeletion((int) $request->query->get('weaponId')));
         }
 
         return new JsonResponse(['success' => true, 'template' => $template]);

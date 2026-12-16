@@ -21,12 +21,13 @@ class HeistCayoPericoRepository extends AbstractRepository
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findMainLoots(int $localeId): array
     {
         return $this->getConnection()->fetchAllAssociative(
-            "
+            '
             SELECT heist_cayo_perico_main_loot.id, heist_cayo_perico_main_loot_locale.name, heist_cayo_perico_main_loot.price,
                    heist_cayo_perico_main_loot.percentage_first_heist_week AS percentageFirstWeek,
                    heist_cayo_perico_main_loot.percentage_other_heist_week AS percentageOtherWeek,
@@ -36,36 +37,38 @@ class HeistCayoPericoRepository extends AbstractRepository
                 ON heist_cayo_perico_main_loot_locale.heist_cayo_perico_main_loot_id = heist_cayo_perico_main_loot.id
                 AND heist_cayo_perico_main_loot_locale.locale_id = :localeId
             ORDER BY heist_cayo_perico_main_loot.price DESC
-        ",
+        ',
             ['localeId' => $localeId]
         );
     }
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function findSecondaryLoot(string $heistCayoPericoSecondaryLootName): array|false
     {
         return $this->getConnection()->fetchAssociative(
-            "
+            '
             SELECT heist_cayo_perico_secondary_loot.id, heist_cayo_perico_secondary_loot.name, heist_cayo_perico_secondary_loot.price_minimum AS priceMinimum,
                    heist_cayo_perico_secondary_loot.price_maximum AS priceMaximum, heist_cayo_perico_secondary_loot.percentage_bag AS percentageBag
             FROM heist_cayo_perico_secondary_loot
             WHERE heist_cayo_perico_secondary_loot.name = :heistCayoPericoSecondaryLootName
-        ",
+        ',
             ['heistCayoPericoSecondaryLootName' => $heistCayoPericoSecondaryLootName]
         );
     }
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findSecondaryLoots(): array
     {
         return $this->getConnection()->fetchAllAssociative(
-            "
+            '
             SELECT heist_cayo_perico_secondary_loot.id, heist_cayo_perico_secondary_loot.name, heist_cayo_perico_secondary_loot.price_minimum AS priceMinimum,
                    heist_cayo_perico_secondary_loot.price_maximum AS priceMaximum, heist_cayo_perico_secondary_loot.percentage_bag AS percentageBag,
                    (heist_cayo_perico_secondary_loot.price_minimum * 100 / heist_cayo_perico_secondary_loot.percentage_bag) AS priceMinimumTotal,
@@ -73,7 +76,7 @@ class HeistCayoPericoRepository extends AbstractRepository
             FROM heist_cayo_perico_secondary_loot
             ORDER BY (heist_cayo_perico_secondary_loot.price_minimum * 100 / heist_cayo_perico_secondary_loot.percentage_bag) DESC,
                      (heist_cayo_perico_secondary_loot.price_maximum * 100 / heist_cayo_perico_secondary_loot.percentage_bag) DESC
-        "
+        '
         );
     }
 
@@ -82,7 +85,7 @@ class HeistCayoPericoRepository extends AbstractRepository
      */
     public function hasMainLoot(string $value): bool
     {
-        return (bool)$this->getConnection()->fetchOne('SELECT 1 FROM heist_cayo_perico_main_loot WHERE id = ?', [$value]);
+        return (bool) $this->getConnection()->fetchOne('SELECT 1 FROM heist_cayo_perico_main_loot WHERE id = ?', [$value]);
     }
 
     /**
@@ -91,7 +94,7 @@ class HeistCayoPericoRepository extends AbstractRepository
     public function reset(int $userId): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 UPDATE heist_cayo_perico
                 SET heist_cayo_perico.difficulty = NULL, heist_cayo_perico.cocaine_zone_one = 0, heist_cayo_perico.weed_zone_one = 0,
                     heist_cayo_perico.cash_zone_one = 0, heist_cayo_perico.cocaine_zone_three = 0, heist_cayo_perico.weed_zone_three = 0,
@@ -106,7 +109,7 @@ class HeistCayoPericoRepository extends AbstractRepository
                     heist_cayo_perico.artwork_main_south = 0, heist_cayo_perico.cash_main_south = 0,
                     heist_cayo_perico.updated_at = :updatedAt, heist_cayo_perico.updated_by_id = :userId
                 WHERE heist_cayo_perico.user_id = :userId
-            ",
+            ',
             ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId]
         );
     }
@@ -117,11 +120,11 @@ class HeistCayoPericoRepository extends AbstractRepository
     public function updateChoice(int $userId, string $place, ?string $value): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 UPDATE heist_cayo_perico
-                SET heist_cayo_perico." . $place . " = :value, heist_cayo_perico.updated_at = :updatedAt, heist_cayo_perico.updated_by_id = :userId
+                SET heist_cayo_perico.'.$place.' = :value, heist_cayo_perico.updated_at = :updatedAt, heist_cayo_perico.updated_by_id = :userId
                 WHERE heist_cayo_perico.user_id = :userId
-            ",
+            ',
             ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId, 'value' => $value]
         );
     }

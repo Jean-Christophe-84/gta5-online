@@ -9,7 +9,9 @@ use Symfony\Component\HttpFoundation\InputBag;
 
 /**
  * @template T of object
+ *
  * @extends AbstractRepository<T>
+ *
  * @phpstan-type Counter array{group: string, notNull?: string, order: string, select: string}
  * @phpstan-type Definition array{
  *     column?: string,
@@ -34,7 +36,9 @@ abstract class AbstractListRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function findFilters(array $filter, int $userId, int $localeId): array
@@ -42,21 +46,21 @@ abstract class AbstractListRepository extends AbstractRepository
         $counters = [];
 
         foreach (static::FILTERS as $key => $definition) {
-            if ($definition['type'] === FilterType::Choice) {
+            if (FilterType::Choice === $definition['type']) {
                 $counters[$this->getParameterName($key)] = array_map(
-                    fn(int $choice, string $condition): array => [$key => $choice] + $this->fetchCounter(
-                        "SELECT " . static::COUNT . static::FROM . " WHERE " . $condition . $this->getQuery($filter, $key),
+                    fn (int $choice, string $condition): array => [$key => $choice] + $this->fetchCounter(
+                        'SELECT '.static::COUNT.static::FROM.' WHERE '.$condition.$this->getQuery($filter, $key),
                         $filter, $key, $userId, $localeId
                     ),
                     array_keys($definition['conditions'] ?? []),
                     $definition['conditions'] ?? []
                 );
             } elseif (isset($definition['counter'])) {
-                $counter                               = $definition['counter'];
+                $counter = $definition['counter'];
                 $counters[$this->getParameterName($key)] = $this->fetchCounters(
-                    "SELECT " . $counter['select'] . ", " . static::COUNT . static::FROM
-                    . (isset($counter['notNull']) ? " WHERE " . $counter['notNull'] . " IS NOT NULL" . $this->getQuery($filter, $key) : $this->getQuery($filter, $key, true))
-                    . " GROUP BY " . $counter['group'] . " ORDER BY " . $counter['order'],
+                    'SELECT '.$counter['select'].', '.static::COUNT.static::FROM
+                    .(isset($counter['notNull']) ? ' WHERE '.$counter['notNull'].' IS NOT NULL'.$this->getQuery($filter, $key) : $this->getQuery($filter, $key, true))
+                    .' GROUP BY '.$counter['group'].' ORDER BY '.$counter['order'],
                     $filter, $key, $userId, $localeId
                 );
             }
@@ -70,11 +74,12 @@ abstract class AbstractListRepository extends AbstractRepository
      */
     public function getDefaultFilter(): array
     {
-        return array_map(fn(array $definition): mixed => $definition['type']->getDefault(), static::FILTERS);
+        return array_map(fn (array $definition): mixed => $definition['type']->getDefault(), static::FILTERS);
     }
 
     /**
      * @param InputBag<string> $query
+     *
      * @return array<string, mixed>
      */
     public function readFilter(InputBag $query): array
@@ -83,10 +88,10 @@ abstract class AbstractListRepository extends AbstractRepository
 
         foreach (static::FILTERS as $key => $definition) {
             $filter[$key] = match ($definition['type']) {
-                FilterType::Choice, FilterType::Id      => (int)$query->get($key),
-                FilterType::Exclude, FilterType::Ids    => $query->all($key),
-                FilterType::Flag                        => in_array($query->get($key), [null, 'null'], true) ? null : (bool)$query->get($key),
-                FilterType::Number                      => in_array($query->get($key), [null, 'null'], true) ? null : (int)$query->get($key)
+                FilterType::Choice, FilterType::Id => (int) $query->get($key),
+                FilterType::Exclude, FilterType::Ids => $query->all($key),
+                FilterType::Flag => in_array($query->get($key), [null, 'null'], true) ? null : (bool) $query->get($key),
+                FilterType::Number => in_array($query->get($key), [null, 'null'], true) ? null : (int) $query->get($key),
             };
         }
 
@@ -95,7 +100,7 @@ abstract class AbstractListRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
-     * @param list<string> $skipped
+     * @param list<string>         $skipped
      */
     protected function bindFilterValues(Statement $statement, array $filter, array $skipped = []): void
     {
@@ -108,21 +113,21 @@ abstract class AbstractListRepository extends AbstractRepository
                 case FilterType::Exclude:
                 case FilterType::Ids:
                     foreach ($filter[$key] as $index => $id) {
-                        $statement->bindValue($this->getBindingName($key) . '_' . $index, $id);
+                        $statement->bindValue($this->getBindingName($key).'_'.$index, $id);
                     }
                     break;
                 case FilterType::Flag:
-                    if ($filter[$key] !== null && !isset($definition['conditions'])) {
+                    if (null !== $filter[$key] && !isset($definition['conditions'])) {
                         $statement->bindValue($key, $filter[$key]);
                     }
                     break;
                 case FilterType::Id:
-                    if ($filter[$key] !== 0) {
+                    if (0 !== $filter[$key]) {
                         $statement->bindValue($key, $filter[$key]);
                     }
                     break;
                 case FilterType::Number:
-                    if ($filter[$key] !== null) {
+                    if (null !== $filter[$key]) {
                         $statement->bindValue($key, $filter[$key]);
                     }
                     break;
@@ -134,6 +139,7 @@ abstract class AbstractListRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     protected function addValues(Statement $statement, array $filter, string $skipped, int $userId, int $localeId): void
@@ -146,7 +152,7 @@ abstract class AbstractListRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
-     * @param list<string> $skipped
+     * @param list<string>         $skipped
      */
     protected function getListConditions(array $filter, array $skipped = []): string
     {
@@ -157,15 +163,15 @@ abstract class AbstractListRepository extends AbstractRepository
                 continue;
             }
 
-            if ($definition['type'] === FilterType::Exclude) {
+            if (FilterType::Exclude === $definition['type']) {
                 [$table, $column] = $definition['exists'] ?? ['', ''];
 
                 foreach (array_keys($filter[$key]) as $index) {
-                    $query .= " AND NOT EXISTS (SELECT 1 FROM " . $table . " " . $table . "_not WHERE " . $table . "_not." . static::ENTITY . "_id = "
-                        . static::ENTITY . ".id AND " . $table . "_not." . $column . " = :" . $this->getBindingName($key) . "_" . $index . ")";
+                    $query .= ' AND NOT EXISTS (SELECT 1 FROM '.$table.' '.$table.'_not WHERE '.$table.'_not.'.static::ENTITY.'_id = '
+                        .static::ENTITY.'.id AND '.$table.'_not.'.$column.' = :'.$this->getBindingName($key).'_'.$index.')';
                 }
-            } elseif ($definition['type'] !== FilterType::Ids && ($condition = $this->getCondition($key, $definition, $filter[$key])) !== null) {
-                $query .= " AND " . $condition;
+            } elseif (FilterType::Ids !== $definition['type'] && ($condition = $this->getCondition($key, $definition, $filter[$key])) !== null) {
+                $query .= ' AND '.$condition;
             }
         }
 
@@ -184,20 +190,20 @@ abstract class AbstractListRepository extends AbstractRepository
                 continue;
             }
 
-            if ($definition['type'] === FilterType::Exclude) {
+            if (FilterType::Exclude === $definition['type']) {
                 foreach (array_keys($filter[$key]) as $index) {
-                    $conditions[] = ($definition['column'] ?? '') . " <> :" . $this->getBindingName($key) . "_" . $index;
+                    $conditions[] = ($definition['column'] ?? '').' <> :'.$this->getBindingName($key).'_'.$index;
                 }
             } elseif (($condition = $this->getCondition($key, $definition, $filter[$key])) !== null) {
                 $conditions[] = $condition;
             }
         }
 
-        if ($conditions === []) {
+        if ([] === $conditions) {
             return '';
         }
 
-        return ($verifyValues ? ' WHERE ' : ' AND ') . implode(' AND ', $conditions);
+        return ($verifyValues ? ' WHERE ' : ' AND ').implode(' AND ', $conditions);
     }
 
     /**
@@ -208,14 +214,14 @@ abstract class AbstractListRepository extends AbstractRepository
         $query = '';
 
         foreach (static::FILTERS as $key => $definition) {
-            if ($definition['type'] !== FilterType::Ids || $filter[$key] === []) {
+            if (FilterType::Ids !== $definition['type'] || [] === $filter[$key]) {
                 continue;
             }
 
-            $query     .= ($hasValues ? " AND (" : " WHERE (") . implode(' OR ', array_map(
-                fn(int|string $index): string => ($definition['search'] ?? '') . " = :" . $this->getBindingName($key) . "_" . $index,
+            $query .= ($hasValues ? ' AND (' : ' WHERE (').implode(' OR ', array_map(
+                fn (int|string $index): string => ($definition['search'] ?? '').' = :'.$this->getBindingName($key).'_'.$index,
                 array_keys($filter[$key])
-            )) . ")";
+            )).')';
             $hasValues = true;
         }
 
@@ -224,7 +230,9 @@ abstract class AbstractListRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     private function fetchCounter(string $query, array $filter, string $skipped, int $userId, int $localeId): array
@@ -238,7 +246,9 @@ abstract class AbstractListRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     private function fetchCounters(string $query, array $filter, string $skipped, int $userId, int $localeId): array
@@ -261,17 +271,17 @@ abstract class AbstractListRepository extends AbstractRepository
     private function getCondition(string $key, array $definition, mixed $value): ?string
     {
         return match ($definition['type']) {
-            FilterType::Choice  => $value !== 0 ? ($definition['conditions'][$value] ?? '1 = 1') : null,
+            FilterType::Choice => 0 !== $value ? ($definition['conditions'][$value] ?? '1 = 1') : null,
             FilterType::Exclude => null,
-            FilterType::Flag    => $value === null ? null : (
-                isset($definition['conditions']) ? $definition['conditions'][(int)$value] : ($definition['column'] ?? '') . " = :" . $key
+            FilterType::Flag => null === $value ? null : (
+                isset($definition['conditions']) ? $definition['conditions'][(int) $value] : ($definition['column'] ?? '').' = :'.$key
             ),
-            FilterType::Id      => $value !== 0 ? ($definition['column'] ?? '') . " = :" . $key : null,
-            FilterType::Ids     => $value === [] ? null : '(' . implode(' OR ', array_map(
-                fn(int|string $index): string => ($definition['column'] ?? '') . " = :" . $this->getBindingName($key) . "_" . $index,
+            FilterType::Id => 0 !== $value ? ($definition['column'] ?? '').' = :'.$key : null,
+            FilterType::Ids => [] === $value ? null : '('.implode(' OR ', array_map(
+                fn (int|string $index): string => ($definition['column'] ?? '').' = :'.$this->getBindingName($key).'_'.$index,
                 array_keys($value)
-            )) . ')',
-            FilterType::Number  => $value !== null ? ($definition['column'] ?? '') . " = :" . $key : null
+            )).')',
+            FilterType::Number => null !== $value ? ($definition['column'] ?? '').' = :'.$key : null,
         };
     }
 
@@ -279,6 +289,6 @@ abstract class AbstractListRepository extends AbstractRepository
     {
         $definition = static::FILTERS[$key];
 
-        return $definition['parameter'] ?? 'filter' . ucfirst($key) . (str_ends_with($key, 's') ? '' : 's');
+        return $definition['parameter'] ?? 'filter'.ucfirst($key).(str_ends_with($key, 's') ? '' : 's');
     }
 }

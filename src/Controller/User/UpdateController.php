@@ -8,7 +8,6 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\UserHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,16 +24,16 @@ class UpdateController extends AbstractController
     #[Route(path: '/user/update', name: 'update_user', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
     public function update(
-        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request, UserHelper $userHelper
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request, UserHelper $userHelper,
     ): Response {
-        $user = $userHelper->getUser((int)$request->request->get('userId'));
+        $user = $userHelper->getUser((int) $request->request->get('userId'));
 
         if (!$user) {
             return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('a_technical_error_occurred')), 'success' => false]);
         }
 
         try {
-            $userHelper->updateActive((int)$request->request->get('userId'), (bool)$request->request->get('active'));
+            $userHelper->updateActive((int) $request->request->get('userId'), (bool) $request->request->get('active'));
 
             $filter = $userHelper->getFilter();
             $filterActives = $userHelper->getFilterActives($filter);
@@ -44,33 +43,33 @@ class UpdateController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'filter'   => $this->renderView(
+                    'filter' => $this->renderView(
                         'User/_partial/filter.html.twig',
                         [
-                            'filter'            => $filter,
-                            'filterActives'     => $filterActives,
+                            'filter' => $filter,
+                            'filterActives' => $filterActives,
                             'filterGroupGtaIds' => $filterGroupGtaIds,
-                            'filterRoles'       => $filterRoles
+                            'filterRoles' => $filterRoles,
                         ]
                     ),
-                    'success'  => true,
+                    'success' => true,
                     'template' => $this->renderView(
                         'User/_partial/template.html.twig',
                         [
-                            'filter'            => $filter,
-                            'filterActives'     => $filterActives,
+                            'filter' => $filter,
+                            'filterActives' => $filterActives,
                             'filterGroupGtaIds' => $filterGroupGtaIds,
-                            'filterRoles'       => $filterRoles,
-                            'totalNames'        => $userHelper->getTotalNames(),
-                            'users'             => $users
+                            'filterRoles' => $filterRoles,
+                            'totalNames' => $userHelper->getTotalNames(),
+                            'users' => $users,
                         ]
                     ),
-                    'users'    => $users
+                    'users' => $users,
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
-                $configurationHelper->getTranslateLocale('error_user_list', ['name' => $user['firstname'] . ' ' . $user['lastname']])
+                $configurationHelper->getTranslateLocale('error_user_list', ['name' => $user['firstname'].' '.$user['lastname']])
             );
 
             return $errorResponder->json($exception, $message);

@@ -21,17 +21,18 @@ class UserStatisticRepository extends AbstractRepository
 
     /**
      * @return array<string, int>
+     *
      * @throws DoctrineDBALException
      */
     public function findNumberUsers(string $period, string $condition, string $start, string $end): array
     {
         return array_column(
             $this->getConnection()->fetchAllAssociative(
-                "
-                SELECT " . $period . " AS period, number_users AS numberUsers
+                '
+                SELECT '.$period.' AS period, number_users AS numberUsers
                 FROM user_statistic
-                WHERE " . $condition . " AND " . $period . " BETWEEN :start AND :end
-            ",
+                WHERE '.$condition.' AND '.$period.' BETWEEN :start AND :end
+            ',
                 ['end' => $end, 'start' => $start]
             ),
             'numberUsers',

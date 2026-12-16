@@ -9,7 +9,6 @@ use App\Helper\BountyTargetHelper;
 use App\Helper\ConfigurationHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,7 +25,7 @@ class DeleteController extends AbstractController
     #[Route(path: '/bounty-target/delete', name: 'delete_bounty-target', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function delete(
-        BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request
+        BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request,
     ): Response {
         if (!$this->isGranted(BountyTarget::PERMISSION_BOUNTY_TARGET_DELETE)) {
             return new JsonResponse(
@@ -34,7 +33,7 @@ class DeleteController extends AbstractController
             );
         }
 
-        $bountyTargetId = (int)$request->request->get('bountyTargetId');
+        $bountyTargetId = (int) $request->request->get('bountyTargetId');
 
         if (!$bountyTarget = $bountyTargetHelper->getBountyTarget($bountyTargetId)) {
             return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('a_technical_error_occurred')), 'success' => false]);
@@ -52,14 +51,14 @@ class DeleteController extends AbstractController
             return new JsonResponse(
                 [
                     'bountyTargets' => $parameters['bountyTargets'],
-                    'filter'        => $this->renderView('BountyTarget/_partial/filter.html.twig', $parameters),
-                    'message'       => ucfirst($configurationHelper->getTranslateLocale('success_bounty_target_delete', ['name' => $bountyTarget['name']])),
-                    'success'       => true,
-                    'summary'       => $this->renderView('_partial/summary.html.twig', ['entity' => 'bounty_targets', 'summary' => $parameters['summary']]),
-                    'template'      => $this->renderView('BountyTarget/_partial/template.html.twig', $parameters)
+                    'filter' => $this->renderView('BountyTarget/_partial/filter.html.twig', $parameters),
+                    'message' => ucfirst($configurationHelper->getTranslateLocale('success_bounty_target_delete', ['name' => $bountyTarget['name']])),
+                    'success' => true,
+                    'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'bounty_targets', 'summary' => $parameters['summary']]),
+                    'template' => $this->renderView('BountyTarget/_partial/template.html.twig', $parameters),
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst($configurationHelper->getTranslateLocale('error_bounty_target_delete', ['name' => $bountyTarget['name']]));
 
             return $errorResponder->json($exception, $message);

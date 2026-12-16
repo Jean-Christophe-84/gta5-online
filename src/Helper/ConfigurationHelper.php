@@ -10,9 +10,6 @@ use DeepL\DeepLException;
 use DeepL\TooManyRequestsException;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use LogicException;
-use NumberFormatter;
-use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,14 +19,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 readonly class ConfigurationHelper
 {
-    const string SITE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-    const int DEEPL_MAX_ATTEMPTS = 3;
-    const int DEEPL_RETRY_DELAY  = 5;
-    const int TURNSTILE_TIMEOUT  = 5;
+    public const string SITE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+    public const int DEEPL_MAX_ATTEMPTS = 3;
+    public const int DEEPL_RETRY_DELAY = 5;
+    public const int TURNSTILE_TIMEOUT = 5;
 
     public function __construct(
         private EntityManagerInterface $entityManager, private ParameterBagInterface $parameterBag, private RequestStack $requestStack,
-        private Security               $security, private TranslatorInterface $translator
+        private Security $security, private TranslatorInterface $translator,
     ) {
     }
 
@@ -50,7 +47,7 @@ readonly class ConfigurationHelper
         curl_setopt($curl, CURLOPT_TIMEOUT, self::TURNSTILE_TIMEOUT);
         curl_setopt(
             $curl, CURLOPT_POSTFIELDS,
-            ["secret" => $this->parameterBag->get('turnstile_secret_key'), 'response' => $response, 'remoteip' => $remoteIp]
+            ['secret' => $this->parameterBag->get('turnstile_secret_key'), 'response' => $response, 'remoteip' => $remoteIp]
         );
 
         if (!is_string($result = curl_exec($curl))) {
@@ -69,20 +66,20 @@ readonly class ConfigurationHelper
 
     public function formatNumber(float|int|string|null $number, int $decimals = 0, bool $trimZeros = false): string
     {
-        $numberFormatter = new NumberFormatter($this->getDefaultLocale(), NumberFormatter::DECIMAL);
-        $numberFormatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $trimZeros ? 0 : $decimals);
-        $numberFormatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $decimals);
-        $numberFormatter->setAttribute(NumberFormatter::ROUNDING_MODE, NumberFormatter::ROUND_HALFUP);
+        $numberFormatter = new \NumberFormatter($this->getDefaultLocale(), \NumberFormatter::DECIMAL);
+        $numberFormatter->setAttribute(\NumberFormatter::MIN_FRACTION_DIGITS, $trimZeros ? 0 : $decimals);
+        $numberFormatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, $decimals);
+        $numberFormatter->setAttribute(\NumberFormatter::ROUNDING_MODE, \NumberFormatter::ROUND_HALFUP);
 
         return $numberFormatter->format((float) $number);
     }
 
     public function formatPercent(float|int|string|null $number, int $decimals = 0, bool $trimZeros = false): string
     {
-        $numberFormatter = new NumberFormatter($this->getDefaultLocale(), NumberFormatter::PERCENT);
-        $numberFormatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $trimZeros ? 0 : $decimals);
-        $numberFormatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $decimals);
-        $numberFormatter->setAttribute(NumberFormatter::ROUNDING_MODE, NumberFormatter::ROUND_HALFUP);
+        $numberFormatter = new \NumberFormatter($this->getDefaultLocale(), \NumberFormatter::PERCENT);
+        $numberFormatter->setAttribute(\NumberFormatter::MIN_FRACTION_DIGITS, $trimZeros ? 0 : $decimals);
+        $numberFormatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, $decimals);
+        $numberFormatter->setAttribute(\NumberFormatter::ROUNDING_MODE, \NumberFormatter::ROUND_HALFUP);
 
         return $numberFormatter->format((float) $number / 100);
     }
@@ -90,9 +87,9 @@ readonly class ConfigurationHelper
     public function formatSpeed(float|string|null $kilometers, float|string|null $miles): string
     {
         $speedUnit = $this->getSpeedUnit();
-        $speed     = $speedUnit === SpeedUnit::MILES ? $miles : $kilometers;
+        $speed = SpeedUnit::MILES === $speedUnit ? $miles : $kilometers;
 
-        return $speed ? $this->formatNumber($speed, 2) . "\u{A0}" . $this->getTranslateLocale($speedUnit) : '';
+        return $speed ? $this->formatNumber($speed, 2)."\u{A0}".$this->getTranslateLocale($speedUnit) : '';
     }
 
     public function getDefaultLocale(): string
@@ -114,12 +111,13 @@ readonly class ConfigurationHelper
 
     /**
      * @param array<string, string> $fields
+     *
      * @throws DoctrineDBALException
      */
     public function getMissingFieldMessage(Request $request, array $fields): ?string
     {
         foreach ($fields as $field => $message) {
-            if (trim((string)$request->request->get($field)) === '') {
+            if ('' === trim((string) $request->request->get($field))) {
                 return ucfirst($this->getTranslateLocale($message));
             }
         }
@@ -129,7 +127,7 @@ readonly class ConfigurationHelper
 
     public function getPerPage(): int
     {
-        return (int)$this->parameterBag->get('per_page');
+        return (int) $this->parameterBag->get('per_page');
     }
 
     /**
@@ -138,10 +136,10 @@ readonly class ConfigurationHelper
     public function getPromotionMessage(Request $request, string $acquisitionClass, string $field): ?string
     {
         $acquisitionIds = array_filter($request->request->all($field));
-        $promotion      = $acquisitionIds !== [] && $this->entityManager->getRepository($acquisitionClass)->count(
-                ['id' => $acquisitionIds, 'promotion' => true]
-            ) > 0;
-        $discounted     = (bool)$request->request->get('discountedPercentage');
+        $promotion = [] !== $acquisitionIds && $this->entityManager->getRepository($acquisitionClass)->count(
+            ['id' => $acquisitionIds, 'promotion' => true]
+        ) > 0;
+        $discounted = (bool) $request->request->get('discountedPercentage');
 
         if ($discounted && !$promotion) {
             return ucfirst($this->getTranslateLocale('the_discounted_percentage_requires_the_promotion'));
@@ -171,6 +169,7 @@ readonly class ConfigurationHelper
 
     /**
      * @param array<int|string, mixed> $parameters
+     *
      * @throws DoctrineDBALException
      */
     public function getTranslateLocale(string|TranslatableInterface $string, array $parameters = [], ?string $locale = null): string
@@ -187,7 +186,7 @@ readonly class ConfigurationHelper
         $user = $this->security->getUser();
 
         if (!$user instanceof User) {
-            throw new LogicException('Aucun utilisateur connecté.');
+            throw new \LogicException('Aucun utilisateur connecté.');
         }
 
         return $user;
@@ -195,6 +194,7 @@ readonly class ConfigurationHelper
 
     /**
      * @param list<object> $entities
+     *
      * @return array<int, object>
      */
     public function indexByEntityId(array $entities, string $name): array
@@ -202,7 +202,7 @@ readonly class ConfigurationHelper
         $indexedEntities = [];
 
         foreach ($entities as $entity) {
-            $indexedEntities[$entity->{'get' . $name}()->id] = $entity;
+            $indexedEntities[$entity->{'get'.$name}()->id] = $entity;
         }
 
         return $indexedEntities;
@@ -211,11 +211,11 @@ readonly class ConfigurationHelper
     public function mbUcfirst(string $string): string
     {
         if (function_exists('mb_strtoupper') && function_exists('mb_substr')) {
-            return mb_strtoupper(mb_substr($string, 0, 1), 'UTF-8') . mb_substr($string, 1);
+            return mb_strtoupper(mb_substr($string, 0, 1), 'UTF-8').mb_substr($string, 1);
         }
 
         if ($string[0] >= "\xc3") {
-            return ($string[1] >= "\xa0" ? ($string[0] . chr(ord($string[1]) - 32)) : ($string[0] . $string[1])) . substr($string, 2);
+            return ($string[1] >= "\xa0" ? ($string[0].chr(ord($string[1]) - 32)) : ($string[0].$string[1])).substr($string, 2);
         }
 
         return ucfirst($string);
@@ -223,6 +223,7 @@ readonly class ConfigurationHelper
 
     /**
      * @param array<mixed> $rows
+     *
      * @return array<mixed>
      */
     public function removeExternalData(array $rows): array
@@ -256,8 +257,8 @@ readonly class ConfigurationHelper
             return;
         }
 
-        $file = $this->parameterBag->get('kernel.project_dir') . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR
-                . $folder . DIRECTORY_SEPARATOR . $path;
+        $file = $this->parameterBag->get('kernel.project_dir').DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR.'uploads'.DIRECTORY_SEPARATOR
+                .$folder.DIRECTORY_SEPARATOR.$path;
 
         if (is_file($file)) {
             unlink($file);
@@ -269,23 +270,23 @@ readonly class ConfigurationHelper
      */
     public function translate(?string $text, ?string $source = null, string $target = 'en'): string
     {
-        if (trim((string)$text) === '') {
+        if ('' === trim((string) $text)) {
             return '';
         }
 
         $authKey = $this->parameterBag->get('deepl_auth_key');
 
         if (!$authKey) {
-            throw new RuntimeException('Missing DEEPL_AUTH_KEY environment variable.');
+            throw new \RuntimeException('Missing DEEPL_AUTH_KEY environment variable.');
         }
 
         $deeplClient = new DeepLClient($authKey);
 
-        for ($attempt = 1; ; $attempt++) {
+        for ($attempt = 1;; ++$attempt) {
             try {
                 $result = $deeplClient->translateText($text, $source, strtoupper($target));
 
-                return $result->text . PHP_EOL;
+                return $result->text.PHP_EOL;
             } catch (TooManyRequestsException $exception) {
                 if ($attempt >= self::DEEPL_MAX_ATTEMPTS) {
                     throw $exception;

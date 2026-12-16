@@ -11,7 +11,6 @@ use App\Helper\ConfigurationHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -29,9 +28,9 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        Request            $request
+        Request $request,
     ): Response {
-        $type = $request->request->get('bountyTargetId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('bountyTargetId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage(
             $request, ['name' => 'please_enter_the_name']
@@ -40,7 +39,7 @@ class FormController extends AbstractController
         }
 
         try {
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(BountyTarget::PERMISSION_BOUNTY_TARGET_EDIT)) {
                     return new JsonResponse(
                         ['message' => ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')), 'success' => false]
@@ -66,7 +65,7 @@ class FormController extends AbstractController
 
             $bountyTarget->setName(trim($request->request->get('name')));
             $bountyTarget->setBountyMission($bountyMission);
-            $bountyTarget->setMostWanted((bool)$request->request->get('mostWanted'));
+            $bountyTarget->setMostWanted((bool) $request->request->get('mostWanted'));
 
             $entityManager->persist($bountyTarget);
             $entityManager->flush();
@@ -83,7 +82,7 @@ class FormController extends AbstractController
                     $bountyTargetUser->setBountyTarget($bountyTarget);
                 }
 
-                $bountyTargetUser->setDone((bool)$request->request->get('done'));
+                $bountyTargetUser->setDone((bool) $request->request->get('done'));
 
                 $entityManager->persist($bountyTargetUser);
                 $entityManager->flush();
@@ -94,18 +93,18 @@ class FormController extends AbstractController
             return new JsonResponse(
                 [
                     'bountyTargets' => $parameters['bountyTargets'],
-                    'filter'        => $this->renderView('BountyTarget/_partial/filter.html.twig', $parameters),
-                    'message'       => ucfirst(
+                    'filter' => $this->renderView('BountyTarget/_partial/filter.html.twig', $parameters),
+                    'message' => ucfirst(
                         $configurationHelper->getTranslateLocale(
                             'success_bounty_target_form', ['name' => trim($request->request->get('name')), 'type' => $type]
                         )
                     ),
-                    'success'       => true,
-                    'summary'       => $this->renderView('_partial/summary.html.twig', ['entity' => 'bounty_targets', 'summary' => $parameters['summary']]),
-                    'template'      => $this->renderView('BountyTarget/_partial/template.html.twig', $parameters)
+                    'success' => true,
+                    'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'bounty_targets', 'summary' => $parameters['summary']]),
+                    'template' => $this->renderView('BountyTarget/_partial/template.html.twig', $parameters),
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_bounty_target_form', ['name' => trim($request->request->get('name')), 'type' => $type]

@@ -26,7 +26,7 @@ class IndexController extends AbstractController
     public function index(ConfigurationHelper $configurationHelper, ConfigurationRepository $configurationRepository, VehicleHelper $vehicleHelper): Response
     {
         if (!$this->isGranted(Vehicle::PERMISSION_VEHICLE_VIEW)) {
-            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
+            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')));
         }
 
         $vehicleHelper->addMissingUserRows();

@@ -15,4 +15,5 @@ return (new PhpCsFixer\Config())
         'phpdoc_to_comment' => ['allow_before_return_statement' => true],
     ])
     ->setFinder($finder)
+    ->setUnsupportedPhpVersionAllowed(true)
 ;

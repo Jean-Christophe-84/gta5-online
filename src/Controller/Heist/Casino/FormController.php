@@ -9,7 +9,6 @@ use App\Helper\HeistCasinoHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,17 +20,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class FormController extends AbstractController
 {
     private const array PLACES = [
-        'approach', 'difficulty', 'driver_id', 'first_time_in_week', 'gunman_id', 'hacker_id', 'main_loot_id'
+        'approach', 'difficulty', 'driver_id', 'first_time_in_week', 'gunman_id', 'hacker_id', 'main_loot_id',
     ];
 
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     #[Route(path: '/heist/casino/form', name: 'form_casino_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistCasinoHelper   $heistCasinoHelper, Request $request
+        HeistCasinoHelper $heistCasinoHelper, Request $request,
     ): JsonResponse {
         if (!$this->isGranted(HeistCasino::PERMISSION_HEIST_CASINO_EDIT)) {
             return new JsonResponse(
@@ -46,17 +45,17 @@ class FormController extends AbstractController
             $place = $request->request->get('place');
 
             if (!in_array($place, self::PLACES, true)) {
-                throw new BadRequestHttpException('Unknown place "' . $place . '"');
+                throw new BadRequestHttpException('Unknown place "'.$place.'"');
             }
 
             $value = $request->request->get('value');
 
-            if (($place !== 'first_time_in_week' && $value === '0') || ($place === 'first_time_in_week' && $value === 'null')) {
+            if (('first_time_in_week' !== $place && '0' === $value) || ('first_time_in_week' === $place && 'null' === $value)) {
                 $value = null;
             }
 
             if (!$heistCasinoHelper->isValidValue($place, $value)) {
-                throw new BadRequestHttpException('Invalid value "' . $value . '" for "' . $place . '"');
+                throw new BadRequestHttpException('Invalid value "'.$value.'" for "'.$place.'"');
             }
 
             $heistCasinoHelper->updateChoice($place, $value);
@@ -65,24 +64,24 @@ class FormController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'message'  => ucfirst($configurationHelper->getTranslateLocale('success_heist', ['heist' => 'casino', 'type' => 'update'])),
-                    'success'  => true,
+                    'message' => ucfirst($configurationHelper->getTranslateLocale('success_heist', ['heist' => 'casino', 'type' => 'update'])),
+                    'success' => true,
                     'template' => $this->renderView(
                         'Heist/Casino/_partial/loots.html.twig',
                         [
-                            'approaches'           => $heistCasinoHelper->getApproaches(),
-                            'difficulties'         => $heistCasinoHelper->getDifficulties(),
-                            'heistCasino'          => $heistCasino,
-                            'heistCasinoDrivers'   => $heistCasinoHelper->getHeistCasinoDrivers(),
-                            'heistCasinoHackers'   => $heistCasinoHelper->getHeistCasinoHackers(),
+                            'approaches' => $heistCasinoHelper->getApproaches(),
+                            'difficulties' => $heistCasinoHelper->getDifficulties(),
+                            'heistCasino' => $heistCasino,
+                            'heistCasinoDrivers' => $heistCasinoHelper->getHeistCasinoDrivers(),
+                            'heistCasinoHackers' => $heistCasinoHelper->getHeistCasinoHackers(),
                             'heistCasinoMainLoots' => $heistCasinoHelper->getHeistCasinoMainLoots(),
-                            'heistCasinoGunmen'    => $heistCasinoHelper->getHeistCasinoGunmen(),
-                            'optimizeProfits'      => $heistCasinoHelper->optimizeProfits($heistCasino)
+                            'heistCasinoGunmen' => $heistCasinoHelper->getHeistCasinoGunmen(),
+                            'optimizeProfits' => $heistCasinoHelper->optimizeProfits($heistCasino),
                         ]
-                    )
+                    ),
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst($configurationHelper->getTranslateLocale('error_heist', ['heist' => 'casino', 'type' => 'update']));
 
             return $errorResponder->json($exception, $message);

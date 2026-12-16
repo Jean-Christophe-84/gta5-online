@@ -26,9 +26,9 @@ class IndexController extends AbstractController
         return $this->render(
             'LoginSuccess/index.html.twig',
             [
-                'filter'         => $filter,
+                'filter' => $filter,
                 'loginSuccesses' => $loginSuccessHelper->getLoginSuccesses($filter),
-                'totalNames'     => $loginSuccessHelper->getTotalNames()
+                'totalNames' => $loginSuccessHelper->getTotalNames(),
             ]
         );
     }

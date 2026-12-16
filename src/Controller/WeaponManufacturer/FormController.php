@@ -9,7 +9,6 @@ use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,16 +25,16 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        ReferenceListResponder $referenceListResponder, Request $request, WeaponManufacturerHelper $weaponManufacturerHelper
+        ReferenceListResponder $referenceListResponder, Request $request, WeaponManufacturerHelper $weaponManufacturerHelper,
     ): JsonResponse {
-        $type = $request->request->get('weaponManufacturerId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('weaponManufacturerId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['name' => 'please_enter_the_name'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
         try {
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(WeaponManufacturer::PERMISSION_WEAPON_MANUFACTURER_EDIT)) {
                     return $referenceListResponder->forbidden();
                 }
@@ -57,7 +56,7 @@ class FormController extends AbstractController
             return $referenceListResponder->saved(
                 $weaponManufacturerHelper, 'success_weapon_manufacturer_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_weapon_manufacturer_form', ['name' => trim($request->request->get('name')), 'type' => $type]

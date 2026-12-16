@@ -11,7 +11,6 @@ use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,16 +27,16 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
-        ErrorResponder      $errorResponder, ReferenceListResponder $referenceListResponder, Request $request, VehicleClassHelper $vehicleClassHelper
+        ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request, VehicleClassHelper $vehicleClassHelper,
     ): JsonResponse {
-        $type = $request->request->get('vehicleClassId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('vehicleClassId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['name' => 'please_enter_the_name'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
         try {
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(VehicleClass::PERMISSION_VEHICLE_CLASS_EDIT)) {
                     return $referenceListResponder->forbidden();
                 }
@@ -54,7 +53,7 @@ class FormController extends AbstractController
             $vehicleClassLocale = $entityLocaleResolver->resolve($vehicleClass, VehicleClassLocale::class);
             $vehicleClassLocale->setName(trim($request->request->get('name')));
 
-            $vehicleClass->setBicycle((bool)$request->request->get('bicycle'));
+            $vehicleClass->setBicycle((bool) $request->request->get('bicycle'));
 
             $entityManager->persist($vehicleClassLocale);
             $entityManager->persist($vehicleClass);
@@ -63,7 +62,7 @@ class FormController extends AbstractController
             return $referenceListResponder->saved(
                 $vehicleClassHelper, 'success_vehicle_class_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_vehicle_class_form', ['name' => trim($request->request->get('name')), 'type' => $type]

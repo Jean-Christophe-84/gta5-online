@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/vehicle-acquisition/get', name: 'get_vehicle-acquisition')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getVehicleAcquisition(
-        ReferenceListResponder $referenceListResponder, Request $request, VehicleAcquisitionHelper $vehicleAcquisitionHelper
+        ReferenceListResponder $referenceListResponder, Request $request, VehicleAcquisitionHelper $vehicleAcquisitionHelper,
     ): JsonResponse {
         return $referenceListResponder->get(
             $vehicleAcquisitionHelper,
             [
-                'add'    => VehicleAcquisition::PERMISSION_VEHICLE_ACQUISITION_ADD,
+                'add' => VehicleAcquisition::PERMISSION_VEHICLE_ACQUISITION_ADD,
                 'delete' => VehicleAcquisition::PERMISSION_VEHICLE_ACQUISITION_DELETE,
-                'edit'   => VehicleAcquisition::PERMISSION_VEHICLE_ACQUISITION_EDIT
+                'edit' => VehicleAcquisition::PERMISSION_VEHICLE_ACQUISITION_EDIT,
             ],
             $request
         );

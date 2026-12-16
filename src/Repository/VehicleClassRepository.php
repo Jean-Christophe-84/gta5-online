@@ -27,7 +27,7 @@ class VehicleClassRepository extends AbstractReferenceRepository
     protected function getDeletionBlockerQueries(): array
     {
         return [
-            'vehicles' => "SELECT vehicle.name FROM vehicle_vehicle_class INNER JOIN vehicle ON vehicle.id = vehicle_vehicle_class.vehicle_id WHERE vehicle_vehicle_class.vehicle_class_id = :id ORDER BY vehicle.name"
+            'vehicles' => 'SELECT vehicle.name FROM vehicle_vehicle_class INNER JOIN vehicle ON vehicle.id = vehicle_vehicle_class.vehicle_id WHERE vehicle_vehicle_class.vehicle_class_id = :id ORDER BY vehicle.name',
         ];
     }
 }

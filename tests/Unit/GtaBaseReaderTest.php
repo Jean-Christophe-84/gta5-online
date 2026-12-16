@@ -3,7 +3,6 @@
 namespace App\Tests\Unit;
 
 use App\Service\GtaBaseReader;
-use DOMXPath;
 use PHPUnit\Framework\TestCase;
 
 class GtaBaseReaderTest extends TestCase
@@ -50,8 +49,8 @@ class GtaBaseReaderTest extends TestCase
         $this->reader = new GtaBaseReader();
     }
 
-    private function load(string $fixture): DOMXPath
+    private function load(string $fixture): \DOMXPath
     {
-        return $this->reader->load(file_get_contents(__DIR__ . '/../Fixtures/gtabase/' . $fixture));
+        return $this->reader->load(file_get_contents(__DIR__.'/../Fixtures/gtabase/'.$fixture));
     }
 }

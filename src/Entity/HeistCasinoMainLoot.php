@@ -13,6 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'heist_casino_main_loot')]
 class HeistCasinoMainLoot
 {
+    use InfoUpdateTrait;
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
     #[ORM\Id]
@@ -33,8 +34,6 @@ class HeistCasinoMainLoot
         }
     }
 
-    use InfoUpdateTrait;
-
     /** @var Collection<int, HeistCasinoMainLootLocale> */
     #[ORM\OneToMany(targetEntity: HeistCasinoMainLootLocale::class, mappedBy: 'heistCasinoMainLoot')]
     public Collection $heistCasinoMainLootLocales {
@@ -46,7 +45,7 @@ class HeistCasinoMainLoot
     public function __construct()
     {
         $this->heistCasinoMainLootLocales = new ArrayCollection();
-        $this->heistCasinos               = new ArrayCollection();
+        $this->heistCasinos = new ArrayCollection();
     }
 
     public function getPrice(): ?int

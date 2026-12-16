@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Twig;
 
 use App\Helper\VehicleHelper;
-use Exception;
 use Twig\Attribute\AsTwigFilter;
 
 class VehicleExtension
@@ -21,7 +20,7 @@ class VehicleExtension
     }
 
     /**
-     * @throws Exception
+     * @throws \Exception
      */
     #[AsTwigFilter(name: 'nameAndAverageVehicle')]
     public function getNameAndAverageVehicle(int $vehicleId): string

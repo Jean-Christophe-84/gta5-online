@@ -42,7 +42,7 @@ class VehicleDrivetrain
 
     public function __construct()
     {
-        $this->vehicles                 = new ArrayCollection();
+        $this->vehicles = new ArrayCollection();
         $this->vehicleDrivetrainLocales = new ArrayCollection();
     }
 

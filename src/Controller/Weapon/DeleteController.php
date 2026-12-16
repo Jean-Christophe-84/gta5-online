@@ -9,7 +9,6 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\WeaponHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,7 +25,7 @@ class DeleteController extends AbstractController
     #[Route(path: '/weapon/delete', name: 'delete_weapon', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function delete(
-        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request, WeaponHelper $weaponHelper
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request, WeaponHelper $weaponHelper,
     ): Response {
         if (!$this->isGranted(Weapon::PERMISSION_WEAPON_DELETE)) {
             return new JsonResponse(
@@ -34,7 +33,7 @@ class DeleteController extends AbstractController
             );
         }
 
-        $weaponId = (int)$request->request->get('weaponId');
+        $weaponId = (int) $request->request->get('weaponId');
 
         if (!$weapon = $weaponHelper->getWeapon($weaponId)) {
             return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('a_technical_error_occurred')), 'success' => false]);
@@ -51,16 +50,16 @@ class DeleteController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'filter'    => $this->renderView('Weapon/_partial/filter.html.twig', $parameters),
+                    'filter' => $this->renderView('Weapon/_partial/filter.html.twig', $parameters),
                     'filterTwo' => $this->renderView('Weapon/_partial/filter_two.html.twig', $parameters),
-                    'message'   => ucfirst($configurationHelper->getTranslateLocale('success_weapon_delete', ['name' => $weapon['name']])),
-                    'success'   => true,
-                    'summary'   => $this->renderView('_partial/summary.html.twig', ['entity' => 'weapons', 'summary' => $parameters['summary']]),
-                    'template'  => $this->renderView('Weapon/_partial/template.html.twig', $parameters),
-                    'weapons'   => $parameters['weapons']
+                    'message' => ucfirst($configurationHelper->getTranslateLocale('success_weapon_delete', ['name' => $weapon['name']])),
+                    'success' => true,
+                    'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'weapons', 'summary' => $parameters['summary']]),
+                    'template' => $this->renderView('Weapon/_partial/template.html.twig', $parameters),
+                    'weapons' => $parameters['weapons'],
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst($configurationHelper->getTranslateLocale('error_weapon_delete', ['name' => $weapon['name']]));
 
             return $errorResponder->json($exception, $message);

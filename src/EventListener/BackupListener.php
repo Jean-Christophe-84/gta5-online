@@ -3,7 +3,6 @@
 namespace App\EventListener;
 
 use App\Helper\BackupHelper;
-use Closure;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\Console\Event\ConsoleTerminateEvent;
@@ -11,7 +10,6 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\TerminateEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Throwable;
 
 class BackupListener
 {
@@ -20,10 +18,10 @@ class BackupListener
     private bool $isPending = false;
 
     /**
-     * @param Closure(): BackupHelper $backupHelper
+     * @param \Closure(): BackupHelper $backupHelper
      */
     public function __construct(
-        #[AutowireServiceClosure(BackupHelper::class)] private readonly Closure $backupHelper, private readonly LoggerInterface $logger
+        #[AutowireServiceClosure(BackupHelper::class)] private readonly \Closure $backupHelper, private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -42,8 +40,8 @@ class BackupListener
 
         try {
             ($this->backupHelper)()->backup();
-        } catch (Throwable $throwable) {
-            $this->logger->critical('La sauvegarde de la base a échoué : ' . $throwable->getMessage(), ['exception' => $throwable]);
+        } catch (\Throwable $throwable) {
+            $this->logger->critical('La sauvegarde de la base a échoué : '.$throwable->getMessage(), ['exception' => $throwable]);
         }
     }
 

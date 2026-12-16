@@ -27,7 +27,7 @@ class VehicleManufacturerRepository extends AbstractReferenceRepository
     protected function getDeletionBlockerQueries(): array
     {
         return [
-            'vehicles' => "SELECT vehicle.name FROM vehicle WHERE vehicle.vehicle_manufacturer_id = :id ORDER BY vehicle.name"
+            'vehicles' => 'SELECT vehicle.name FROM vehicle WHERE vehicle.vehicle_manufacturer_id = :id ORDER BY vehicle.name',
         ];
     }
 }

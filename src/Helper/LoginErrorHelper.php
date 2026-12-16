@@ -9,18 +9,20 @@ use Symfony\Component\HttpFoundation\RequestStack;
 readonly class LoginErrorHelper
 {
     public function __construct(
-        private ConfigurationHelper $configurationHelper, private LoginErrorRepository $loginErrorRepository, private RequestStack $requestStack
+        private ConfigurationHelper $configurationHelper, private LoginErrorRepository $loginErrorRepository, private RequestStack $requestStack,
     ) {
     }
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countLoginErrors(array $filter): int
     {
         return $this->loginErrorRepository->countList($filter);
     }
+
     /**
      * @return array<string, mixed>
      */
@@ -35,7 +37,9 @@ readonly class LoginErrorHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getLoginErrors(array $filter): array
@@ -53,7 +57,9 @@ readonly class LoginErrorHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

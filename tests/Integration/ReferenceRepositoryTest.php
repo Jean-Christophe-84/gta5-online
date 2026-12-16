@@ -32,7 +32,7 @@ class ReferenceRepositoryTest extends KernelTestCase
     public function testRequiredTranslationHidesTheRowInOtherLocales(): void
     {
         $repository = static::getContainer()->get(CustomizationRepository::class);
-        $id         = $this->insertWithEnglishNameOnly('customization');
+        $id = $this->insertWithEnglishNameOnly('customization');
 
         try {
             $this->assertNotContains($id, array_column($this->findAll($repository, self::FRENCH), 'id'));
@@ -51,14 +51,14 @@ class ReferenceRepositoryTest extends KernelTestCase
     public function testOptionalTranslationKeepsTheRowWithoutName(): void
     {
         $repository = static::getContainer()->get(GroupGtaRepository::class);
-        $id         = $this->insertWithEnglishNameOnly('group_gta', ['description' => '']);
+        $id = $this->insertWithEnglishNameOnly('group_gta', ['description' => '']);
 
         try {
             $this->assertContains($id, array_column($this->findAll($repository, self::FRENCH), 'id'));
             $this->assertNull($repository->findOne($id, self::FRENCH)['name']);
             $this->assertSame(
                 $repository->countList(['search' => '', 'page' => 1], self::FRENCH),
-                (int)$this->connection->fetchOne('SELECT COUNT(*) FROM group_gta')
+                (int) $this->connection->fetchOne('SELECT COUNT(*) FROM group_gta')
             );
         } finally {
             $repository->delete($id);
@@ -70,9 +70,9 @@ class ReferenceRepositoryTest extends KernelTestCase
      */
     public function testGroupIsFoundByItsDescription(): void
     {
-        $repository  = static::getContainer()->get(GroupGtaRepository::class);
-        $description = (string)$this->connection->fetchOne('SELECT description FROM group_gta_locale WHERE group_gta_id = 1 AND locale_id = ?', [self::FRENCH]);
-        $filter      = ['search' => $description, 'page' => 1, 'order' => []];
+        $repository = static::getContainer()->get(GroupGtaRepository::class);
+        $description = (string) $this->connection->fetchOne('SELECT description FROM group_gta_locale WHERE group_gta_id = 1 AND locale_id = ?', [self::FRENCH]);
+        $filter = ['search' => $description, 'page' => 1, 'order' => []];
 
         $this->assertContains(1, array_map(intval(...), array_column($repository->findList($filter, self::FRENCH, 100), 'id')));
         $this->assertGreaterThanOrEqual(1, $repository->countList($filter, self::FRENCH));
@@ -87,8 +87,8 @@ class ReferenceRepositoryTest extends KernelTestCase
         $repository = static::getContainer()->get(PropertyTypeRepository::class);
 
         $this->connection->insert('storage_location', ['property_required' => 0]);
-        $storageLocationId = (int)$this->connection->lastInsertId();
-        $propertyTypeId    = $this->insertWithEnglishNameOnly('property_type');
+        $storageLocationId = (int) $this->connection->lastInsertId();
+        $propertyTypeId = $this->insertWithEnglishNameOnly('property_type');
 
         $this->connection->insert('property_type_storage_location', ['property_type_id' => $propertyTypeId, 'storage_location_id' => $storageLocationId]);
 
@@ -97,7 +97,7 @@ class ReferenceRepositoryTest extends KernelTestCase
 
             $this->assertSame([$propertyTypeId], array_map(intval(...), array_column($repository->findList($filter, self::ENGLISH, 100), 'id')));
             $this->assertSame(1, $repository->countList($filter, self::ENGLISH));
-            $this->assertSame((string)$storageLocationId, $repository->findOne($propertyTypeId, self::ENGLISH)['storageLocationIds']);
+            $this->assertSame((string) $storageLocationId, $repository->findOne($propertyTypeId, self::ENGLISH)['storageLocationIds']);
             $this->assertSame([], $repository->findDeletionBlockers($propertyTypeId, self::ENGLISH));
 
             $repository->delete($propertyTypeId);
@@ -133,26 +133,29 @@ class ReferenceRepositoryTest extends KernelTestCase
 
     /**
      * @param AbstractReferenceRepository<covariant object> $repository
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     private function findAll(AbstractReferenceRepository $repository, int $localeId): array
     {
         return array_map(
-            fn(array $row): array => [...$row, 'id' => (int)$row['id']],
+            fn (array $row): array => [...$row, 'id' => (int) $row['id']],
             $repository->findList(['search' => '', 'page' => 1, 'order' => []], $localeId, 1000)
         );
     }
 
     /**
      * @param array<string, string> $localeColumns
+     *
      * @throws DoctrineDBALException
      */
     private function insertWithEnglishNameOnly(string $table, array $localeColumns = []): int
     {
         $this->connection->insert($table, []);
-        $id = (int)$this->connection->lastInsertId();
-        $this->connection->insert($table . '_locale', [$table . '_id' => $id, 'locale_id' => self::ENGLISH, 'name' => self::NAME, ...$localeColumns]);
+        $id = (int) $this->connection->lastInsertId();
+        $this->connection->insert($table.'_locale', [$table.'_id' => $id, 'locale_id' => self::ENGLISH, 'name' => self::NAME, ...$localeColumns]);
 
         return $id;
     }

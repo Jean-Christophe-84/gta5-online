@@ -12,6 +12,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[UniqueEntity(fields: ['name'], message: 'this_name_already_exists')]
 class GroupGtaLocale
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'groupGtaLocales')]
@@ -27,8 +28,6 @@ class GroupGtaLocale
 
     #[ORM\Column(type: Types::TEXT, nullable: false)]
     private string $description;
-
-    use InfoUpdateTrait;
 
     public function getGroupGta(): ?GroupGta
     {

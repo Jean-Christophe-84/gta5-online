@@ -4,7 +4,6 @@ namespace App\Command;
 
 use App\Helper\UserHelper;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -29,14 +28,14 @@ class PurgeUsersCommand extends Command
     }
 
     /**
-     * @throws DoctrineDBALException|Exception|TransportExceptionInterface
+     * @throws DoctrineDBALException|\Exception|TransportExceptionInterface
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $toAnonymize = array_merge($this->userHelper->getUnverifiedUsers(), $this->userHelper->getInactiveUsersToAnonymize());
-        $toWarn      = $this->userHelper->getInactiveUsersToWarn();
+        $toWarn = $this->userHelper->getInactiveUsersToWarn();
 
-        $output->writeln(count($toAnonymize) . ' account(s) to anonymize, ' . count($toWarn) . ' account(s) to warn');
+        $output->writeln(count($toAnonymize).' account(s) to anonymize, '.count($toWarn).' account(s) to warn');
 
         if ($input->getOption('dry-run')) {
             return Command::SUCCESS;

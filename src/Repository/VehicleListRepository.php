@@ -18,159 +18,159 @@ class VehicleListRepository extends AbstractListRepository
     protected const string ENTITY = 'vehicle';
 
     protected const array FILTERS = [
-        'evolution'                => [
+        'evolution' => [
             'conditions' => [
-                Vehicle::FILTER_EVOLUTION_YES             => 'vehicle.evolution = 1',
+                Vehicle::FILTER_EVOLUTION_YES => 'vehicle.evolution = 1',
                 Vehicle::FILTER_EVOLUTION_YES_WITH_OTHERS => 'vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)',
-                Vehicle::FILTER_EVOLUTION_NO_WITH_OTHERS  => 'vehicle.evolution = 0',
-                Vehicle::FILTER_EVOLUTION_NO              => 'vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)'
+                Vehicle::FILTER_EVOLUTION_NO_WITH_OTHERS => 'vehicle.evolution = 0',
+                Vehicle::FILTER_EVOLUTION_NO => 'vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle LEFT JOIN vehicle v ON vehicle_vehicle.vehicle_two_id = v.id WHERE v.evolution = 1)',
             ],
-            'type'       => FilterType::Choice
+            'type' => FilterType::Choice,
         ],
-        'notStorageLocationIds'    => [
-            'column'  => 'vehicle_storage_location.storage_location_id',
+        'notStorageLocationIds' => [
+            'column' => 'vehicle_storage_location.storage_location_id',
             'counter' => [
-                'group'   => 'storage_location.id',
+                'group' => 'storage_location.id',
                 'notNull' => 'storage_location.id',
-                'order'   => 'storage_location_locale.name',
-                'select'  => 'storage_location_locale.name, storage_location.id'
+                'order' => 'storage_location_locale.name',
+                'select' => 'storage_location_locale.name, storage_location.id',
             ],
-            'exists'  => ['vehicle_storage_location', 'storage_location_id'],
-            'type'    => FilterType::Exclude
+            'exists' => ['vehicle_storage_location', 'storage_location_id'],
+            'type' => FilterType::Exclude,
         ],
         'notVehicleAcquisitionIds' => [
-            'column'  => 'vehicle_vehicle_acquisition.vehicle_acquisition_id',
+            'column' => 'vehicle_vehicle_acquisition.vehicle_acquisition_id',
             'counter' => [
-                'group'   => 'vehicle_acquisition.id',
+                'group' => 'vehicle_acquisition.id',
                 'notNull' => 'vehicle_acquisition.id',
-                'order'   => 'vehicle_acquisition_locale.name',
-                'select'  => 'vehicle_acquisition_locale.name, vehicle_acquisition.id'
+                'order' => 'vehicle_acquisition_locale.name',
+                'select' => 'vehicle_acquisition_locale.name, vehicle_acquisition.id',
             ],
-            'exists'  => ['vehicle_vehicle_acquisition', 'vehicle_acquisition_id'],
-            'type'    => FilterType::Exclude
+            'exists' => ['vehicle_vehicle_acquisition', 'vehicle_acquisition_id'],
+            'type' => FilterType::Exclude,
         ],
-        'notVehicleClassIds'       => [
-            'column'  => 'vehicle_class.id',
+        'notVehicleClassIds' => [
+            'column' => 'vehicle_class.id',
             'counter' => [
-                'group'   => 'vehicle_class.id',
+                'group' => 'vehicle_class.id',
                 'notNull' => 'vehicle_class.id',
-                'order'   => 'vehicle_class_locale.name',
-                'select'  => 'vehicle_class_locale.name, vehicle_class.id'
+                'order' => 'vehicle_class_locale.name',
+                'select' => 'vehicle_class_locale.name, vehicle_class.id',
             ],
-            'exists'  => ['vehicle_vehicle_class', 'vehicle_class_id'],
-            'type'    => FilterType::Exclude
+            'exists' => ['vehicle_vehicle_class', 'vehicle_class_id'],
+            'type' => FilterType::Exclude,
         ],
-        'optimized'                => [
-            'column'  => 'vehicle.optimized',
+        'optimized' => [
+            'column' => 'vehicle.optimized',
             'counter' => [
-                'group'  => 'vehicle.optimized',
-                'order'  => 'vehicle.optimized',
-                'select' => 'vehicle.optimized'
+                'group' => 'vehicle.optimized',
+                'order' => 'vehicle.optimized',
+                'select' => 'vehicle.optimized',
             ],
-            'type'    => FilterType::Flag
+            'type' => FilterType::Flag,
         ],
-        'owned'                    => [
-            'column'  => 'vehicle_user.owned',
+        'owned' => [
+            'column' => 'vehicle_user.owned',
             'counter' => [
-                'group'  => 'vehicle_user.owned',
-                'order'  => 'vehicle_user.owned',
-                'select' => 'vehicle_user.owned'
+                'group' => 'vehicle_user.owned',
+                'order' => 'vehicle_user.owned',
+                'select' => 'vehicle_user.owned',
             ],
-            'type'    => FilterType::Flag
+            'type' => FilterType::Flag,
         ],
-        'propertyId'               => [
+        'propertyId' => [
             'column' => 'vehicle_user.property_id',
-            'type'   => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'seats'                    => [
-            'column'  => 'vehicle.seats',
+        'seats' => [
+            'column' => 'vehicle.seats',
             'counter' => [
-                'group'   => 'vehicle.seats',
+                'group' => 'vehicle.seats',
                 'notNull' => 'vehicle.seats',
-                'order'   => 'vehicle.seats',
-                'select'  => 'vehicle.seats'
+                'order' => 'vehicle.seats',
+                'select' => 'vehicle.seats',
             ],
-            'type'    => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'storageLocationIds'       => [
-            'column'  => 'vehicle_storage_location.storage_location_id',
+        'storageLocationIds' => [
+            'column' => 'vehicle_storage_location.storage_location_id',
             'counter' => [
-                'group'   => 'storage_location.id',
+                'group' => 'storage_location.id',
                 'notNull' => 'storage_location.id',
-                'order'   => 'storage_location_locale.name',
-                'select'  => 'storage_location_locale.name, storage_location.id'
+                'order' => 'storage_location_locale.name',
+                'select' => 'storage_location_locale.name, storage_location.id',
             ],
-            'search'  => 'vehicle_storage_location_search.storage_location_id',
-            'type'    => FilterType::Ids
+            'search' => 'vehicle_storage_location_search.storage_location_id',
+            'type' => FilterType::Ids,
         ],
-        'titleUpdateId'            => [
-            'column'  => 'title_update.id',
+        'titleUpdateId' => [
+            'column' => 'title_update.id',
             'counter' => [
-                'group'   => 'title_update.id',
+                'group' => 'title_update.id',
                 'notNull' => 'title_update.id',
-                'order'   => 'title_update.name',
-                'select'  => 'title_update.name, title_update.id'
+                'order' => 'title_update.name',
+                'select' => 'title_update.name, title_update.id',
             ],
-            'type'    => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'vehicleAcquisitionIds'    => [
-            'column'  => 'vehicle_vehicle_acquisition.vehicle_acquisition_id',
+        'vehicleAcquisitionIds' => [
+            'column' => 'vehicle_vehicle_acquisition.vehicle_acquisition_id',
             'counter' => [
-                'group'   => 'vehicle_acquisition.id',
+                'group' => 'vehicle_acquisition.id',
                 'notNull' => 'vehicle_acquisition.id',
-                'order'   => 'vehicle_acquisition_locale.name',
-                'select'  => 'vehicle_acquisition_locale.name, vehicle_acquisition.id'
+                'order' => 'vehicle_acquisition_locale.name',
+                'select' => 'vehicle_acquisition_locale.name, vehicle_acquisition.id',
             ],
-            'search'  => 'vehicle_vehicle_acquisition_search.vehicle_acquisition_id',
-            'type'    => FilterType::Ids
+            'search' => 'vehicle_vehicle_acquisition_search.vehicle_acquisition_id',
+            'type' => FilterType::Ids,
         ],
-        'vehicleClassIds'          => [
-            'column'  => 'vehicle_class.id',
+        'vehicleClassIds' => [
+            'column' => 'vehicle_class.id',
             'counter' => [
-                'group'   => 'vehicle_class.id',
+                'group' => 'vehicle_class.id',
                 'notNull' => 'vehicle_class.id',
-                'order'   => 'vehicle_class_locale.name',
-                'select'  => 'vehicle_class_locale.name, vehicle_class.id'
+                'order' => 'vehicle_class_locale.name',
+                'select' => 'vehicle_class_locale.name, vehicle_class.id',
             ],
-            'search'  => 'vehicle_class_search.id',
-            'type'    => FilterType::Ids
+            'search' => 'vehicle_class_search.id',
+            'type' => FilterType::Ids,
         ],
-        'vehicleManufacturerId'    => [
-            'column'  => 'vehicle_manufacturer.id',
+        'vehicleManufacturerId' => [
+            'column' => 'vehicle_manufacturer.id',
             'counter' => [
-                'group'   => 'vehicle_manufacturer.id',
+                'group' => 'vehicle_manufacturer.id',
                 'notNull' => 'vehicle_manufacturer.id',
-                'order'   => 'vehicle_manufacturer.name',
-                'select'  => 'vehicle_manufacturer.name, vehicle_manufacturer.real_name AS realName, vehicle_manufacturer.id'
+                'order' => 'vehicle_manufacturer.name',
+                'select' => 'vehicle_manufacturer.name, vehicle_manufacturer.real_name AS realName, vehicle_manufacturer.id',
             ],
-            'type'    => FilterType::Id
+            'type' => FilterType::Id,
         ],
-        'vehicleTwo'               => [
+        'vehicleTwo' => [
             'conditions' => [
-                Vehicle::FILTER_VEHICLE_TWO_YES             => 'vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)',
+                Vehicle::FILTER_VEHICLE_TWO_YES => 'vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)',
                 Vehicle::FILTER_VEHICLE_TWO_YES_WITH_OTHERS => '(vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) OR vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle))',
-                Vehicle::FILTER_VEHICLE_TWO_NO_WITH_OTHERS  => 'vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)',
-                Vehicle::FILTER_VEHICLE_TWO_NO              => 'vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) AND vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)'
+                Vehicle::FILTER_VEHICLE_TWO_NO_WITH_OTHERS => 'vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)',
+                Vehicle::FILTER_VEHICLE_TWO_NO => 'vehicle.id IN (SELECT DISTINCT(vehicle_vehicle.vehicle_one_id) FROM vehicle_vehicle) AND vehicle.id NOT IN (SELECT DISTINCT(vehicle_vehicle.vehicle_two_id) FROM vehicle_vehicle)',
             ],
-            'type'       => FilterType::Choice
+            'type' => FilterType::Choice,
         ],
-        'wantedProperty'           => [
+        'wantedProperty' => [
             'conditions' => [
                 0 => 'vehicle_user.wanted_property_id IS NULL',
-                1 => 'vehicle_user.wanted_property_id IS NOT NULL'
+                1 => 'vehicle_user.wanted_property_id IS NOT NULL',
             ],
-            'counter'    => [
-                'group'  => 'wantedProperty',
-                'order'  => 'wantedProperty',
-                'select' => 'IF(vehicle_user.wanted_property_id IS NOT NULL, 1, 0) AS wantedProperty'
+            'counter' => [
+                'group' => 'wantedProperty',
+                'order' => 'wantedProperty',
+                'select' => 'IF(vehicle_user.wanted_property_id IS NOT NULL, 1, 0) AS wantedProperty',
             ],
-            'parameter'  => 'filterWantedProperties',
-            'type'       => FilterType::Flag
+            'parameter' => 'filterWantedProperties',
+            'type' => FilterType::Flag,
         ],
-        'wantedPropertyId'         => [
+        'wantedPropertyId' => [
             'column' => 'vehicle_user.wanted_property_id',
-            'type'   => FilterType::Id
-        ]
+            'type' => FilterType::Id,
+        ],
     ];
 
     protected const string FROM = '
@@ -208,22 +208,19 @@ class VehicleListRepository extends AbstractListRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countList(array $filter, int $userId, int $localeId): int
     {
-        return (int)$this->fetchList($filter, $userId, $localeId, 0, 'id', '');
+        return (int) $this->fetchList($filter, $userId, $localeId, 0, 'id', '');
     }
-
-
-
-
-
-
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findFilterPropertyIds(array $filter, int $userId, int $localeId): array
@@ -270,7 +267,7 @@ class VehicleListRepository extends AbstractListRepository
             AND property.id NOT IN (SELECT DISTINCT(property_property.property_two_id) FROM property_property)
         ";
 
-        $query .= $this->getQuery($filter, 'propertyId') . " GROUP BY property.id ORDER BY property.name";
+        $query .= $this->getQuery($filter, 'propertyId').' GROUP BY property.id ORDER BY property.name';
 
         $statement = $this->getConnection()->prepare($query);
 
@@ -279,17 +276,11 @@ class VehicleListRepository extends AbstractListRepository
         return $statement->executeQuery()->fetchAllAssociative();
     }
 
-
-
-
-
-
-
-
-
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findFilterWantedPropertyIds(array $filter, int $userId, int $localeId): array
@@ -336,7 +327,7 @@ class VehicleListRepository extends AbstractListRepository
             AND property.id NOT IN (SELECT DISTINCT(property_property.property_two_id) FROM property_property)
         ";
 
-        $query .= $this->getQuery($filter, 'wantedPropertyId') . " GROUP BY property.id ORDER BY property.name";
+        $query .= $this->getQuery($filter, 'wantedPropertyId').' GROUP BY property.id ORDER BY property.name';
 
         $statement = $this->getConnection()->prepare($query);
 
@@ -347,7 +338,9 @@ class VehicleListRepository extends AbstractListRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findList(array $filter, int $userId, int $localeId, int $perPage): array
@@ -357,7 +350,9 @@ class VehicleListRepository extends AbstractListRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function findSummary(array $filter, int $userId, int $localeId): array|false
@@ -365,25 +360,26 @@ class VehicleListRepository extends AbstractListRepository
         return $this->fetchList($filter, $userId, $localeId, 0, '', 'summary');
     }
 
-
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|array<string, mixed>|float
+     *
      * @throws DoctrineDBALException
      */
     private function fetchList(array $filter, int $userId, int $localeId, int $perPage, string $count, string $sum): array|float
     {
-        $values    = $filter['search'] ? explode(' ', $filter['search']) : [];
+        $values = $filter['search'] ? explode(' ', $filter['search']) : [];
         $hasValues = false;
 
-        if ($count !== '') {
+        if ('' !== $count) {
             if (in_array($count, ['owned', 'property_id', 'wanted_property_id'])) {
-                $query = "SELECT COUNT(DISTINCT vehicle_user." . $count . ") AS count";
+                $query = 'SELECT COUNT(DISTINCT vehicle_user.'.$count.') AS count';
             } else {
-                $query = "SELECT COUNT(DISTINCT vehicle." . $count . ") AS count";
+                $query = 'SELECT COUNT(DISTINCT vehicle.'.$count.') AS count';
             }
-        } elseif ($sum === 'summary') {
-            $query = "
+        } elseif ('summary' === $sum) {
+            $query = '
                 SELECT COALESCE(SUM(g.groupOwned = 1 OR g.notAcquirable = 0), 0) AS total, COALESCE(SUM(g.groupOwned), 0) AS owned,
                        COALESCE(SUM(g.ownedPrice), 0) AS ownedPrice, COALESCE(SUM(g.ownedStored), 0) AS ownedStored,
                        COALESCE(SUM(g.ownedNotStored), 0) AS ownedNotStored, COALESCE(SUM(g.ownedNotStoredWithoutPlace), 0) AS ownedNotStoredWithoutPlace,
@@ -483,9 +479,9 @@ class VehicleListRepository extends AbstractListRepository
                                                     ON with_place_location.id = with_place.storage_location_id AND with_place_location.property_required = 1
                                                 WHERE with_place.vehicle_id = vehicle.id
                                             ) AS without_property
-            ";
-        } elseif ($sum !== '') {
-            $query = "SELECT SUM(s." . $sum . ") AS sum FROM ( SELECT DISTINCT vehicle.id, vehicle_user.owned, vehicle.price";
+            ';
+        } elseif ('' !== $sum) {
+            $query = 'SELECT SUM(s.'.$sum.') AS sum FROM ( SELECT DISTINCT vehicle.id, vehicle_user.owned, vehicle.price';
         } else {
             $query = "
                 SELECT vehicle.id, CONCAT('uploads/vehicle/', vehicle.path) AS webPath, vehicle.url, vehicle.real_life_vehicle AS realLifeVehicle, vehicle.name,
@@ -513,7 +509,7 @@ class VehicleListRepository extends AbstractListRepository
             ";
         }
 
-        $query .= "
+        $query .= '
             FROM vehicle
             LEFT JOIN vehicle_locale ON vehicle_locale.vehicle_id = vehicle.id AND vehicle_locale.locale_id = :localeId
             LEFT JOIN vehicle_user ON vehicle.id = vehicle_user.vehicle_id AND vehicle_user.user_id = :userId
@@ -583,50 +579,50 @@ class VehicleListRepository extends AbstractListRepository
                 LEFT JOIN vehicle_drivetrain_locale vehicle_drivetrain_search_locale
                     ON vehicle_drivetrain_search_locale.vehicle_drivetrain_id = vehicle_search.vehicle_drivetrain_id
                     AND vehicle_drivetrain_search_locale.locale_id = :localeId
-        ";
+        ';
 
-        if ($values !== []) {
+        if ([] !== $values) {
             foreach ($values as $key => $value) {
                 if ($key) {
-                    $query .= "
+                    $query .= '
                         AND (
-                            vehicle_search.name LIKE :search_" . $key . "
-                            OR vehicle_search.real_life_vehicle LIKE :search_" . $key . "
-                            OR vehicle_manufacturer_search.name LIKE :search_" . $key . "
-                            OR title_update_search.name LIKE :search_" . $key . "
-                            OR vehicle_class_search_locale.name LIKE :search_" . $key . "
-                            OR vehicle_drivetrain_search_locale.name LIKE :search_" . $key . "
-                            OR vehicle_search.price LIKE :search_" . $key . "
-                            OR vehicle_search.discounted_price LIKE :search_" . $key . "
-                            OR vehicle_search.discounted_percentage LIKE :search_" . $key . "
-                            OR vehicle_search_locale.comment LIKE :search_" . $key . "
-                            OR vehicle_search_locale.unlock_vehicle LIKE :search_" . $key . "
-                            OR vehicle_acquisition_search_locale.name LIKE :search_" . $key . "
-                            OR storage_location_search_locale.name LIKE :search_" . $key . "
-                            OR delivery_method_search_locale.name LIKE :search_" . $key . "
-                            OR modification_location_search_locale.name LIKE :search_" . $key . "
+                            vehicle_search.name LIKE :search_'.$key.'
+                            OR vehicle_search.real_life_vehicle LIKE :search_'.$key.'
+                            OR vehicle_manufacturer_search.name LIKE :search_'.$key.'
+                            OR title_update_search.name LIKE :search_'.$key.'
+                            OR vehicle_class_search_locale.name LIKE :search_'.$key.'
+                            OR vehicle_drivetrain_search_locale.name LIKE :search_'.$key.'
+                            OR vehicle_search.price LIKE :search_'.$key.'
+                            OR vehicle_search.discounted_price LIKE :search_'.$key.'
+                            OR vehicle_search.discounted_percentage LIKE :search_'.$key.'
+                            OR vehicle_search_locale.comment LIKE :search_'.$key.'
+                            OR vehicle_search_locale.unlock_vehicle LIKE :search_'.$key.'
+                            OR vehicle_acquisition_search_locale.name LIKE :search_'.$key.'
+                            OR storage_location_search_locale.name LIKE :search_'.$key.'
+                            OR delivery_method_search_locale.name LIKE :search_'.$key.'
+                            OR modification_location_search_locale.name LIKE :search_'.$key.'
                         )
-                    ";
+                    ';
                 } else {
-                    $query .= "
+                    $query .= '
                         WHERE (
-                            vehicle_search.name LIKE :search_" . $key . "
-                            OR vehicle_search.real_life_vehicle LIKE :search_" . $key . "
-                            OR vehicle_manufacturer_search.name LIKE :search_" . $key . "
-                            OR title_update_search.name LIKE :search_" . $key . "
-                            OR vehicle_class_search_locale.name LIKE :search_" . $key . "
-                            OR vehicle_drivetrain_search_locale.name LIKE :search_" . $key . "
-                            OR vehicle_search.price LIKE :search_" . $key . "
-                            OR vehicle_search.discounted_price LIKE :search_" . $key . "
-                            OR vehicle_search.discounted_percentage LIKE :search_" . $key . "
-                            OR vehicle_search_locale.comment LIKE :search_" . $key . "
-                            OR vehicle_search_locale.unlock_vehicle LIKE :search_" . $key . "
-                            OR vehicle_acquisition_search_locale.name LIKE :search_" . $key . "
-                            OR storage_location_search_locale.name LIKE :search_" . $key . "
-                            OR delivery_method_search_locale.name LIKE :search_" . $key . "
-                            OR modification_location_search_locale.name LIKE :search_" . $key . "
+                            vehicle_search.name LIKE :search_'.$key.'
+                            OR vehicle_search.real_life_vehicle LIKE :search_'.$key.'
+                            OR vehicle_manufacturer_search.name LIKE :search_'.$key.'
+                            OR title_update_search.name LIKE :search_'.$key.'
+                            OR vehicle_class_search_locale.name LIKE :search_'.$key.'
+                            OR vehicle_drivetrain_search_locale.name LIKE :search_'.$key.'
+                            OR vehicle_search.price LIKE :search_'.$key.'
+                            OR vehicle_search.discounted_price LIKE :search_'.$key.'
+                            OR vehicle_search.discounted_percentage LIKE :search_'.$key.'
+                            OR vehicle_search_locale.comment LIKE :search_'.$key.'
+                            OR vehicle_search_locale.unlock_vehicle LIKE :search_'.$key.'
+                            OR vehicle_acquisition_search_locale.name LIKE :search_'.$key.'
+                            OR storage_location_search_locale.name LIKE :search_'.$key.'
+                            OR delivery_method_search_locale.name LIKE :search_'.$key.'
+                            OR modification_location_search_locale.name LIKE :search_'.$key.'
                         )
-                    ";
+                    ';
                 }
             }
 
@@ -635,19 +631,19 @@ class VehicleListRepository extends AbstractListRepository
 
         $query .= $this->getSearchConditions($filter, $hasValues);
 
-        $query .= ")";
+        $query .= ')';
 
         $query .= $this->getListConditions($filter, ['owned']);
 
-        if ($sum !== '' && $sum !== 'summary') {
-            $query .= " AND vehicle_user.owned = 1";
-        } elseif ($filter['owned'] !== null) {
-            $query .= " AND vehicle_user.owned = :owned";
+        if ('' !== $sum && 'summary' !== $sum) {
+            $query .= ' AND vehicle_user.owned = 1';
+        } elseif (null !== $filter['owned']) {
+            $query .= ' AND vehicle_user.owned = :owned';
         }
 
-        $query .= $count !== '' || $sum !== '' ? "" : " GROUP BY vehicle.id";
+        $query .= '' !== $count || '' !== $sum ? '' : ' GROUP BY vehicle.id';
 
-        if ($count === '' && $sum === '' && !empty($filter['order'])) {
+        if ('' === $count && '' === $sum && !empty($filter['order'])) {
             $query .= $this->orderByBuilder->build(
                 $query, $filter['order'], [
                     'vehicle-average' => '(
@@ -662,16 +658,16 @@ class VehicleListRepository extends AbstractListRepository
                         (IF(vehicle.acceleration IS NOT NULL, 1, 0)) +
                         (IF(vehicle.braking IS NOT NULL, 1, 0)) +
                         (IF(vehicle.handling IS NOT NULL, 1, 0))
-                    )'
+                    )',
                 ]
             );
         }
 
-        $query .= $count !== '' || $sum !== '' ? "" : " LIMIT " . $perPage . " OFFSET " . ($perPage * ($filter['page'] - 1));
+        $query .= '' !== $count || '' !== $sum ? '' : ' LIMIT '.$perPage.' OFFSET '.($perPage * ($filter['page'] - 1));
 
-        if ($sum === 'summary') {
+        if ('summary' === $sum) {
             $query .= ') s GROUP BY s.groupId) h) g';
-        } elseif ($sum !== '') {
+        } elseif ('' !== $sum) {
             $query .= ') s';
         }
 
@@ -681,27 +677,26 @@ class VehicleListRepository extends AbstractListRepository
 
         $this->bindFilterValues($statement, $filter, ['owned']);
 
-        if (($sum === '' || $sum === 'summary') && $filter['owned'] !== null) {
+        if (('' === $sum || 'summary' === $sum) && null !== $filter['owned']) {
             $statement->bindValue('owned', $filter['owned']);
         }
 
         foreach ($values as $key => $value) {
-            $statement->bindValue('search_' . $key, '%' . $value . '%');
+            $statement->bindValue('search_'.$key, '%'.$value.'%');
         }
 
-        if ($count !== '') {
+        if ('' !== $count) {
             return $statement->executeQuery()->fetchAssociative()['count'] ?? 0;
         }
 
-        if ($sum === 'summary') {
+        if ('summary' === $sum) {
             return $statement->executeQuery()->fetchAssociative();
         }
 
-        if ($sum !== '') {
+        if ('' !== $sum) {
             return $statement->executeQuery()->fetchAssociative()['sum'] ?? 0;
         }
 
         return $statement->executeQuery()->fetchAllAssociative();
     }
-
 }

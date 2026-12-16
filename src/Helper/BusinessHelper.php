@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 readonly class BusinessHelper
 {
     public function __construct(
-        private BusinessRepository $businessRepository, private ConfigurationHelper $configurationHelper, private RequestStack $requestStack
+        private BusinessRepository $businessRepository, private ConfigurationHelper $configurationHelper, private RequestStack $requestStack,
     ) {
     }
 
@@ -23,6 +23,7 @@ readonly class BusinessHelper
 
     /**
      * @return array<string, mixed>|int
+     *
      * @throws DoctrineDBALException
      */
     public function getBusiness(int $businessId): array|int
@@ -32,7 +33,9 @@ readonly class BusinessHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|array<string, mixed>|int
+     *
      * @throws DoctrineDBALException
      */
     public function getBusinesses(array $filter, bool $count = false): array|int
@@ -42,6 +45,7 @@ readonly class BusinessHelper
 
     /**
      * @return array{blockers: list<array{count: int, names: list<mixed>, type: string}>, warnings: list<string>}
+     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $businessId): array
@@ -63,7 +67,9 @@ readonly class BusinessHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|int
+     *
      * @throws DoctrineDBALException
      */
     public function getFilterPropertyTypeIds(array $filter): array|int
@@ -73,7 +79,9 @@ readonly class BusinessHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>|int
+     *
      * @throws DoctrineDBALException
      */
     public function getFilterTitleUpdateIds(array $filter): array|int
@@ -96,7 +104,9 @@ readonly class BusinessHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

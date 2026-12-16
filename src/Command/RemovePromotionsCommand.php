@@ -14,7 +14,6 @@ use App\Entity\WeaponWeaponAcquisition;
 use App\Enum\BackgroundJob;
 use App\Repository\ConfigurationRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -28,10 +27,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class RemovePromotionsCommand extends Command
 {
-    const array TYPES = [
+    public const array TYPES = [
         'properties' => [PropertyAcquisition::class, 'propertyAcquisition', PropertyPropertyAcquisition::class, 'property', Property::class],
-        'vehicles'   => [VehicleAcquisition::class, 'vehicleAcquisition', VehicleVehicleAcquisition::class, 'vehicle', Vehicle::class],
-        'weapons'    => [WeaponAcquisition::class, 'weaponAcquisition', WeaponWeaponAcquisition::class, 'weapon', Weapon::class],
+        'vehicles' => [VehicleAcquisition::class, 'vehicleAcquisition', VehicleVehicleAcquisition::class, 'vehicle', Vehicle::class],
+        'weapons' => [WeaponAcquisition::class, 'weaponAcquisition', WeaponWeaponAcquisition::class, 'weapon', Weapon::class],
     ];
 
     public function __construct(private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager)
@@ -40,7 +39,7 @@ class RemovePromotionsCommand extends Command
     }
 
     /**
-     * @throws Exception
+     * @throws \Exception
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
@@ -50,7 +49,7 @@ class RemovePromotionsCommand extends Command
 
         foreach (self::TYPES as $label => [$acquisitionClass, $acquisitionField, $linkClass]) {
             if (empty($promotionAcquisitions = $this->entityManager->getRepository($acquisitionClass)->findBy(['promotion' => true]))) {
-                throw new Exception(sprintf('Unable to find a promotion acquisition for %s', $label));
+                throw new \Exception(sprintf('Unable to find a promotion acquisition for %s', $label));
             }
 
             $promotionLinksByType[$label] = $this->entityManager->getRepository($linkClass)->findBy([$acquisitionField => $promotionAcquisitions]);
@@ -59,7 +58,7 @@ class RemovePromotionsCommand extends Command
         }
 
         $numberDatas = array_sum(array_map(count(...), $promotionLinksByType));
-        $i           = 1;
+        $i = 1;
 
         $progressBar = new ProgressBar($output, $numberDatas);
         $progressBar->setFormat('debug');
@@ -68,7 +67,7 @@ class RemovePromotionsCommand extends Command
             [, , $linkClass, $ownerField] = self::TYPES[$label];
 
             foreach ($promotionLinks as $promotionLink) {
-                $owner = $promotionLink->{'get' . ucfirst($ownerField)}();
+                $owner = $promotionLink->{'get'.ucfirst($ownerField)}();
 
                 $this->entityManager->remove($promotionLink);
                 $owner->setDiscountedPercentage(null);
@@ -83,16 +82,16 @@ class RemovePromotionsCommand extends Command
 
                     $this->entityManager->persist($remainingLink);
 
-                    $position++;
+                    ++$position;
                 }
 
                 if ($numberDatas > 0 && round(($i / $numberDatas) * 100) > 0) {
-                    $configuration->setPercentage(BackgroundJob::PROMOTIONS, (int)round(($i / $numberDatas) * 100));
+                    $configuration->setPercentage(BackgroundJob::PROMOTIONS, (int) round(($i / $numberDatas) * 100));
                 }
 
                 $this->configurationRepository->save($configuration);
 
-                $i++;
+                ++$i;
 
                 $progressBar->advance();
             }

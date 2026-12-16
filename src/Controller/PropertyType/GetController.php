@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/property-type/get', name: 'get_property-type')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getPropertyType(
-        PropertyTypeHelper $propertyTypeHelper, ReferenceListResponder $referenceListResponder, Request $request
+        PropertyTypeHelper $propertyTypeHelper, ReferenceListResponder $referenceListResponder, Request $request,
     ): JsonResponse {
         return $referenceListResponder->get(
             $propertyTypeHelper,
             [
-                'add'    => PropertyType::PERMISSION_PROPERTY_TYPE_ADD,
+                'add' => PropertyType::PERMISSION_PROPERTY_TYPE_ADD,
                 'delete' => PropertyType::PERMISSION_PROPERTY_TYPE_DELETE,
-                'edit'   => PropertyType::PERMISSION_PROPERTY_TYPE_EDIT
+                'edit' => PropertyType::PERMISSION_PROPERTY_TYPE_EDIT,
             ],
             $request
         );

@@ -85,3 +85,10 @@ rector-list: ## Show the changes Rector would make (dry run)
 
 rector: ## Apply the Rector changes
 	$(DDEV_EXEC) $(RECTOR) process
+
+## —— PHP CS Fixer ——————————————————————————————————————————————————————————
+cs-list: ## Show the coding standard fixes (dry run)
+	$(DDEV_EXEC) vendor/bin/php-cs-fixer fix --dry-run --diff
+
+cs: ## Apply the coding standard fixes
+	$(DDEV_EXEC) vendor/bin/php-cs-fixer fix

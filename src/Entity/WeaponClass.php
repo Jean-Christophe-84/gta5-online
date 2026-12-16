@@ -42,7 +42,7 @@ class WeaponClass
 
     public function __construct()
     {
-        $this->weaponClassLocales  = new ArrayCollection();
+        $this->weaponClassLocales = new ArrayCollection();
         $this->weaponWeaponClasses = new ArrayCollection();
     }
 

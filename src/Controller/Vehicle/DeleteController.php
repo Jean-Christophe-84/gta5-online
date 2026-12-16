@@ -9,7 +9,6 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,7 +25,7 @@ class DeleteController extends AbstractController
     #[Route(path: '/vehicle/delete', name: 'delete_vehicle', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function delete(
-        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request, VehicleHelper $vehicleHelper
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request, VehicleHelper $vehicleHelper,
     ): Response {
         if (!$this->isGranted(Vehicle::PERMISSION_VEHICLE_DELETE)) {
             return new JsonResponse(
@@ -34,7 +33,7 @@ class DeleteController extends AbstractController
             );
         }
 
-        $vehicleId = (int)$request->request->get('vehicleId');
+        $vehicleId = (int) $request->request->get('vehicleId');
 
         if (!$vehicle = $vehicleHelper->getVehicle($vehicleId)) {
             return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('a_technical_error_occurred')), 'success' => false]);
@@ -51,16 +50,16 @@ class DeleteController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'filter'    => $this->renderView('Vehicle/_partial/filter.html.twig', $parameters),
+                    'filter' => $this->renderView('Vehicle/_partial/filter.html.twig', $parameters),
                     'filterTwo' => $this->renderView('Vehicle/_partial/filter_two.html.twig', $parameters),
-                    'message'   => ucfirst($configurationHelper->getTranslateLocale('success_vehicle_delete', ['name' => $vehicle['name']])),
-                    'success'   => true,
-                    'summary'   => $this->renderView('_partial/summary.html.twig', ['entity' => 'vehicles', 'summary' => $parameters['summary']]),
-                    'template'  => $this->renderView('Vehicle/_partial/template.html.twig', $parameters),
-                    'vehicles'  => $parameters['vehicles']
+                    'message' => ucfirst($configurationHelper->getTranslateLocale('success_vehicle_delete', ['name' => $vehicle['name']])),
+                    'success' => true,
+                    'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'vehicles', 'summary' => $parameters['summary']]),
+                    'template' => $this->renderView('Vehicle/_partial/template.html.twig', $parameters),
+                    'vehicles' => $parameters['vehicles'],
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst($configurationHelper->getTranslateLocale('error_vehicle_delete', ['name' => $vehicle['name']]));
 
             return $errorResponder->json($exception, $message);

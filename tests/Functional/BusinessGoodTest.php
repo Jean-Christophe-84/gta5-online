@@ -27,11 +27,11 @@ class BusinessGoodTest extends AppWebTestCase
         );
 
         $this->assertTrue($response['success']);
-        $this->assertStringContainsString('"' . $business['name'] . '"', $response['message']);
+        $this->assertStringContainsString('"'.$business['name'].'"', $response['message']);
 
-        $businessGoodId = (int)$this->fetchOne('SELECT MAX(id) FROM business_good WHERE business_id = ?', [$business['id']]);
+        $businessGoodId = (int) $this->fetchOne('SELECT MAX(id) FROM business_good WHERE business_id = ?', [$business['id']]);
 
-        $this->assertSame('Ajout', $this->getAdditionalInformations($businessGoodId, (int)$business['localeId']));
+        $this->assertSame('Ajout', $this->getAdditionalInformations($businessGoodId, (int) $business['localeId']));
 
         $response = $this->post(
             '/business-good/form',
@@ -40,9 +40,9 @@ class BusinessGoodTest extends AppWebTestCase
         );
 
         $this->assertTrue($response['success']);
-        $this->assertSame('Mise à jour', $this->getAdditionalInformations($businessGoodId, (int)$business['localeId']));
+        $this->assertSame('Mise à jour', $this->getAdditionalInformations($businessGoodId, (int) $business['localeId']));
         $this->assertSame(
-            1, (int)$this->fetchOne('SELECT COUNT(*) FROM business_good_locale WHERE business_good_id = ?', [$businessGoodId])
+            1, (int) $this->fetchOne('SELECT COUNT(*) FROM business_good_locale WHERE business_good_id = ?', [$businessGoodId])
         );
     }
 

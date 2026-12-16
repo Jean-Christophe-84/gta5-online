@@ -37,6 +37,7 @@ class ListCountTest extends KernelTestCase
     /**
      * @param class-string $helperClass
      * @param class-string $repositoryClass
+     *
      * @throws DoctrineDBALException
      */
     #[DataProvider('listProvider')]
@@ -46,16 +47,16 @@ class ListCountTest extends KernelTestCase
         $request->setSession(new Session(new MockArraySessionStorage()));
         static::getContainer()->get(RequestStack::class)->push($request);
 
-        $filter     = static::getContainer()->get($helperClass)->getFilter(true);
+        $filter = static::getContainer()->get($helperClass)->getFilter(true);
         $repository = static::getContainer()->get($repositoryClass);
-        $rows       = $repository->findList($filter, self::USER_ID, self::LOCALE_ID, 100000);
+        $rows = $repository->findList($filter, self::USER_ID, self::LOCALE_ID, 100000);
 
         $this->assertNotEmpty($rows);
         $this->assertSame(count($rows), $repository->countList($filter, self::USER_ID, self::LOCALE_ID));
         $this->assertCount(2, $repository->findList($filter, self::USER_ID, self::LOCALE_ID, 2));
         $this->assertIsArray($repository->findSummary($filter, self::USER_ID, self::LOCALE_ID));
 
-        $searched = [...$filter, 'search' => (string)$rows[0]['name']];
+        $searched = [...$filter, 'search' => (string) $rows[0]['name']];
 
         $this->assertSame(
             count($repository->findList($searched, self::USER_ID, self::LOCALE_ID, 100000)),

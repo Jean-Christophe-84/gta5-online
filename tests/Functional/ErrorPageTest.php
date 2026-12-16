@@ -2,7 +2,6 @@
 
 namespace App\Tests\Functional;
 
-use Exception;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -37,12 +36,12 @@ class ErrorPageTest extends AppWebTestCase
 
         foreach ([403, 404, 418, 500] as $statusCode) {
             $html = static::getContainer()->get(Environment::class)->render(
-                'bundles/TwigBundle/Exception/error.html.twig', ['exception' => new Exception('Détail secret'), 'status_code' => $statusCode]
+                'bundles/TwigBundle/Exception/error.html.twig', ['exception' => new \Exception('Détail secret'), 'status_code' => $statusCode]
             );
 
-            $this->assertStringContainsString('<p class="error-code">' . $statusCode . '</p>', $html);
-            $this->assertStringNotContainsString('Détail secret', $html, $statusCode . ' : un visiteur ne doit pas voir le message technique');
-            $this->assertStringNotContainsString('error_page_', $html, $statusCode . ' : traduction manquante');
+            $this->assertStringContainsString('<p class="error-code">'.$statusCode.'</p>', $html);
+            $this->assertStringNotContainsString('Détail secret', $html, $statusCode.' : un visiteur ne doit pas voir le message technique');
+            $this->assertStringNotContainsString('error_page_', $html, $statusCode.' : traduction manquante');
         }
     }
 }

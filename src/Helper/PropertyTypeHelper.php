@@ -14,13 +14,14 @@ readonly class PropertyTypeHelper extends AbstractReferenceHelper
 {
     public function __construct(
         ConfigurationHelper $configurationHelper, private EntityManagerInterface $entityManager, private PropertyTypeRepository $propertyTypeRepository,
-        RequestStack        $requestStack
+        RequestStack $requestStack,
     ) {
         parent::__construct($configurationHelper, $requestStack);
     }
 
     /**
      * @param array<string, mixed>|false|null $row
+     *
      * @return array<string, mixed>
      */
     public function getBodyParameters(array|false|null $row): array
@@ -28,7 +29,7 @@ readonly class PropertyTypeHelper extends AbstractReferenceHelper
         return [
             'storageLocationLocales' => $this->entityManager->getRepository(StorageLocationLocale::class)->findBy(
                 ['locale' => $this->getLocaleId()], ['name' => 'ASC']
-            )
+            ),
         ];
     }
 
@@ -39,7 +40,9 @@ readonly class PropertyTypeHelper extends AbstractReferenceHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getFilterParameters(array $filter): array

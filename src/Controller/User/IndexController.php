@@ -26,12 +26,12 @@ class IndexController extends AbstractController
         return $this->render(
             'User/index.html.twig',
             [
-                'filter'            => $filter,
-                'filterActives'     => $userHelper->getFilterActives($filter),
+                'filter' => $filter,
+                'filterActives' => $userHelper->getFilterActives($filter),
                 'filterGroupGtaIds' => $userHelper->getFilterGroupGtaIds($filter),
-                'filterRoles'       => $userHelper->getFilterRoles($filter),
-                'totalNames'        => $userHelper->getTotalNames(),
-                'users'             => $userHelper->getUsers($filter)
+                'filterRoles' => $userHelper->getFilterRoles($filter),
+                'totalNames' => $userHelper->getTotalNames(),
+                'users' => $userHelper->getUsers($filter),
             ]
         );
     }

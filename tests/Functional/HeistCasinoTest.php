@@ -56,21 +56,21 @@ class HeistCasinoTest extends AppWebTestCase
 
         foreach (
             [
-                'approach'   => 'brutal',
+                'approach' => 'brutal',
                 'difficulty' => 'hard',
-                'driver_id'  => (int)$this->fetchOne('SELECT MIN(id) FROM heist_casino_driver'),
-                'gunman_id'  => (int)$this->fetchOne('SELECT MIN(id) FROM heist_casino_gunman'),
-                'hacker_id'  => (int)$this->fetchOne('SELECT MIN(id) FROM heist_casino_hacker'),
-                'main_loot_id' => $this->getMainLoot()[0]
+                'driver_id' => (int) $this->fetchOne('SELECT MIN(id) FROM heist_casino_driver'),
+                'gunman_id' => (int) $this->fetchOne('SELECT MIN(id) FROM heist_casino_gunman'),
+                'hacker_id' => (int) $this->fetchOne('SELECT MIN(id) FROM heist_casino_hacker'),
+                'main_loot_id' => $this->getMainLoot()[0],
             ] as $place => $value
         ) {
             $this->setPlace($place, $value);
 
-            $this->assertSame((string)$value, (string)$this->fetchOne('SELECT ' . $place . ' FROM heist_casino WHERE user_id = ?', [self::USER_ID]), $place);
+            $this->assertSame((string) $value, (string) $this->fetchOne('SELECT '.$place.' FROM heist_casino WHERE user_id = ?', [self::USER_ID]), $place);
 
             $this->setPlace($place, '0');
 
-            $this->assertNull($this->fetchOne('SELECT ' . $place . ' FROM heist_casino WHERE user_id = ?', [self::USER_ID]), $place . ' : 0 vide le choix');
+            $this->assertNull($this->fetchOne('SELECT '.$place.' FROM heist_casino WHERE user_id = ?', [self::USER_ID]), $place.' : 0 vide le choix');
         }
     }
 
@@ -86,7 +86,7 @@ class HeistCasinoTest extends AppWebTestCase
         foreach (['approach' => 'unknown', 'difficulty' => 'impossible', 'driver_id' => 999999, 'main_loot_id' => 999999] as $place => $value) {
             $response = $this->post('/heist/casino/form', ['place' => $place, 'value' => $value], '/heist/casino');
 
-            $this->assertFalse($response['success'] ?? false, $place . ' : une valeur inconnue doit être refusée');
+            $this->assertFalse($response['success'] ?? false, $place.' : une valeur inconnue doit être refusée');
             $this->assertLessThan(500, $this->client->getResponse()->getStatusCode(), $place);
         }
 
@@ -148,13 +148,14 @@ class HeistCasinoTest extends AppWebTestCase
 
     /**
      * @return array{int, int}
+     *
      * @throws DoctrineDBALException
      */
     private function getMainLoot(): array
     {
         $mainLoot = $this->connection->fetchAssociative('SELECT id, price FROM heist_casino_main_loot WHERE price > 0 ORDER BY id LIMIT 1');
 
-        return [(int)$mainLoot['id'], (int)$mainLoot['price']];
+        return [(int) $mainLoot['id'], (int) $mainLoot['price']];
     }
 
     /**
@@ -181,6 +182,6 @@ class HeistCasinoTest extends AppWebTestCase
     {
         $response = $this->post('/heist/casino/form', ['place' => $place, 'value' => $value], '/heist/casino');
 
-        $this->assertTrue($response['success'], $place . ' : ' . ($response['message'] ?? ''));
+        $this->assertTrue($response['success'], $place.' : '.($response['message'] ?? ''));
     }
 }

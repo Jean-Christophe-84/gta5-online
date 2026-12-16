@@ -14,6 +14,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[UniqueEntity(fields: ['locale', 'name'])]
 class WeaponLocale
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'weaponLocales')]
@@ -32,9 +33,6 @@ class WeaponLocale
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $unlockWeapon = null;
-
-
-    use InfoUpdateTrait;
 
     public function getWeapon(): ?Weapon
     {

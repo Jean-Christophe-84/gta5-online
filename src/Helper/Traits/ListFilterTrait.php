@@ -13,7 +13,7 @@ trait ListFilterTrait
     public function getFilter(bool $defaultFilter = false): array
     {
         $default = [...$this->getListRepository()->getDefaultFilter(), 'order' => self::FILTER_ORDER, 'page' => 1, 'search' => ''];
-        $filter  = $this->requestStack->getSession()->get(self::FILTER_SESSION);
+        $filter = $this->requestStack->getSession()->get(self::FILTER_SESSION);
 
         return $defaultFilter || !$filter || array_diff_key($default, $filter) ? $default : $this->keepPageInRange($filter);
     }
@@ -23,7 +23,7 @@ trait ListFilterTrait
      */
     public function saveFilter(InputBag $query): void
     {
-        $filter = [...$this->getListRepository()->readFilter($query), 'page' => max(1, (int)$query->get('page')), 'search' => (string)$query->get('search')];
+        $filter = [...$this->getListRepository()->readFilter($query), 'page' => max(1, (int) $query->get('page')), 'search' => (string) $query->get('search')];
 
         if (!$query->get('orderNew')) {
             $filter['order'] = $this->getFilter()['order'];
@@ -43,6 +43,7 @@ trait ListFilterTrait
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
      */
     abstract private function keepPageInRange(array $filter): array;

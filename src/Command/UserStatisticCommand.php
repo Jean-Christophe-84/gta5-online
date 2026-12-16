@@ -4,7 +4,6 @@ namespace App\Command;
 
 use App\Entity\User;
 use App\Entity\UserStatistic;
-use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -18,7 +17,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class UserStatisticCommand extends Command
 {
-    const int MINUTES_PER_DAY = 1440;
+    public const int MINUTES_PER_DAY = 1440;
 
     public function __construct(private readonly EntityManagerInterface $entityManager)
     {
@@ -26,31 +25,31 @@ class UserStatisticCommand extends Command
     }
 
     /**
-     * À lancer au début de chaque heure : enregistre l'heure qui vient de s'écouler, puis le jour, le mois et l'année quand ils se terminent
+     * À lancer au début de chaque heure : enregistre l'heure qui vient de s'écouler, puis le jour, le mois et l'année quand ils se terminent.
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $output->writeln(["Update user statistics..."]);
+        $output->writeln(['Update user statistics...']);
 
-        $period = new DateTime('- 1 hour');
+        $period = new \DateTime('- 1 hour');
 
         $this->saveStatistic($period->format('Y'), $period->format('m'), $period->format('d'), $period->format('H'), 60);
 
-        if ($period->format('H') === '23') { // Dernière heure de la journée
+        if ('23' === $period->format('H')) { // Dernière heure de la journée
             $this->saveStatistic($period->format('Y'), $period->format('m'), $period->format('d'), null, self::MINUTES_PER_DAY);
 
             if ($period->format('d') === $period->format('t')) { // Dernier jour du mois
-                $this->saveStatistic($period->format('Y'), $period->format('m'), null, null, (int)$period->format('t') * self::MINUTES_PER_DAY);
+                $this->saveStatistic($period->format('Y'), $period->format('m'), null, null, (int) $period->format('t') * self::MINUTES_PER_DAY);
 
-                if ($period->format('m') === '12') { // Dernier mois de l'année
-                    $this->saveStatistic($period->format('Y'), null, null, null, (365 + (int)$period->format('L')) * self::MINUTES_PER_DAY);
+                if ('12' === $period->format('m')) { // Dernier mois de l'année
+                    $this->saveStatistic($period->format('Y'), null, null, null, (365 + (int) $period->format('L')) * self::MINUTES_PER_DAY);
                 }
             }
         }
 
         $this->entityManager->flush();
 
-        $output->writeln(["Update user statistics finished"]);
+        $output->writeln(['Update user statistics finished']);
 
         return Command::SUCCESS;
     }

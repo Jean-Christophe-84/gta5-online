@@ -66,12 +66,12 @@ class BackupTest extends AppWebTestCase
      */
     public function testLoginLogDoesNotBackUpTheDatabase(): void
     {
-        static::getContainer()->get(BackupListener::class)->ignore(fn() => $this->connection->executeStatement('DELETE FROM login_error'));
+        static::getContainer()->get(BackupListener::class)->ignore(fn () => $this->connection->executeStatement('DELETE FROM login_error'));
         $this->clearBackups();
 
         $this->submitLogin('inconnu@example.com', 'mauvaismotdepasse');
 
-        $this->assertSame(1, (int)$this->fetchOne('SELECT COUNT(*) FROM login_error'));
+        $this->assertSame(1, (int) $this->fetchOne('SELECT COUNT(*) FROM login_error'));
         $this->assertFileDoesNotExist($this->getHelper()->getLatestPath());
     }
 
@@ -84,7 +84,7 @@ class BackupTest extends AppWebTestCase
         $this->clearBackups();
 
         static::getContainer()->get(AfterResponse::class)->add(
-            fn() => $this->connection->executeStatement('INSERT INTO backup_write (id) VALUES (?)', [1])
+            fn () => $this->connection->executeStatement('INSERT INTO backup_write (id) VALUES (?)', [1])
         );
         $this->terminate();
 
@@ -116,7 +116,7 @@ class BackupTest extends AppWebTestCase
         $this->clearBackups();
 
         static::getContainer()->get(BackupListener::class)->ignore(
-            fn() => $this->connection->executeStatement('INSERT INTO backup_ignored (id) VALUES (?)', [1])
+            fn () => $this->connection->executeStatement('INSERT INTO backup_ignored (id) VALUES (?)', [1])
         );
         $this->terminate();
 
@@ -152,7 +152,7 @@ class BackupTest extends AppWebTestCase
 
         $tester->execute([]);
         $tester->assertCommandIsSuccessful();
-        $this->assertStringContainsString('Sauvegarde ajoutée : ' . $this->getHelper()->getHistory()[0], $tester->getDisplay());
+        $this->assertStringContainsString('Sauvegarde ajoutée : '.$this->getHelper()->getHistory()[0], $tester->getDisplay());
 
         $tester->execute([]);
         $tester->assertCommandIsSuccessful();

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Twig;
 
 use App\Helper\WeaponHelper;
-use Exception;
 use Twig\Attribute\AsTwigFilter;
 
 class WeaponExtension
@@ -21,7 +20,7 @@ class WeaponExtension
     }
 
     /**
-     * @throws Exception
+     * @throws \Exception
      */
     #[AsTwigFilter(name: 'nameAndAverageWeapon')]
     public function getNameAndAverageWeapon(int $weaponId): string

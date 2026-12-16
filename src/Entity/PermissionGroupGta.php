@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'permission_group_gta')]
 class PermissionGroupGta
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'permissionGroups')]
@@ -21,8 +22,6 @@ class PermissionGroupGta
 
     #[ORM\Column(nullable: false, options: ['default' => false])]
     private bool $active = false;
-
-    use InfoUpdateTrait;
 
     public function getGroupGta(): ?GroupGta
     {

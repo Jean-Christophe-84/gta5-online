@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'weapon_user')]
 class WeaponUser
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'weaponUsers')]
@@ -21,8 +22,6 @@ class WeaponUser
 
     #[ORM\Column(nullable: false, options: ['default' => false])]
     private bool $owned = false;
-
-    use InfoUpdateTrait;
 
     public function getUser(): ?User
     {

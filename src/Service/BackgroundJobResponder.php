@@ -16,8 +16,8 @@ readonly class BackgroundJobResponder
     private const int LOG_LINES = 30;
 
     public function __construct(
-        private BackgroundCommand       $backgroundCommand, private ConfigurationHelper $configurationHelper,
-        private ConfigurationRepository $configurationRepository, private Security $security
+        private BackgroundCommand $backgroundCommand, private ConfigurationHelper $configurationHelper,
+        private ConfigurationRepository $configurationRepository, private Security $security,
     ) {
     }
 
@@ -30,12 +30,12 @@ readonly class BackgroundJobResponder
             return $this->forbidden();
         }
 
-        $exitFile      = $this->backgroundCommand->getExitFile($backgroundJob->getName());
+        $exitFile = $this->backgroundCommand->getExitFile($backgroundJob->getName());
         $configuration = $this->configurationRepository->get();
-        $running       = $this->backgroundCommand->isRunning($backgroundJob->getName());
+        $running = $this->backgroundCommand->isRunning($backgroundJob->getName());
 
         if (!$running && file_exists($exitFile)) {
-            $exitCode = (int)trim((string)file_get_contents($exitFile));
+            $exitCode = (int) trim((string) file_get_contents($exitFile));
 
             new Filesystem()->remove($exitFile);
 
@@ -43,15 +43,15 @@ readonly class BackgroundJobResponder
 
             $this->configurationRepository->save($configuration);
 
-            if ($exitCode !== 0) {
+            if (0 !== $exitCode) {
                 return $this->getProgress(
                     $backgroundJob,
                     [
-                        'error'    => $this->getLastLogLines($this->backgroundCommand->getLogFile($backgroundJob->getName())),
+                        'error' => $this->getLastLogLines($this->backgroundCommand->getLogFile($backgroundJob->getName())),
                         'exitCode' => $exitCode,
-                        'message'  => $this->translate('command_finished_with_error', $backgroundJob),
-                        'running'  => false,
-                        'success'  => false
+                        'message' => $this->translate('command_finished_with_error', $backgroundJob),
+                        'running' => false,
+                        'success' => false,
                     ]
                 );
             }
@@ -128,7 +128,7 @@ readonly class BackgroundJobResponder
     {
         $content = file_exists($logFile) ? file($logFile, FILE_IGNORE_NEW_LINES) : false;
 
-        return $content === false ? '' : implode("\n", array_slice($content, -self::LOG_LINES));
+        return false === $content ? '' : implode("\n", array_slice($content, -self::LOG_LINES));
     }
 
     private function getMessage(string $message, BackgroundJob $backgroundJob, bool $success): JsonResponse
@@ -153,7 +153,7 @@ readonly class BackgroundJobResponder
      */
     private function isGranted(array $permissions): bool
     {
-        return array_all($permissions, fn(string $permission): bool => $this->security->isGranted($permission));
+        return array_all($permissions, fn (string $permission): bool => $this->security->isGranted($permission));
     }
 
     private function setPercentage(BackgroundJob $backgroundJob, int $percentage): void

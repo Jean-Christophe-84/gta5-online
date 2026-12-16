@@ -11,7 +11,7 @@ class Kernel extends BaseKernel
 {
     use MicroKernelTrait;
 
-    const string TIMEZONE = 'Europe/Paris';
+    public const string TIMEZONE = 'Europe/Paris';
 
     public function boot(): void
     {

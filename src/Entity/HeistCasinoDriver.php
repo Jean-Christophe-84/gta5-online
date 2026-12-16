@@ -46,7 +46,7 @@ class HeistCasinoDriver
     public function __construct()
     {
         $this->heistCasinoDriverVehicles = new ArrayCollection();
-        $this->heistCasinos              = new ArrayCollection();
+        $this->heistCasinos = new ArrayCollection();
     }
 
     public function getName(): ?string

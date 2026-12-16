@@ -8,15 +8,15 @@ use Symfony\Component\Routing\RouterInterface;
 
 class RouteTest extends AppWebTestCase
 {
-    const string EXCLUDED_POST_ROUTES = '/^(delete_account_user|launch_command_.+|logout|stop_command_.+|switch_locale)$/';
+    public const string EXCLUDED_POST_ROUTES = '/^(delete_account_user|launch_command_.+|logout|stop_command_.+|switch_locale)$/';
 
-    const string INLINE_HANDLER = '/<[^>]*\\son[a-z]+=\\\\?["\']/i';
+    public const string INLINE_HANDLER = '/<[^>]*\\son[a-z]+=\\\\?["\']/i';
 
-    const string INLINE_SCRIPT = '/<script(?![^>]*\\b(?:src=|type=\\\\?"application\\/json))[^>]*>/i';
+    public const string INLINE_SCRIPT = '/<script(?![^>]*\\b(?:src=|type=\\\\?"application\\/json))[^>]*>/i';
 
-    const string MASKED_EXCEPTION = '/(à la ligne|at line) \d+ (du fichier|of file)/';
+    public const string MASKED_EXCEPTION = '/(à la ligne|at line) \d+ (du fichier|of file)/';
 
-    const string PUBLIC_ROUTES = '/^(check_reset_password_user|check_verify_mail_user|forgot_password_user|legal_mentions|login|register_user|resend_verify_mail_user|reset_password_user|switch_locale|verify_mail_user)$/';
+    public const string PUBLIC_ROUTES = '/^(check_reset_password_user|check_verify_mail_user|forgot_password_user|legal_mentions|login|register_user|resend_verify_mail_user|reset_password_user|switch_locale|verify_mail_user)$/';
 
     /**
      * @return iterable<string, list<mixed>>
@@ -74,9 +74,9 @@ class RouteTest extends AppWebTestCase
 
         if (str_starts_with($name, 'get_')) {
             foreach (['', '&delete=1'] as $delete) {
-                $this->client->request('GET', $this->generateUrl($name) . '?' . $this->getIdParameter($name) . $delete);
+                $this->client->request('GET', $this->generateUrl($name).'?'.$this->getIdParameter($name).$delete);
 
-                $this->assertNoServerError($name . ' (id' . $delete . ')');
+                $this->assertNoServerError($name.' (id'.$delete.')');
             }
         }
     }
@@ -105,7 +105,7 @@ class RouteTest extends AppWebTestCase
         $this->assertNoServerError($name);
 
         if (!preg_match(self::PUBLIC_ROUTES, $name) && !$postOnly) {
-            $this->assertResponseRedirects('/login', null, $name . ' doit être réservée aux utilisateurs connectés');
+            $this->assertResponseRedirects('/login', null, $name.' doit être réservée aux utilisateurs connectés');
         }
     }
 
@@ -113,38 +113,38 @@ class RouteTest extends AppWebTestCase
     {
         $this->client->request('GET', $this->generateUrl($name));
 
-        $this->assertResponseStatusCodeSame(405, $name . ' ne doit accepter que le POST');
+        $this->assertResponseStatusCodeSame(405, $name.' ne doit accepter que le POST');
     }
 
     private function assertNoServerError(string $name): void
     {
         $response = $this->client->getResponse();
-        $content  = (string)$response->getContent();
-        $json     = json_decode($content, true);
+        $content = (string) $response->getContent();
+        $json = json_decode($content, true);
 
         if (is_array($json)) {
             $content = json_encode($json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         }
 
-        $this->assertLessThan(500, $response->getStatusCode(), $name . ' : ' . mb_substr(strip_tags($content), 0, 500));
+        $this->assertLessThan(500, $response->getStatusCode(), $name.' : '.mb_substr(strip_tags($content), 0, 500));
 
         if ($response->getStatusCode() >= 400) {
             return;
         }
 
-        $this->assertDoesNotMatchRegularExpression(self::MASKED_EXCEPTION, $content, $name . ' : exception masquée : ' . mb_substr($content, 0, 500));
-        $this->assertSame(0, preg_match(self::INLINE_HANDLER, $content, $matches), $name . ' : gestionnaire en ligne ' . ($matches[0] ?? ''));
-        $this->assertDoesNotMatchRegularExpression(self::INLINE_SCRIPT, $content, $name . ' : script en ligne ' . ($matches[0] ?? ''));
+        $this->assertDoesNotMatchRegularExpression(self::MASKED_EXCEPTION, $content, $name.' : exception masquée : '.mb_substr($content, 0, 500));
+        $this->assertSame(0, preg_match(self::INLINE_HANDLER, $content, $matches), $name.' : gestionnaire en ligne '.($matches[0] ?? ''));
+        $this->assertDoesNotMatchRegularExpression(self::INLINE_SCRIPT, $content, $name.' : script en ligne '.($matches[0] ?? ''));
     }
 
     private function generateUrl(string $name): string
     {
         /** @var RouterInterface $router */
-        $router     = static::getContainer()->get('router');
+        $router = static::getContainer()->get('router');
         $parameters = [];
 
         foreach ($router->getRouteCollection()->get($name)->compile()->getPathVariables() as $variable) {
-            $parameters[$variable] = $variable === 'userId' ? self::USER_ID : str_repeat('0', 64);
+            $parameters[$variable] = 'userId' === $variable ? self::USER_ID : str_repeat('0', 64);
         }
 
         return $router->generate($name, $parameters);
@@ -156,8 +156,8 @@ class RouteTest extends AppWebTestCase
     private function getIdParameter(string $name): string
     {
         $subject = str_replace('-', '_', substr($name, 4));
-        $table   = $subject;
+        $table = $subject;
 
-        return lcfirst(str_replace('_', '', ucwords($subject, '_'))) . 'Id=' . (int)$this->fetchOne('SELECT MIN(id) FROM `' . $table . '`');
+        return lcfirst(str_replace('_', '', ucwords($subject, '_'))).'Id='.(int) $this->fetchOne('SELECT MIN(id) FROM `'.$table.'`');
     }
 }

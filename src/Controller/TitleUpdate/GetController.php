@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/title-update/get', name: 'get_title-update')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getTitleUpdate(
-        ReferenceListResponder $referenceListResponder, Request $request, TitleUpdateHelper $titleUpdateHelper
+        ReferenceListResponder $referenceListResponder, Request $request, TitleUpdateHelper $titleUpdateHelper,
     ): JsonResponse {
         return $referenceListResponder->get(
             $titleUpdateHelper,
             [
-                'add'    => TitleUpdate::PERMISSION_TITLE_UPDATE_ADD,
+                'add' => TitleUpdate::PERMISSION_TITLE_UPDATE_ADD,
                 'delete' => TitleUpdate::PERMISSION_TITLE_UPDATE_DELETE,
-                'edit'   => TitleUpdate::PERMISSION_TITLE_UPDATE_EDIT
+                'edit' => TitleUpdate::PERMISSION_TITLE_UPDATE_EDIT,
             ],
             $request
         );

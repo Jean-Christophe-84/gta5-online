@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'property_type_storage_location')]
 class PropertyTypeStorageLocation
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyTypeStorageLocations')]
@@ -20,8 +21,6 @@ class PropertyTypeStorageLocation
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyTypeStorageLocations')]
     private StorageLocation $storageLocation;
-
-    use InfoUpdateTrait;
 
     public function getPropertyType(): ?PropertyType
     {

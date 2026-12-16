@@ -27,7 +27,6 @@ use App\Service\ErrorResponder;
 use App\Service\LinkSynchronizer;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -45,9 +44,9 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        LinkSynchronizer    $linkSynchronizer, Request $request, VehicleHelper $vehicleHelper
+        LinkSynchronizer $linkSynchronizer, Request $request, VehicleHelper $vehicleHelper,
     ): Response {
-        $type = $request->request->get('vehicleId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('vehicleId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage(
             $request, ['name' => 'please_enter_the_name', 'titleUpdateId' => 'please_enter_the_title_update']
@@ -90,7 +89,7 @@ class FormController extends AbstractController
                 $titleUpdate = null;
             }
 
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(Vehicle::PERMISSION_VEHICLE_EDIT)) {
                     return new JsonResponse(
                         ['message' => ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')), 'success' => false]
@@ -109,7 +108,7 @@ class FormController extends AbstractController
             }
 
             /** @var User $user */
-            $user          = $this->getUser();
+            $user = $this->getUser();
             $vehicleLocale = $entityManager->getRepository(VehicleLocale::class)->findOneBy(['vehicle' => $vehicle, 'locale' => $user->getLocale()]);
 
             if (trim($request->request->get('comment')) || trim($request->request->get('unlockVehicle'))) {
@@ -138,7 +137,7 @@ class FormController extends AbstractController
             }
 
             $vehicleUser->setOwned($request->request->get('owned'));
-            $vehicleUser->setProperty($request->request->get('owned') !== "0" ? $property : null);
+            $vehicleUser->setProperty('0' !== $request->request->get('owned') ? $property : null);
             $vehicleUser->setWantedProperty($wantedProperty);
 
             $entityManager->persist($vehicleUser);
@@ -146,77 +145,77 @@ class FormController extends AbstractController
             $vehicle->setName(trim($request->request->get('name')));
             $vehicle->setVehicleManufacturer($vehicleManufacturer);
             $vehicle->setEvolution($request->request->get('evolution'));
-            $vehicle->setPrice($request->request->get('price') ? : null);
-            $vehicle->setDiscountedPrice($request->request->get('discountedPrice') ? : null);
-            $vehicle->setDiscountedPercentage($request->request->get('discountedPercentage') ? : null);
+            $vehicle->setPrice($request->request->get('price') ?: null);
+            $vehicle->setDiscountedPrice($request->request->get('discountedPrice') ?: null);
+            $vehicle->setDiscountedPercentage($request->request->get('discountedPercentage') ?: null);
 
             if ($request->request->get('topSpeedKilometers')) {
-                $topSpeedMiles      = round((float)$request->request->get('topSpeedKilometers') / 1.609344, 2);
+                $topSpeedMiles = round((float) $request->request->get('topSpeedKilometers') / 1.609344, 2);
                 $topSpeedKilometers = $request->request->get('topSpeedKilometers');
             } else {
-                $topSpeedMiles      = null;
+                $topSpeedMiles = null;
                 $topSpeedKilometers = null;
             }
             $vehicle->setTopSpeedMiles($topSpeedMiles);
             $vehicle->setTopSpeedKilometers($topSpeedKilometers);
 
             if ($request->request->get('topSpeedKilometersMaximum')) {
-                $topSpeedMilesMaximum      = round((float)$request->request->get('topSpeedKilometersMaximum') / 1.609344, 2);
+                $topSpeedMilesMaximum = round((float) $request->request->get('topSpeedKilometersMaximum') / 1.609344, 2);
                 $topSpeedKilometersMaximum = $request->request->get('topSpeedKilometersMaximum');
             } else {
-                $topSpeedMilesMaximum      = null;
+                $topSpeedMilesMaximum = null;
                 $topSpeedKilometersMaximum = null;
             }
             $vehicle->setTopSpeedMilesMaximum($topSpeedMilesMaximum);
             $vehicle->setTopSpeedKilometersMaximum($topSpeedKilometersMaximum);
-            $vehicle->setWeight($request->request->get('weight') ? : null);
-            $vehicle->setSeats($request->request->get('seats') ? : null);
-            $vehicle->setGears($request->request->get('gears') ? : null);
+            $vehicle->setWeight($request->request->get('weight') ?: null);
+            $vehicle->setSeats($request->request->get('seats') ?: null);
+            $vehicle->setGears($request->request->get('gears') ?: null);
             $vehicle->setOptimized($request->request->get('optimized'));
             $vehicle->setVehicleDrivetrain($vehicleDrivetrain);
             $vehicle->setTitleUpdate($titleUpdate);
-            $vehicle->setSpeed($request->request->get('speed') ? : null);
-            $vehicle->setAcceleration($request->request->get('acceleration') ? : null);
-            $vehicle->setBraking($request->request->get('braking') ? : null);
-            $vehicle->setHandling($request->request->get('handling') ? : null);
+            $vehicle->setSpeed($request->request->get('speed') ?: null);
+            $vehicle->setAcceleration($request->request->get('acceleration') ?: null);
+            $vehicle->setBraking($request->request->get('braking') ?: null);
+            $vehicle->setHandling($request->request->get('handling') ?: null);
 
             if ($this->isGranted('ROLE_ADMIN')) {
-                $vehicle->setUrl(trim($request->request->get('url')) ? : null);
+                $vehicle->setUrl(trim($request->request->get('url')) ?: null);
             }
 
-            $vehicle->setRealLifeVehicle(trim($request->request->get('realLifeVehicle')) ? : null);
+            $vehicle->setRealLifeVehicle(trim($request->request->get('realLifeVehicle')) ?: null);
 
             $entityManager->persist($vehicle);
             $entityManager->flush();
 
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(VehicleVehicle::class)->findBy(['vehicleTwo' => $vehicle]), 'VehicleOne', Vehicle::class,
-                $request->request->all('vehicleOneIds'), fn(Vehicle $vehicleOne) => new VehicleVehicle()->setVehicleOne($vehicleOne)->setVehicleTwo($vehicle)
+                $request->request->all('vehicleOneIds'), fn (Vehicle $vehicleOne) => new VehicleVehicle()->setVehicleOne($vehicleOne)->setVehicleTwo($vehicle)
             );
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(VehicleVehicleClass::class)->findBy(['vehicle' => $vehicle]), 'VehicleClass', VehicleClass::class,
                 $request->request->all('vehicleClassIds'),
-                fn(VehicleClass $vehicleClass) => new VehicleVehicleClass()->setVehicle($vehicle)->setVehicleClass($vehicleClass)
+                fn (VehicleClass $vehicleClass) => new VehicleVehicleClass()->setVehicle($vehicle)->setVehicleClass($vehicleClass)
             );
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(VehicleVehicleAcquisition::class)->findBy(['vehicle' => $vehicle]), 'VehicleAcquisition',
                 VehicleAcquisition::class, $request->request->all('vehicleAcquisitionIds'),
-                fn(VehicleAcquisition $vehicleAcquisition) => new VehicleVehicleAcquisition()->setVehicle($vehicle)->setVehicleAcquisition($vehicleAcquisition)
+                fn (VehicleAcquisition $vehicleAcquisition) => new VehicleVehicleAcquisition()->setVehicle($vehicle)->setVehicleAcquisition($vehicleAcquisition)
             );
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(VehicleStorageLocation::class)->findBy(['vehicle' => $vehicle]), 'StorageLocation', StorageLocation::class,
                 $request->request->all('storageLocationIds'),
-                fn(StorageLocation $storageLocation) => new VehicleStorageLocation()->setVehicle($vehicle)->setStorageLocation($storageLocation)
+                fn (StorageLocation $storageLocation) => new VehicleStorageLocation()->setVehicle($vehicle)->setStorageLocation($storageLocation)
             );
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(VehicleDeliveryMethod::class)->findBy(['vehicle' => $vehicle]), 'DeliveryMethod', DeliveryMethod::class,
                 $request->request->all('deliveryMethodIds'),
-                fn(DeliveryMethod $deliveryMethod) => new VehicleDeliveryMethod()->setVehicle($vehicle)->setDeliveryMethod($deliveryMethod)
+                fn (DeliveryMethod $deliveryMethod) => new VehicleDeliveryMethod()->setVehicle($vehicle)->setDeliveryMethod($deliveryMethod)
             );
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(VehicleModificationLocation::class)->findBy(['vehicle' => $vehicle]), 'ModificationLocation',
                 ModificationLocation::class, $request->request->all('modificationLocationIds'),
-                fn(ModificationLocation $modificationLocation) => new VehicleModificationLocation()->setVehicle($vehicle)->setModificationLocation(
+                fn (ModificationLocation $modificationLocation) => new VehicleModificationLocation()->setVehicle($vehicle)->setModificationLocation(
                     $modificationLocation
                 )
             );
@@ -231,20 +230,20 @@ class FormController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'filter'    => $this->renderView('Vehicle/_partial/filter.html.twig', $parameters),
+                    'filter' => $this->renderView('Vehicle/_partial/filter.html.twig', $parameters),
                     'filterTwo' => $this->renderView('Vehicle/_partial/filter_two.html.twig', $parameters),
-                    'message'   => ucfirst(
+                    'message' => ucfirst(
                         $configurationHelper->getTranslateLocale(
                             'success_vehicle_form', ['name' => trim($request->request->get('name')), 'type' => $type]
                         )
                     ),
-                    'success'   => true,
-                    'summary'   => $this->renderView('_partial/summary.html.twig', ['entity' => 'vehicles', 'summary' => $parameters['summary']]),
-                    'template'  => $this->renderView('Vehicle/_partial/template.html.twig', $parameters),
-                    'vehicles'  => $parameters['vehicles']
+                    'success' => true,
+                    'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'vehicles', 'summary' => $parameters['summary']]),
+                    'template' => $this->renderView('Vehicle/_partial/template.html.twig', $parameters),
+                    'vehicles' => $parameters['vehicles'],
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_vehicle_form', ['name' => trim($request->request->get('name')), 'type' => $type]

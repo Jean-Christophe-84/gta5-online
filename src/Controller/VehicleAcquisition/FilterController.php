@@ -26,7 +26,7 @@ class FilterController extends AbstractController
     #[Route(path: '/vehicle-acquisition/filter', name: 'filter_vehicle-acquisition')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function filter(
-        ReferenceListResponder $referenceListResponder, Request $request, VehicleAcquisitionHelper $vehicleAcquisitionHelper
+        ReferenceListResponder $referenceListResponder, Request $request, VehicleAcquisitionHelper $vehicleAcquisitionHelper,
     ): JsonResponse {
         return $referenceListResponder->filter($vehicleAcquisitionHelper, VehicleAcquisition::PERMISSION_VEHICLE_ACQUISITION_VIEW, $request);
     }

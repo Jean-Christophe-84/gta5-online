@@ -9,7 +9,6 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,7 +25,7 @@ class UpdateController extends AbstractController
     #[Route(path: '/vehicle/update', name: 'update_vehicle', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function update(
-        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request, VehicleHelper $vehicleHelper
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, Request $request, VehicleHelper $vehicleHelper,
     ): Response {
         if (!$this->isGranted(Vehicle::PERMISSION_VEHICLE_OWN)) {
             return new JsonResponse(
@@ -34,7 +33,7 @@ class UpdateController extends AbstractController
             );
         }
 
-        $vehicle = $vehicleHelper->getVehicle((int)$request->request->get('vehicleId'));
+        $vehicle = $vehicleHelper->getVehicle((int) $request->request->get('vehicleId'));
 
         if (!$vehicle) {
             return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('a_technical_error_occurred')), 'success' => false]);
@@ -42,26 +41,26 @@ class UpdateController extends AbstractController
 
         try {
             $vehicleHelper->updateOwnership(
-                (int)$request->request->get('vehicleId'), (bool)$request->request->get('owned'), (int)$request->request->get('propertyId') ? : null,
-                (int)$request->request->get('wantedPropertyId') ? : null
+                (int) $request->request->get('vehicleId'), (bool) $request->request->get('owned'), (int) $request->request->get('propertyId') ?: null,
+                (int) $request->request->get('wantedPropertyId') ?: null
             );
 
             $parameters = $vehicleHelper->getParameters($vehicleHelper->getFilter());
 
             return new JsonResponse(
                 [
-                    'filter'    => $this->renderView('Vehicle/_partial/filter.html.twig', $parameters),
+                    'filter' => $this->renderView('Vehicle/_partial/filter.html.twig', $parameters),
                     'filterTwo' => $this->renderView('Vehicle/_partial/filter_two.html.twig', $parameters),
-                    'message'   => ucfirst(
+                    'message' => ucfirst(
                         $configurationHelper->getTranslateLocale('success_vehicle_list', ['name' => $vehicle['name']])
                     ),
-                    'success'   => true,
-                    'summary'   => $this->renderView('_partial/summary.html.twig', ['entity' => 'vehicles', 'summary' => $parameters['summary']]),
-                    'template'  => $this->renderView('Vehicle/_partial/template.html.twig', $parameters),
-                    'vehicles'  => $parameters['vehicles']
+                    'success' => true,
+                    'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'vehicles', 'summary' => $parameters['summary']]),
+                    'template' => $this->renderView('Vehicle/_partial/template.html.twig', $parameters),
+                    'vehicles' => $parameters['vehicles'],
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale('error_vehicle_list', ['name' => $vehicle['name']])
             );

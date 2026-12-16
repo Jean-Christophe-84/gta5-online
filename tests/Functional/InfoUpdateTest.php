@@ -18,7 +18,7 @@ class InfoUpdateTest extends AppWebTestCase
         $this->loginAs(1, 'ROLE_ADMIN');
         $this->client->request('GET', '/weapons');
 
-        $this->assertSame(0, (int)$this->fetchOne(
+        $this->assertSame(0, (int) $this->fetchOne(
             'SELECT COUNT(*) FROM weapon_user
              WHERE user_id = :userId AND (created_at IS NULL OR created_by_id <> :userId OR updated_at IS NULL OR updated_by_id <> :userId)',
             ['userId' => self::USER_ID]
@@ -51,12 +51,13 @@ class InfoUpdateTest extends AppWebTestCase
 
     /**
      * @return array{int, bool}
+     *
      * @throws DoctrineDBALException
      */
     private function getUpdatedInfo(string $query): array
     {
         $row = $this->connection->fetchAssociative($query, ['userId' => self::USER_ID]);
 
-        return [(int)$row['updated_by_id'], $row['updated_at'] !== null];
+        return [(int) $row['updated_by_id'], null !== $row['updated_at']];
     }
 }

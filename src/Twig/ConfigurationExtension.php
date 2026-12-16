@@ -4,7 +4,6 @@ namespace App\Twig;
 
 use App\Entity\Locale;
 use App\Helper\ConfigurationHelper;
-use Collator;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -20,7 +19,7 @@ class ConfigurationExtension
 {
     public function __construct(
         private readonly ConfigurationHelper $configurationHelper, private readonly EntityManagerInterface $entityManager,
-        private readonly Environment         $environment, private readonly ParameterBagInterface $parameterBag
+        private readonly Environment $environment, private readonly ParameterBagInterface $parameterBag,
     ) {
     }
 
@@ -62,12 +61,13 @@ class ConfigurationExtension
 
     /**
      * @param array<array{html: string, label: string}> $tiles
+     *
      * @return array<array{html: string, label: string}>
      */
     #[AsTwigFilter(name: 'sortTiles')]
     public function sortTiles(array $tiles): array
     {
-        $collator = new Collator($this->configurationHelper->getDefaultLocale());
+        $collator = new \Collator($this->configurationHelper->getDefaultLocale());
         usort($tiles, static fn (array $a, array $b): int => $collator->compare($a['label'], $b['label']));
 
         return $tiles;
@@ -75,6 +75,7 @@ class ConfigurationExtension
 
     /**
      * @param array<int|string, mixed> $parameters
+     *
      * @throws DoctrineDBALException
      */
     #[AsTwigFilter(name: 'translateLocale')]
@@ -107,10 +108,10 @@ class ConfigurationExtension
         $html = '';
 
         foreach ($parameters as $key => $value) {
-            $html .= ' ' . htmlspecialchars($key) . '="' . htmlspecialchars((string)$value) . '"';
+            $html .= ' '.htmlspecialchars($key).'="'.htmlspecialchars((string) $value).'"';
         }
 
-        return '<div class="cf-turnstile" data-sitekey="' . htmlspecialchars((string)$this->parameterBag->get('turnstile_site_key')) . '"' . $html . '></div>';
+        return '<div class="cf-turnstile" data-sitekey="'.htmlspecialchars((string) $this->parameterBag->get('turnstile_site_key')).'"'.$html.'></div>';
     }
 
     /**

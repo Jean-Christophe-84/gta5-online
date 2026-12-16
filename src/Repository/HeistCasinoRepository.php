@@ -22,6 +22,7 @@ class HeistCasinoRepository extends AbstractRepository
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findDrivers(): array
@@ -40,6 +41,7 @@ class HeistCasinoRepository extends AbstractRepository
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findGunmen(): array
@@ -61,36 +63,38 @@ class HeistCasinoRepository extends AbstractRepository
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findHackers(): array
     {
         return $this->getConnection()->fetchAllAssociative(
-            "
+            '
             SELECT heist_casino_hacker.id, heist_casino_hacker.name, heist_casino_hacker.percent, heist_casino_hacker.time_if_not_detected AS timeIfNotDetected,
                    heist_casino_hacker.time_if_detected AS timeIfDetected
             FROM heist_casino_hacker
             GROUP BY heist_casino_hacker.id
             ORDER BY heist_casino_hacker.percent DESC
-        "
+        '
         );
     }
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findMainLoots(int $localeId): array
     {
         return $this->getConnection()->fetchAllAssociative(
-            "
+            '
             SELECT heist_casino_main_loot.id, heist_casino_main_loot_locale.name, heist_casino_main_loot.price
             FROM heist_casino_main_loot
             LEFT JOIN heist_casino_main_loot_locale
                 ON heist_casino_main_loot_locale.heist_casino_main_loot_id = heist_casino_main_loot.id
                 AND heist_casino_main_loot_locale.locale_id = :localeId
             ORDER BY heist_casino_main_loot.price DESC
-        ",
+        ',
             ['localeId' => $localeId]
         );
     }
@@ -100,7 +104,7 @@ class HeistCasinoRepository extends AbstractRepository
      */
     public function hasCrewOrLoot(string $place, string $value): bool
     {
-        return (bool)$this->getConnection()->fetchOne('SELECT 1 FROM heist_casino_' . substr($place, 0, -3) . ' WHERE id = ?', [$value]);
+        return (bool) $this->getConnection()->fetchOne('SELECT 1 FROM heist_casino_'.substr($place, 0, -3).' WHERE id = ?', [$value]);
     }
 
     /**
@@ -109,13 +113,13 @@ class HeistCasinoRepository extends AbstractRepository
     public function reset(int $userId): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 UPDATE heist_casino
                 SET heist_casino.first_time_in_week = NULL, heist_casino.main_loot_id = NULL, heist_casino.difficulty = NULL, heist_casino.approach = NULL,
                     heist_casino.hacker_id = NULL, heist_casino.driver_id = NULL, heist_casino.gunman_id = NULL, heist_casino.updated_at = :updatedAt,
                     heist_casino.updated_by_id = :userId
                 WHERE heist_casino.user_id = :userId
-            ",
+            ',
             ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId]
         );
     }
@@ -126,11 +130,11 @@ class HeistCasinoRepository extends AbstractRepository
     public function updateChoice(int $userId, string $place, ?string $value): void
     {
         $this->getConnection()->executeStatement(
-            "
+            '
                 UPDATE heist_casino
-                SET heist_casino." . $place . " = :value, heist_casino.updated_at = :updatedAt, heist_casino.updated_by_id = :userId
+                SET heist_casino.'.$place.' = :value, heist_casino.updated_at = :updatedAt, heist_casino.updated_by_id = :userId
                 WHERE heist_casino.user_id = :userId
-            ",
+            ',
             ['updatedAt' => date('Y-m-d H:i:s'), 'userId' => $userId, 'value' => $value]
         );
     }

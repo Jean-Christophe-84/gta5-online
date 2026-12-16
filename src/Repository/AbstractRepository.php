@@ -10,6 +10,7 @@ use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @template T of object
+ *
  * @extends ServiceEntityRepository<T>
  */
 abstract class AbstractRepository extends ServiceEntityRepository
@@ -21,6 +22,7 @@ abstract class AbstractRepository extends ServiceEntityRepository
 
     /**
      * @param list<string> $queries
+     *
      * @throws DoctrineDBALException
      */
     protected function deleteRows(array $queries, int $id): void
@@ -34,7 +36,9 @@ abstract class AbstractRepository extends ServiceEntityRepository
 
     /**
      * @param array<string, string> $queries
+     *
      * @return list<array{count: int, names: list<mixed>, type: string}>
+     *
      * @throws DoctrineDBALException
      */
     protected function fetchDeletionBlockers(array $queries, int $id, int $localeId): array

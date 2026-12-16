@@ -7,7 +7,6 @@ namespace App\Repository;
 use App\Entity\Configuration;
 use App\Service\OrderByBuilder;
 use Doctrine\Persistence\ManagerRegistry;
-use LogicException;
 
 /**
  * @extends AbstractRepository<Configuration>
@@ -23,7 +22,7 @@ class ConfigurationRepository extends AbstractRepository
 
     public function get(): Configuration
     {
-        return $this->find(self::ID) ?? throw new LogicException('La ligne de configuration ' . self::ID . ' est absente de la base.');
+        return $this->find(self::ID) ?? throw new \LogicException('La ligne de configuration '.self::ID.' est absente de la base.');
     }
 
     public function save(Configuration $configuration): void

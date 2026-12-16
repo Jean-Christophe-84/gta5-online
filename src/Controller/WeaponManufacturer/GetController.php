@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/weapon-manufacturer/get', name: 'get_weapon-manufacturer')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getWeaponManufacturer(
-        ReferenceListResponder $referenceListResponder, Request $request, WeaponManufacturerHelper $weaponManufacturerHelper
+        ReferenceListResponder $referenceListResponder, Request $request, WeaponManufacturerHelper $weaponManufacturerHelper,
     ): JsonResponse {
         return $referenceListResponder->get(
             $weaponManufacturerHelper,
             [
-                'add'    => WeaponManufacturer::PERMISSION_WEAPON_MANUFACTURER_ADD,
+                'add' => WeaponManufacturer::PERMISSION_WEAPON_MANUFACTURER_ADD,
                 'delete' => WeaponManufacturer::PERMISSION_WEAPON_MANUFACTURER_DELETE,
-                'edit'   => WeaponManufacturer::PERMISSION_WEAPON_MANUFACTURER_EDIT
+                'edit' => WeaponManufacturer::PERMISSION_WEAPON_MANUFACTURER_EDIT,
             ],
             $request
         );

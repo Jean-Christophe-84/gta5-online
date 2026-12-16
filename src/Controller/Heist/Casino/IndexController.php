@@ -8,7 +8,6 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\HeistCasinoHelper;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,15 +18,15 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class IndexController extends AbstractController
 {
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     #[Route(path: '/heist/casino', name: 'casino_heist')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function index(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, HeistCasinoHelper $heistCasinoHelper
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, HeistCasinoHelper $heistCasinoHelper,
     ): Response {
         if (!$this->isGranted(HeistCasino::PERMISSION_HEIST_CASINO_VIEW)) {
-            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
+            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')));
         }
 
         /** @var User $user */
@@ -44,14 +43,14 @@ class IndexController extends AbstractController
         return $this->render(
             'Heist/Casino/index.html.twig',
             [
-                'approaches'           => $heistCasinoHelper->getApproaches(),
-                'difficulties'         => $heistCasinoHelper->getDifficulties(),
-                'heistCasino'          => $heistCasino,
-                'heistCasinoDrivers'   => $heistCasinoHelper->getHeistCasinoDrivers(),
-                'heistCasinoHackers'   => $heistCasinoHelper->getHeistCasinoHackers(),
+                'approaches' => $heistCasinoHelper->getApproaches(),
+                'difficulties' => $heistCasinoHelper->getDifficulties(),
+                'heistCasino' => $heistCasino,
+                'heistCasinoDrivers' => $heistCasinoHelper->getHeistCasinoDrivers(),
+                'heistCasinoHackers' => $heistCasinoHelper->getHeistCasinoHackers(),
                 'heistCasinoMainLoots' => $heistCasinoHelper->getHeistCasinoMainLoots(),
-                'heistCasinoGunmen'    => $heistCasinoHelper->getHeistCasinoGunmen(),
-                'optimizeProfits'      => $heistCasinoHelper->optimizeProfits($heistCasino)
+                'heistCasinoGunmen' => $heistCasinoHelper->getHeistCasinoGunmen(),
+                'optimizeProfits' => $heistCasinoHelper->optimizeProfits($heistCasino),
             ]
         );
     }

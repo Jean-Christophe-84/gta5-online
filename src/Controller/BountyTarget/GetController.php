@@ -28,8 +28,8 @@ class GetController extends AbstractController
     #[Route(path: '/bounty-target/get', name: 'get_bounty-target')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getBountyTarget(
-        BountyTargetHelper     $bountyTargetHelper, ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder,
-        EntityManagerInterface $entityManager, Request $request
+        BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder,
+        EntityManagerInterface $entityManager, Request $request,
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
@@ -43,7 +43,7 @@ class GetController extends AbstractController
                 );
             }
 
-            $bountyTarget = $bountyTargetHelper->getBountyTarget((int)$request->query->get('bountyTargetId'));
+            $bountyTarget = $bountyTargetHelper->getBountyTarget((int) $request->query->get('bountyTargetId'));
         } else {
             if ($delete || !$this->isGranted(BountyTarget::PERMISSION_BOUNTY_TARGET_ADD)) {
                 return new JsonResponse(
@@ -60,12 +60,12 @@ class GetController extends AbstractController
                 'bountyMissionLocales' => $entityManager->getRepository(BountyMissionLocale::class)->findBy(
                     ['locale' => $user->getLocale()], ['name' => 'ASC']
                 ),
-                'bountyTarget'         => $bountyTarget
+                'bountyTarget' => $bountyTarget,
             ]
         );
 
         if ($delete) {
-            return $deletionResponder->json($template, $bountyTargetHelper->getDeletion((int)$request->query->get('bountyTargetId')));
+            return $deletionResponder->json($template, $bountyTargetHelper->getDeletion((int) $request->query->get('bountyTargetId')));
         }
 
         return new JsonResponse(['success' => true, 'template' => $template]);

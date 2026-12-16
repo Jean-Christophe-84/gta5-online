@@ -9,7 +9,6 @@ use App\Helper\HeistKortzCenterHelper;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,17 +20,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class FormSecondaryLootController extends AbstractController
 {
     private const array TYPES = [
-        'active', 'buyer_request', 'heist_kortz_center_secondary_loot_name_id', 'price'
+        'active', 'buyer_request', 'heist_kortz_center_secondary_loot_name_id', 'price',
     ];
 
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     #[Route(path: '/heist/kortz-center/form-secondary-loot', name: 'form_secondary_loot_kortz_center_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function formSecondaryLoot(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistKortzCenterHelper $heistKortzCenterHelper, Request $request
+        HeistKortzCenterHelper $heistKortzCenterHelper, Request $request,
     ): JsonResponse {
         if (!$this->isGranted(HeistKortzCenter::PERMISSION_HEIST_KORTZ_CENTER_EDIT)) {
             return new JsonResponse(
@@ -46,46 +45,46 @@ class FormSecondaryLootController extends AbstractController
             $type = $request->request->get('type');
 
             if (!in_array($type, self::TYPES, true)) {
-                throw new BadRequestHttpException('Unknown type "' . $type . '"');
+                throw new BadRequestHttpException('Unknown type "'.$type.'"');
             }
 
-            if ($type === 'active' || $type === 'buyer_request') {
+            if ('active' === $type || 'buyer_request' === $type) {
                 $value = $request->request->get('value');
             } else {
-                $value = $request->request->get('value') ? : null;
+                $value = $request->request->get('value') ?: null;
             }
 
-            if (!$heistKortzCenterHelper->isValidSecondaryLootValue($type, $value, (int)$request->request->get('id'))) {
-                throw new BadRequestHttpException('Invalid value "' . $value . '" for "' . $type . '"');
+            if (!$heistKortzCenterHelper->isValidSecondaryLootValue($type, $value, (int) $request->request->get('id'))) {
+                throw new BadRequestHttpException('Invalid value "'.$value.'" for "'.$type.'"');
             }
 
-            $heistKortzCenterHelper->updateSecondaryLoot((int)$request->request->get('id'), $type, $value);
+            $heistKortzCenterHelper->updateSecondaryLoot((int) $request->request->get('id'), $type, $value);
 
             $heistKortzCenter = $entityManager->getRepository(HeistKortzCenter::class)->findOneBy(['user' => $user]);
 
             return new JsonResponse(
                 [
-                    'message'  => ucfirst($configurationHelper->getTranslateLocale('success_heist', ['heist' => 'kortz_center', 'type' => 'update'])),
-                    'success'  => true,
+                    'message' => ucfirst($configurationHelper->getTranslateLocale('success_heist', ['heist' => 'kortz_center', 'type' => 'update'])),
+                    'success' => true,
                     'template' => $this->renderView(
                         'Heist/KortzCenter/_partial/loots.html.twig',
                         [
-                            'difficulties'                   => $heistKortzCenterHelper->getDifficulties(),
-                            'heistKortzCenter'               => $heistKortzCenter,
-                            'heistKortzCenterMainLoots'      => $heistKortzCenterHelper->getHeistKortzCenterMainLoots(),
+                            'difficulties' => $heistKortzCenterHelper->getDifficulties(),
+                            'heistKortzCenter' => $heistKortzCenter,
+                            'heistKortzCenterMainLoots' => $heistKortzCenterHelper->getHeistKortzCenterMainLoots(),
                             'heistKortzCenterSecondaryLoots' => $heistKortzCenterHelper->getHeistKortzCenterSecondaryLoots($user->id),
-                            'materials'                      => $heistKortzCenterHelper->getMaterials(),
-                            'optimizeProfitsForOnePlayer'    => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 1),
-                            'optimizeProfitsForTwoPlayers'   => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 2),
+                            'materials' => $heistKortzCenterHelper->getMaterials(),
+                            'optimizeProfitsForOnePlayer' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 1),
+                            'optimizeProfitsForTwoPlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 2),
                             'optimizeProfitsForThreePlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 3),
-                            'optimizeProfitsForFourPlayers'  => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 4),
-                            'vehicles'                       => $heistKortzCenterHelper->getVehicles(),
-                            'weapons'                        => $heistKortzCenterHelper->getWeapons()
+                            'optimizeProfitsForFourPlayers' => $heistKortzCenterHelper->optimizeProfits($heistKortzCenter, 4),
+                            'vehicles' => $heistKortzCenterHelper->getVehicles(),
+                            'weapons' => $heistKortzCenterHelper->getWeapons(),
                         ]
-                    )
+                    ),
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst($configurationHelper->getTranslateLocale('error_heist', ['heist' => 'kortz_center', 'type' => 'update']));
 
             return $errorResponder->json($exception, $message);

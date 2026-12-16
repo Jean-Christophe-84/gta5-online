@@ -26,7 +26,7 @@ class FilterController extends AbstractController
     #[Route(path: '/property-acquisition/filter', name: 'filter_property-acquisition')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function filter(
-        ReferenceListResponder $referenceListResponder, Request $request, PropertyAcquisitionHelper $propertyAcquisitionHelper
+        ReferenceListResponder $referenceListResponder, Request $request, PropertyAcquisitionHelper $propertyAcquisitionHelper,
     ): JsonResponse {
         return $referenceListResponder->filter($propertyAcquisitionHelper, PropertyAcquisition::PERMISSION_PROPERTY_ACQUISITION_VIEW, $request);
     }

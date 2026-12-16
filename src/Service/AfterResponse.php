@@ -5,7 +5,6 @@ namespace App\Service;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Throwable;
 
 #[AsEventListener(event: KernelEvents::TERMINATE)]
 class AfterResponse
@@ -27,7 +26,7 @@ class AfterResponse
         foreach ($this->tasks as $task) {
             try {
                 $task();
-            } catch (Throwable $exception) {
+            } catch (\Throwable $exception) {
                 $this->logger->error('A task executed after the response failed', ['exception' => $exception]);
             }
         }

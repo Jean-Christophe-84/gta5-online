@@ -19,8 +19,6 @@ use App\Service\LinkSynchronizer;
 use DeepL\DeepLException;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use DOMXPath;
-use Exception;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -36,21 +34,21 @@ class GetPropertiesCommand extends Command
 {
     public function __construct(
         private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
-        private readonly GtaBaseReader          $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly PropertyHelper $propertyHelper
+        private readonly GtaBaseReader $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly PropertyHelper $propertyHelper,
     ) {
         parent::__construct(AsCommand::class);
     }
 
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $configuration = $this->configurationRepository->get();
-        $urls          = $this->propertyHelper->getUrls();
-        $localesDb     = $this->entityManager->getRepository(Locale::class)->findAll();
-        $numberDatas   = count($urls);
-        $i             = 1;
+        $urls = $this->propertyHelper->getUrls();
+        $localesDb = $this->entityManager->getRepository(Locale::class)->findAll();
+        $numberDatas = count($urls);
+        $i = 1;
 
         $progressBar = new ProgressBar($output, $numberDatas);
         $progressBar->setFormat('debug');
@@ -59,12 +57,12 @@ class GetPropertiesCommand extends Command
             $this->processPropertyItem($url, $localesDb);
 
             if ($numberDatas > 0 && round(($i / $numberDatas) * 100) > 0) {
-                $configuration->setPercentage(BackgroundJob::PROPERTIES, (int)round(($i / $numberDatas) * 100));
+                $configuration->setPercentage(BackgroundJob::PROPERTIES, (int) round(($i / $numberDatas) * 100));
             }
 
             $this->configurationRepository->save($configuration);
 
-            $i++;
+            ++$i;
 
             $progressBar->advance();
         }
@@ -82,12 +80,13 @@ class GetPropertiesCommand extends Command
 
     /**
      * @param Locale[] $localesDb
-     * @throws Exception
+     *
+     * @throws \Exception
      */
     private function processPropertyItem(string $url, array $localesDb): void
     {
         $xpath = $this->gtaBaseReader->load(file_get_contents($url));
-        $name  = $this->gtaBaseReader->getName($xpath);
+        $name = $this->gtaBaseReader->getName($xpath);
 
         if (!($property = $this->entityManager->getRepository(Property::class)->findOneBy(['name' => $name])) instanceof Property) {
             $property = new Property();
@@ -105,7 +104,7 @@ class GetPropertiesCommand extends Command
 
         if (($price = $this->gtaBaseReader->getFieldInt($xpath, 'price')) !== null) {
             $property->setPrice($price);
-        } elseif ($property->id === null) {
+        } elseif (null === $property->id) {
             $property->setPrice(0);
         }
 
@@ -134,51 +133,52 @@ class GetPropertiesCommand extends Command
 
         $propertyAcquisitionNames = $this->gtaBaseReader->getFieldLinkTitles($xpath, 'purchase', 'Acquisition Method: ');
 
-        if ($propertyAcquisitionNames !== []) {
+        if ([] !== $propertyAcquisitionNames) {
             $this->linkSynchronizer->sync(
                 array_filter(
                     $this->entityManager->getRepository(PropertyPropertyAcquisition::class)->findBy(['property' => $property]),
-                    fn(PropertyPropertyAcquisition $propertyPropertyAcquisition) => !$propertyPropertyAcquisition->getPropertyAcquisition()->isPromotion()
+                    fn (PropertyPropertyAcquisition $propertyPropertyAcquisition) => !$propertyPropertyAcquisition->getPropertyAcquisition()->isPromotion()
                 ), 'PropertyAcquisition',
                 array_map(
-                    fn(string $acquisitionName) => $this->gtaBaseImporter->getLocalized(PropertyAcquisition::class, $acquisitionName, $localesDb),
+                    fn (string $acquisitionName) => $this->gtaBaseImporter->getLocalized(PropertyAcquisition::class, $acquisitionName, $localesDb),
                     $propertyAcquisitionNames
                 ),
-                fn(PropertyAcquisition $propertyAcquisition) => new PropertyPropertyAcquisition()->setProperty($property)->setPropertyAcquisition($propertyAcquisition)
+                fn (PropertyAcquisition $propertyAcquisition) => new PropertyPropertyAcquisition()->setProperty($property)->setPropertyAcquisition($propertyAcquisition)
             );
         }
 
         $this->entityManager->flush();
     }
 
-    private function getPropertyArea(DOMXPath $xpath): ?PropertyArea
+    private function getPropertyArea(\DOMXPath $xpath): ?PropertyArea
     {
         $name = $this->gtaBaseReader->getFieldValue($xpath, 'area');
 
-        return $name !== null ? $this->gtaBaseImporter->getNamed(PropertyArea::class, $name) : null;
+        return null !== $name ? $this->gtaBaseImporter->getNamed(PropertyArea::class, $name) : null;
     }
 
-    private function getPropertyLocation(DOMXPath $xpath, ?PropertyArea $propertyArea): ?PropertyLocation
+    private function getPropertyLocation(\DOMXPath $xpath, ?PropertyArea $propertyArea): ?PropertyLocation
     {
         $name = $this->gtaBaseReader->getFieldValue($xpath, 'location');
 
-        if ($name === null || !$propertyArea instanceof PropertyArea) {
+        if (null === $name || !$propertyArea instanceof PropertyArea) {
             return null;
         }
 
         return $this->gtaBaseImporter->getNamed(
-            PropertyLocation::class, $name, fn(PropertyLocation $propertyLocation) => $propertyLocation->setPropertyArea($propertyArea)
+            PropertyLocation::class, $name, fn (PropertyLocation $propertyLocation) => $propertyLocation->setPropertyArea($propertyArea)
         );
     }
 
     /**
      * @param Locale[] $localesDb
+     *
      * @throws DeepLException
      */
-    private function getPropertyType(DOMXPath $xpath, array $localesDb): ?PropertyType
+    private function getPropertyType(\DOMXPath $xpath, array $localesDb): ?PropertyType
     {
         $name = $this->gtaBaseReader->getFieldValue($xpath, 'property');
 
-        return $name !== null ? $this->gtaBaseImporter->getLocalized(PropertyType::class, $name, $localesDb) : null;
+        return null !== $name ? $this->gtaBaseImporter->getLocalized(PropertyType::class, $name, $localesDb) : null;
     }
 }

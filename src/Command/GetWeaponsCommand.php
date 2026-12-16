@@ -22,8 +22,6 @@ use App\Service\LinkSynchronizer;
 use DeepL\DeepLException;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use DOMXPath;
-use Exception;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -37,25 +35,25 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class GetWeaponsCommand extends Command
 {
-    const string CAN_BE_MODIFIED = 'Can be modified';
+    public const string CAN_BE_MODIFIED = 'Can be modified';
 
     public function __construct(
         private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
-        private readonly GtaBaseReader          $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly WeaponHelper $weaponHelper
+        private readonly GtaBaseReader $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly WeaponHelper $weaponHelper,
     ) {
         parent::__construct(AsCommand::class);
     }
 
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $configuration = $this->configurationRepository->get();
-        $urls          = $this->weaponHelper->getUrls();
-        $localesDb     = $this->entityManager->getRepository(Locale::class)->findAll();
-        $numberDatas   = count($urls);
-        $i             = 1;
+        $urls = $this->weaponHelper->getUrls();
+        $localesDb = $this->entityManager->getRepository(Locale::class)->findAll();
+        $numberDatas = count($urls);
+        $i = 1;
 
         $progressBar = new ProgressBar($output, $numberDatas);
         $progressBar->setFormat('debug');
@@ -64,12 +62,12 @@ class GetWeaponsCommand extends Command
             $this->processWeaponItem($url, $localesDb);
 
             if ($numberDatas > 0 && round(($i / $numberDatas) * 100) > 0) {
-                $configuration->setPercentage(BackgroundJob::WEAPONS, (int)round(($i / $numberDatas) * 100));
+                $configuration->setPercentage(BackgroundJob::WEAPONS, (int) round(($i / $numberDatas) * 100));
             }
 
             $this->configurationRepository->save($configuration);
 
-            $i++;
+            ++$i;
 
             $progressBar->advance();
         }
@@ -87,23 +85,24 @@ class GetWeaponsCommand extends Command
 
     /**
      * @param Locale[] $localesDb
-     * @throws Exception
+     *
+     * @throws \Exception
      */
     private function processWeaponItem(string $url, array $localesDb): void
     {
-        $xpath  = $this->gtaBaseReader->load(file_get_contents($url));
-        $name   = $this->gtaBaseReader->getName($xpath);
+        $xpath = $this->gtaBaseReader->load(file_get_contents($url));
+        $name = $this->gtaBaseReader->getName($xpath);
         $weapon = $this->getWeapons([$name])[0] ?? null;
 
         if (!$this->gtaBaseReader->isGtaOnline($xpath)) {
             if ($weapon) {
-                throw new Exception('The following weapon does not exist in GTA 5 Online: ' . $name . ' (' . $weapon->id . ')');
+                throw new \Exception('The following weapon does not exist in GTA 5 Online: '.$name.' ('.$weapon->id.')');
             }
 
             return;
         }
 
-        $weapon      ??= new Weapon();
+        $weapon ??= new Weapon();
         $howToUnlock = $this->gtaBaseReader->getFieldValue($xpath, 'how-to-unlock');
 
         $weapon->setWeaponManufacturer($this->getWeaponManufacturer($xpath));
@@ -113,7 +112,7 @@ class GetWeaponsCommand extends Command
         $weapon->setPrice($this->gtaBaseReader->getFieldInt($xpath, 'price'));
         $weapon->setDiscountedPrice($this->gtaBaseReader->getFieldInt($xpath, 'trade-price'));
         $weapon->setUnlockRank($this->gtaBaseReader->getFieldInt($xpath, 'rank'));
-        $weapon->setEvolution($howToUnlock !== null && str_contains($howToUnlock, 'variant'));
+        $weapon->setEvolution(null !== $howToUnlock && str_contains($howToUnlock, 'variant'));
         $weapon->setDamage($this->gtaBaseReader->getFieldFloat($xpath, 'damage'));
         $weapon->setFireRate($this->gtaBaseReader->getFieldFloat($xpath, 'fire-rate'));
         $weapon->setAccuracy($this->gtaBaseReader->getFieldFloat($xpath, 'accuracy'));
@@ -135,7 +134,7 @@ class GetWeaponsCommand extends Command
                 $weaponLocale->setName($name);
             }
 
-            $comment      = $this->gtaBaseImporter->translate($this->gtaBaseReader->getFieldValue($xpath, 'notes'), $localeDb);
+            $comment = $this->gtaBaseImporter->translate($this->gtaBaseReader->getFieldValue($xpath, 'notes'), $localeDb);
             $unlockWeapon = $this->gtaBaseImporter->translate($howToUnlock, $localeDb);
 
             if ($comment || $unlockWeapon) {
@@ -151,39 +150,39 @@ class GetWeaponsCommand extends Command
         $this->linkSynchronizer->sync(
             $weaponRepository->findBy(['weaponTwo' => $weapon]), 'WeaponOne',
             $this->getWeapons($this->gtaBaseReader->getRelatedNames($xpath, 'converted-from')),
-            fn(Weapon $weaponOne) => new WeaponWeapon()->setWeaponOne($weaponOne)->setWeaponTwo($weapon)
+            fn (Weapon $weaponOne) => new WeaponWeapon()->setWeaponOne($weaponOne)->setWeaponTwo($weapon)
         );
         $this->linkSynchronizer->sync(
             $weaponRepository->findBy(['weaponOne' => $weapon]), 'WeaponTwo',
             $this->getWeapons($this->gtaBaseReader->getRelatedNames($xpath, 'variant-conversion')),
-            fn(Weapon $weaponTwo) => new WeaponWeapon()->setWeaponOne($weapon)->setWeaponTwo($weaponTwo)
+            fn (Weapon $weaponTwo) => new WeaponWeapon()->setWeaponOne($weapon)->setWeaponTwo($weaponTwo)
         );
         $this->linkSynchronizer->sync(
             $this->entityManager->getRepository(WeaponCustomization::class)->findBy(['weapon' => $weapon]), 'Customization',
             $this->getCustomizations($xpath, $localesDb),
-            fn(Customization $customization) => new WeaponCustomization()->setWeapon($weapon)->setCustomization($customization)
+            fn (Customization $customization) => new WeaponCustomization()->setWeapon($weapon)->setCustomization($customization)
         );
         $this->linkSynchronizer->sync(
             array_filter(
                 $this->entityManager->getRepository(WeaponWeaponAcquisition::class)->findBy(['weapon' => $weapon]),
-                fn(WeaponWeaponAcquisition $weaponWeaponAcquisition) => !$weaponWeaponAcquisition->getWeaponAcquisition()->isPromotion()
+                fn (WeaponWeaponAcquisition $weaponWeaponAcquisition) => !$weaponWeaponAcquisition->getWeaponAcquisition()->isPromotion()
             ), 'WeaponAcquisition',
             array_map(
-                fn(string $acquisitionName) => $this->gtaBaseImporter->getLocalized(WeaponAcquisition::class, $acquisitionName, $localesDb),
+                fn (string $acquisitionName) => $this->gtaBaseImporter->getLocalized(WeaponAcquisition::class, $acquisitionName, $localesDb),
                 $this->gtaBaseReader->getFieldLinkTitles($xpath, 'purchase', 'Acquisition Method: ')
             ),
-            fn(WeaponAcquisition $weaponAcquisition) => new WeaponWeaponAcquisition()->setWeapon($weapon)->setWeaponAcquisition($weaponAcquisition)
+            fn (WeaponAcquisition $weaponAcquisition) => new WeaponWeaponAcquisition()->setWeapon($weapon)->setWeaponAcquisition($weaponAcquisition)
         );
         $this->linkSynchronizer->sync(
             $this->entityManager->getRepository(WeaponWeaponClass::class)->findBy(['weapon' => $weapon]), 'WeaponClass',
             array_map(
-                fn(string $className) => $this->gtaBaseImporter->getLocalized(
+                fn (string $className) => $this->gtaBaseImporter->getLocalized(
                     WeaponClass::class, $className, $localesDb,
-                    fn(WeaponClass $weaponClass) => $weaponClass->setPosition($this->entityManager->getRepository(WeaponClass::class)->count() + 1)
+                    fn (WeaponClass $weaponClass) => $weaponClass->setPosition($this->entityManager->getRepository(WeaponClass::class)->count() + 1)
                 ),
                 $this->gtaBaseReader->getFieldLinkTitles($xpath, 'weapon-class', 'Weapon Class: ')
             ),
-            fn(WeaponClass $weaponClass) => new WeaponWeaponClass()->setWeapon($weapon)->setWeaponClass($weaponClass)
+            fn (WeaponClass $weaponClass) => new WeaponWeaponClass()->setWeapon($weapon)->setWeaponClass($weaponClass)
         );
 
         $this->entityManager->flush();
@@ -191,32 +190,35 @@ class GetWeaponsCommand extends Command
 
     /**
      * @param Locale[] $localesDb
+     *
      * @return list<Customization>
+     *
      * @throws DeepLException
      */
-    private function getCustomizations(DOMXPath $xpath, array $localesDb): array
+    private function getCustomizations(\DOMXPath $xpath, array $localesDb): array
     {
-        if ($this->gtaBaseReader->getFieldValue($xpath, 'modifications') !== self::CAN_BE_MODIFIED) {
+        if (self::CAN_BE_MODIFIED !== $this->gtaBaseReader->getFieldValue($xpath, 'modifications')) {
             return [];
         }
 
         return [$this->gtaBaseImporter->getLocalized(Customization::class, self::CAN_BE_MODIFIED, $localesDb)];
     }
 
-    private function getWeaponManufacturer(DOMXPath $xpath): ?WeaponManufacturer
+    private function getWeaponManufacturer(\DOMXPath $xpath): ?WeaponManufacturer
     {
         $name = $this->gtaBaseReader->getFieldValue($xpath, 'manufacturer');
 
-        return $name !== null ? $this->gtaBaseImporter->getNamed(WeaponManufacturer::class, $name) : null;
+        return null !== $name ? $this->gtaBaseImporter->getNamed(WeaponManufacturer::class, $name) : null;
     }
 
     /**
      * @param list<string> $names
+     *
      * @return list<Weapon>
      */
     private function getWeapons(array $names): array
     {
-        $weapons  = [];
+        $weapons = [];
         $localeEn = $this->entityManager->getRepository(Locale::class)->findOneBy(['code' => 'en']);
 
         foreach ($names as $name) {

@@ -21,7 +21,7 @@ class JavascriptErrorTest extends BrowserTestCase
 
         $this->visit($client, $path);
 
-        $this->assertNotSame('/login', parse_url($client->getCurrentURL(), PHP_URL_PATH), $path . ' : l\'administrateur doit rester connecté');
+        $this->assertNotSame('/login', parse_url($client->getCurrentURL(), PHP_URL_PATH), $path.' : l\'administrateur doit rester connecté');
         $this->assertNoJavascriptError($client, $path);
     }
 
@@ -43,7 +43,7 @@ class JavascriptErrorTest extends BrowserTestCase
         usleep(300000);
 
         $this->assertNull($client->executeScript('return window.inlineHandlerRan ?? null;'));
-        $this->assertNotEmpty(array_filter($this->getConsoleErrors($client), fn(string $error): bool => str_contains($error, 'Content Security Policy')));
+        $this->assertNotEmpty(array_filter($this->getConsoleErrors($client), fn (string $error): bool => str_contains($error, 'Content Security Policy')));
     }
 
     /**
@@ -54,7 +54,7 @@ class JavascriptErrorTest extends BrowserTestCase
         $client = $this->getBrowserClient(false);
 
         $this->visit($client, '/login');
-        $client->executeScript("setTimeout(function () { undefinedFunctionForPanther(); }, 0);");
+        $client->executeScript('setTimeout(function () { undefinedFunctionForPanther(); }, 0);');
         usleep(300000);
 
         $this->assertNotEmpty($this->getConsoleErrors($client));

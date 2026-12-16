@@ -28,7 +28,7 @@ class ScenarioTest extends BrowserTestCase
     public function testGroupPermissionsCanAllBeUncheckedByTheModal(): void
     {
         $connection = $this->getConnection();
-        $before     = $connection->fetchAllKeyValue('SELECT permission_id, active FROM permission_group_gta WHERE group_gta_id = 4');
+        $before = $connection->fetchAllKeyValue('SELECT permission_id, active FROM permission_group_gta WHERE group_gta_id = 4');
 
         try {
             $client = $this->getBrowserClient(true, 'desktop');
@@ -41,7 +41,7 @@ class ScenarioTest extends BrowserTestCase
             $this->waitForAjax($client, 'enregistrement du groupe');
 
             $this->assertNoJavascriptError($client, 'permissions du groupe');
-            $this->assertSame(0, (int)$connection->fetchOne('SELECT COUNT(*) FROM permission_group_gta WHERE group_gta_id = 4 AND active = 1'));
+            $this->assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM permission_group_gta WHERE group_gta_id = 4 AND active = 1'));
         } finally {
             foreach ($before as $permissionId => $active) {
                 $connection->update('permission_group_gta', ['active' => $active], ['group_gta_id' => 4, 'permission_id' => $permissionId]);
@@ -70,23 +70,23 @@ class ScenarioTest extends BrowserTestCase
         $this->assertSame(
             ['difficulty' => 'hard', 'gold_main_west' => 2],
             $this->getConnection()->fetchAssociative('SELECT difficulty, gold_main_west FROM heist_cayo_perico WHERE user_id = ?', [self::USER_ID])
-            |> (fn(array $row) => ['difficulty' => $row['difficulty'], 'gold_main_west' => (int)$row['gold_main_west']])
+            |> (fn (array $row) => ['difficulty' => $row['difficulty'], 'gold_main_west' => (int) $row['gold_main_west']])
         );
 
         $this->visit($client, '/heist/kortz-center');
         $this->chooseInTomSelect($client, 'material', 'safety-suit');
         $this->waitForAjax($client, 'matériel du Kortz Center');
 
-        $secondaryLootId = (int)$client->executeScript(
+        $secondaryLootId = (int) $client->executeScript(
             "return document.querySelector('.form_secondary_loot_kortz_center_heist[data-type=\"price\"]').getAttribute('data-id');"
         );
 
-        $this->typeAndLeave($client, '.form_secondary_loot_kortz_center_heist[data-type="price"][data-id="' . $secondaryLootId . '"]', '73500');
+        $this->typeAndLeave($client, '.form_secondary_loot_kortz_center_heist[data-type="price"][data-id="'.$secondaryLootId.'"]', '73500');
         $this->waitForAjax($client, 'prix d\'un butin secondaire');
 
         $this->assertNoJavascriptError($client, 'braquage du Kortz Center');
         $this->assertSame('safety-suit', $this->getConnection()->fetchOne('SELECT material FROM heist_kortz_center WHERE user_id = ?', [self::USER_ID]));
-        $this->assertSame(73500, (int)$this->getConnection()->fetchOne(
+        $this->assertSame(73500, (int) $this->getConnection()->fetchOne(
             'SELECT heist_kortz_center_heist_kortz_center_secondary_loot.price
             FROM heist_kortz_center_heist_kortz_center_secondary_loot
             INNER JOIN heist_kortz_center_secondary_loot_name
@@ -120,26 +120,26 @@ class ScenarioTest extends BrowserTestCase
     #[DataProvider('viewportProvider')]
     public function testOwnershipIsSavedByTheCheckbox(string $viewport): void
     {
-        $weaponId = (int)$this->getConnection()->fetchOne(
+        $weaponId = (int) $this->getConnection()->fetchOne(
             'SELECT MIN(id) FROM weapon WHERE evolution = 0 AND id NOT IN (SELECT weapon_two_id FROM weapon_weapon) AND id NOT IN (SELECT weapon_one_id FROM weapon_weapon)'
         );
 
         $this->getConnection()->executeStatement('UPDATE weapon_user SET owned = 0 WHERE user_id = ? AND weapon_id = ?', [self::USER_ID, $weaponId]);
 
-        $name   = $this->getConnection()->fetchOne('SELECT name FROM weapon_locale WHERE weapon_id = ? AND locale_id = 1', [$weaponId]);
+        $name = $this->getConnection()->fetchOne('SELECT name FROM weapon_locale WHERE weapon_id = ? AND locale_id = 1', [$weaponId]);
         $client = $this->getBrowserClient(true, $viewport);
 
-        $this->visit($client, '/weapon/filter?owned=null&page=1&search=' . rawurlencode($name));
+        $this->visit($client, '/weapon/filter?owned=null&page=1&search='.rawurlencode($name));
         $this->visit($client, '/weapons');
         $client->executeScript("document.getElementById('weaponOwned_$weaponId').scrollIntoView({block: 'center'});");
-        $client->getWebDriver()->findElement(WebDriverBy::id('weaponOwned_' . $weaponId))->click();
+        $client->getWebDriver()->findElement(WebDriverBy::id('weaponOwned_'.$weaponId))->click();
         $this->waitForAjax($client, 'case possédée');
 
         $this->assertNoJavascriptError($client, 'case possédée');
-        $this->assertSame(1, (int)$this->getConnection()->fetchOne(
+        $this->assertSame(1, (int) $this->getConnection()->fetchOne(
             'SELECT owned FROM weapon_user WHERE user_id = ? AND weapon_id = ?', [self::USER_ID, $weaponId]
         ));
-        $this->assertTrue((bool)$client->executeScript("return document.getElementById('weaponOwned_$weaponId').checked;"));
+        $this->assertTrue((bool) $client->executeScript("return document.getElementById('weaponOwned_$weaponId').checked;"));
     }
 
     /**
@@ -148,10 +148,10 @@ class ScenarioTest extends BrowserTestCase
     public function testPropertyTypeStorageLocationIsSavedAndFiltered(): void
     {
         $connection = $this->getConnection();
-        $name       = 'Type Panther';
+        $name = 'Type Panther';
 
         $connection->insert('storage_location', ['property_required' => 0]);
-        $storageLocationId = (int)$connection->lastInsertId();
+        $storageLocationId = (int) $connection->lastInsertId();
 
         foreach ([1, 2] as $localeId) {
             $connection->insert('storage_location_locale', ['locale_id' => $localeId, 'name' => 'Garage Panther', 'storage_location_id' => $storageLocationId]);
@@ -164,11 +164,11 @@ class ScenarioTest extends BrowserTestCase
             $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#addPropertyType button'))->click();
             $this->waitForAjax($client, 'modale d\'ajout');
             $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#propertyTypeModal input[name="name"]'))->sendKeys($name);
-            $this->chooseInTomSelect($client, 'storageLocationIds', (string)$storageLocationId);
+            $this->chooseInTomSelect($client, 'storageLocationIds', (string) $storageLocationId);
             $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#propertyTypeModal [data-reference-submit]'))->click();
             $this->waitForAjax($client, 'ajout du type');
 
-            $propertyTypeId = (int)$connection->fetchOne('SELECT property_type_id FROM property_type_locale WHERE name = ?', [$name]);
+            $propertyTypeId = (int) $connection->fetchOne('SELECT property_type_id FROM property_type_locale WHERE name = ?', [$name]);
 
             $this->assertGreaterThan(0, $propertyTypeId);
             $this->assertSame(
@@ -176,12 +176,12 @@ class ScenarioTest extends BrowserTestCase
                 array_map(intval(...), $connection->fetchFirstColumn('SELECT storage_location_id FROM property_type_storage_location WHERE property_type_id = ?', [$propertyTypeId]))
             );
 
-            $this->chooseInTomSelect($client, 'filterStorageLocationIds', (string)$storageLocationId);
+            $this->chooseInTomSelect($client, 'filterStorageLocationIds', (string) $storageLocationId);
             $this->waitForAjax($client, 'filtre par lieu de stockage');
 
             $this->assertNoJavascriptError($client, 'types de propriétés');
-            $this->assertSame(1, (int)$client->executeScript("return document.querySelectorAll('[id^=\"formPropertyType_\"]').length;"));
-            $this->assertTrue((bool)$client->executeScript("return document.getElementById('formPropertyType_" . $propertyTypeId . "') !== null;"));
+            $this->assertSame(1, (int) $client->executeScript("return document.querySelectorAll('[id^=\"formPropertyType_\"]').length;"));
+            $this->assertTrue((bool) $client->executeScript("return document.getElementById('formPropertyType_".$propertyTypeId."') !== null;"));
         } finally {
             $connection->executeStatement(
                 'DELETE property_type_storage_location FROM property_type_storage_location WHERE storage_location_id = ?', [$storageLocationId]
@@ -198,7 +198,7 @@ class ScenarioTest extends BrowserTestCase
     #[DataProvider('viewportProvider')]
     public function testReferenceIsAddedByTheModal(string $viewport): void
     {
-        $name = 'Personnalisation Panther ' . $viewport;
+        $name = 'Personnalisation Panther '.$viewport;
 
         $this->getConnection()->executeStatement('DELETE FROM customization_locale WHERE name = ?', [$name]);
 
@@ -213,9 +213,9 @@ class ScenarioTest extends BrowserTestCase
         $this->waitForAjax($client, 'enregistrement');
 
         $this->assertNoJavascriptError($client, 'ajout d\'une personnalisation');
-        $this->assertTrue((bool)$client->executeScript("return document.getElementById('alert-success').classList.contains('show');"));
-        $this->assertFalse((bool)$client->executeScript("return document.getElementById('customizationModal').classList.contains('is-open');"));
-        $this->assertSame(1, (int)$this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization_locale WHERE name = ?', [$name]));
+        $this->assertTrue((bool) $client->executeScript("return document.getElementById('alert-success').classList.contains('show');"));
+        $this->assertFalse((bool) $client->executeScript("return document.getElementById('customizationModal').classList.contains('is-open');"));
+        $this->assertSame(1, (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization_locale WHERE name = ?', [$name]));
     }
 
     /**
@@ -223,7 +223,7 @@ class ScenarioTest extends BrowserTestCase
      */
     public function testReferenceIsAddedEditedAndDeletedWithItsCheckbox(): void
     {
-        $name    = 'Classe Panther';
+        $name = 'Classe Panther';
         $renamed = 'Classe Panther modifiée';
 
         $this->deleteReferenceByName('vehicle_class', $name);
@@ -239,12 +239,12 @@ class ScenarioTest extends BrowserTestCase
         $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal [data-reference-submit]'))->click();
         $this->waitForAjax($client, 'ajout');
 
-        $id = (int)$this->getConnection()->fetchOne('SELECT vehicle_class_id FROM vehicle_class_locale WHERE name = ?', [$name]);
+        $id = (int) $this->getConnection()->fetchOne('SELECT vehicle_class_id FROM vehicle_class_locale WHERE name = ?', [$name]);
 
         $this->assertGreaterThan(0, $id);
-        $this->assertSame(1, (int)$this->getConnection()->fetchOne('SELECT bicycle FROM vehicle_class WHERE id = ?', [$id]));
+        $this->assertSame(1, (int) $this->getConnection()->fetchOne('SELECT bicycle FROM vehicle_class WHERE id = ?', [$id]));
 
-        $client->executeScript("document.getElementById('formVehicleClass_" . $id . "').click();");
+        $client->executeScript("document.getElementById('formVehicleClass_".$id."').click();");
         $this->waitForAjax($client, 'modale d\'édition');
         $this->assertStringContainsString($name, $client->executeScript("return document.getElementById('vehicleClassModalTitle').textContent;"));
 
@@ -255,16 +255,16 @@ class ScenarioTest extends BrowserTestCase
         $this->waitForAjax($client, 'modification');
 
         $this->assertSame($renamed, $this->getConnection()->fetchOne('SELECT name FROM vehicle_class_locale WHERE vehicle_class_id = ? AND locale_id = 1', [$id]));
-        $this->assertSame(1, (int)$this->getConnection()->fetchOne('SELECT bicycle FROM vehicle_class WHERE id = ?', [$id]));
+        $this->assertSame(1, (int) $this->getConnection()->fetchOne('SELECT bicycle FROM vehicle_class WHERE id = ?', [$id]));
 
-        $client->executeScript("document.getElementById('deleteVehicleClass_" . $id . "').click();");
+        $client->executeScript("document.getElementById('deleteVehicleClass_".$id."').click();");
         $this->waitForAjax($client, 'modale de suppression');
         $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#vehicleClassModal [data-reference-delete]'))->click();
         $this->waitForAjax($client, 'suppression');
 
         $this->assertNoJavascriptError($client, 'classe de véhicule');
         $this->assertFalse($this->getConnection()->fetchOne('SELECT 1 FROM vehicle_class WHERE id = ?', [$id]));
-        $this->assertFalse((bool)$client->executeScript("return document.getElementById('vehicleClassModal').classList.contains('is-open');"));
+        $this->assertFalse((bool) $client->executeScript("return document.getElementById('vehicleClassModal').classList.contains('is-open');"));
     }
 
     /**
@@ -273,7 +273,7 @@ class ScenarioTest extends BrowserTestCase
     #[DataProvider('viewportProvider')]
     public function testReferenceWithoutNameShowsTheError(string $viewport): void
     {
-        $count  = (int)$this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization');
+        $count = (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization');
         $client = $this->getBrowserClient(true, $viewport);
 
         $this->visit($client, '/customizations');
@@ -282,9 +282,9 @@ class ScenarioTest extends BrowserTestCase
         $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal .modal-footer .btn-success'))->click();
         $this->waitForAjax($client, 'enregistrement refusé');
 
-        $this->assertTrue((bool)$client->executeScript("return document.querySelector('#customizationModal #error_name').classList.contains('show');"));
-        $this->assertTrue((bool)$client->executeScript("return document.getElementById('customizationModal').classList.contains('is-open');"));
-        $this->assertSame($count, (int)$this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization'));
+        $this->assertTrue((bool) $client->executeScript("return document.querySelector('#customizationModal #error_name').classList.contains('show');"));
+        $this->assertTrue((bool) $client->executeScript("return document.getElementById('customizationModal').classList.contains('is-open');"));
+        $this->assertSame($count, (int) $this->getConnection()->fetchOne('SELECT COUNT(*) FROM customization'));
 
         $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#customizationModal .modal-footer [data-modal-close]'))->click();
     }
@@ -294,27 +294,27 @@ class ScenarioTest extends BrowserTestCase
      */
     private function deleteReferenceByName(string $table, string $name): void
     {
-        foreach ($this->getConnection()->fetchFirstColumn('SELECT ' . $table . '_id FROM ' . $table . '_locale WHERE name = ?', [$name]) as $id) {
-            $this->getConnection()->delete($table . '_locale', [$table . '_id' => $id]);
+        foreach ($this->getConnection()->fetchFirstColumn('SELECT '.$table.'_id FROM '.$table.'_locale WHERE name = ?', [$name]) as $id) {
+            $this->getConnection()->delete($table.'_locale', [$table.'_id' => $id]);
             $this->getConnection()->delete($table, ['id' => $id]);
         }
     }
 
     private function typeAndLeave(Client $client, string $selector, string $value): void
     {
-        $client->executeScript("document.querySelector(" . json_encode($selector) . ").scrollIntoView({block: 'center'});");
+        $client->executeScript('document.querySelector('.json_encode($selector).").scrollIntoView({block: 'center'});");
 
         $input = $client->getWebDriver()->findElement(WebDriverBy::cssSelector($selector));
         $input->clear();
-        $input->sendKeys($value . WebDriverKeys::TAB);
+        $input->sendKeys($value.WebDriverKeys::TAB);
     }
 
     private function chooseInTomSelect(Client $client, string $selectId, string $value): void
     {
         $client->executeScript("document.getElementById('$selectId').tomselect.wrapper.scrollIntoView({block: 'center'});");
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#' . $selectId . ' + .ts-control .items'))->click();
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#'.$selectId.' + .ts-control .items'))->click();
 
-        $this->assertTrue($this->waitFor($client, "document.querySelector('#$selectId-ts-dropdown [data-value=\"$value\"]')"), $selectId . ' : option ' . $value);
+        $this->assertTrue($this->waitFor($client, "document.querySelector('#$selectId-ts-dropdown [data-value=\"$value\"]')"), $selectId.' : option '.$value);
 
         $client->executeScript(
             "const option = document.querySelector('#$selectId-ts-dropdown [data-value=\"$value\"]');
@@ -323,6 +323,6 @@ class ScenarioTest extends BrowserTestCase
              content.scrollTop = option.offsetTop - content.offsetTop;"
         );
         usleep(200000);
-        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#' . $selectId . '-ts-dropdown [data-value="' . $value . '"]'))->click();
+        $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#'.$selectId.'-ts-dropdown [data-value="'.$value.'"]'))->click();
     }
 }

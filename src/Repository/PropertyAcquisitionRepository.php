@@ -27,7 +27,7 @@ class PropertyAcquisitionRepository extends AbstractReferenceRepository
     protected function getDeletionBlockerQueries(): array
     {
         return [
-            'properties' => "SELECT property.name FROM property_property_acquisition INNER JOIN property ON property.id = property_property_acquisition.property_id WHERE property_property_acquisition.property_acquisition_id = :id ORDER BY property.name"
+            'properties' => 'SELECT property.name FROM property_property_acquisition INNER JOIN property ON property.id = property_property_acquisition.property_id WHERE property_property_acquisition.property_acquisition_id = :id ORDER BY property.name',
         ];
     }
 }

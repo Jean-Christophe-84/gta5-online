@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/weapon-acquisition/get', name: 'get_weapon-acquisition')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getWeaponAcquisition(
-        ReferenceListResponder $referenceListResponder, Request $request, WeaponAcquisitionHelper $weaponAcquisitionHelper
+        ReferenceListResponder $referenceListResponder, Request $request, WeaponAcquisitionHelper $weaponAcquisitionHelper,
     ): JsonResponse {
         return $referenceListResponder->get(
             $weaponAcquisitionHelper,
             [
-                'add'    => WeaponAcquisition::PERMISSION_WEAPON_ACQUISITION_ADD,
+                'add' => WeaponAcquisition::PERMISSION_WEAPON_ACQUISITION_ADD,
                 'delete' => WeaponAcquisition::PERMISSION_WEAPON_ACQUISITION_DELETE,
-                'edit'   => WeaponAcquisition::PERMISSION_WEAPON_ACQUISITION_EDIT
+                'edit' => WeaponAcquisition::PERMISSION_WEAPON_ACQUISITION_EDIT,
             ],
             $request
         );

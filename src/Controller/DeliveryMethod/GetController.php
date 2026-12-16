@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/delivery-method/get', name: 'get_delivery-method')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getDeliveryMethod(
-        ReferenceListResponder $referenceListResponder, Request $request, DeliveryMethodHelper $deliveryMethodHelper
+        ReferenceListResponder $referenceListResponder, Request $request, DeliveryMethodHelper $deliveryMethodHelper,
     ): JsonResponse {
         return $referenceListResponder->get(
             $deliveryMethodHelper,
             [
-                'add'    => DeliveryMethod::PERMISSION_DELIVERY_METHOD_ADD,
+                'add' => DeliveryMethod::PERMISSION_DELIVERY_METHOD_ADD,
                 'delete' => DeliveryMethod::PERMISSION_DELIVERY_METHOD_DELETE,
-                'edit'   => DeliveryMethod::PERMISSION_DELIVERY_METHOD_EDIT
+                'edit' => DeliveryMethod::PERMISSION_DELIVERY_METHOD_EDIT,
             ],
             $request
         );

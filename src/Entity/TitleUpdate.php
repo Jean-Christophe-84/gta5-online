@@ -6,7 +6,6 @@ namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
 use App\Repository\TitleUpdateRepository;
-use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -15,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'title_update')]
 class TitleUpdate
 {
-    const string PERMISSION_TITLE_UPDATE_VIEW   = 'TITLE_UPDATE_VIEW';
-    const string PERMISSION_TITLE_UPDATE_ADD    = 'TITLE_UPDATE_ADD';
-    const string PERMISSION_TITLE_UPDATE_EDIT   = 'TITLE_UPDATE_EDIT';
-    const string PERMISSION_TITLE_UPDATE_DELETE = 'TITLE_UPDATE_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_TITLE_UPDATE_VIEW = 'TITLE_UPDATE_VIEW';
+    public const string PERMISSION_TITLE_UPDATE_ADD = 'TITLE_UPDATE_ADD';
+    public const string PERMISSION_TITLE_UPDATE_EDIT = 'TITLE_UPDATE_EDIT';
+    public const string PERMISSION_TITLE_UPDATE_DELETE = 'TITLE_UPDATE_DELETE';
 
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
@@ -33,7 +33,7 @@ class TitleUpdate
     private string $name;
 
     #[ORM\Column(nullable: false)]
-    private DateTime $releaseDate;
+    private \DateTime $releaseDate;
 
     /** @var Collection<int, Business> */
     #[ORM\OneToMany(targetEntity: Business::class, mappedBy: 'titleUpdate')]
@@ -67,14 +67,12 @@ class TitleUpdate
         }
     }
 
-    use InfoUpdateTrait;
-
     public function __construct()
     {
         $this->businesses = new ArrayCollection();
         $this->properties = new ArrayCollection();
-        $this->vehicles   = new ArrayCollection();
-        $this->weapons    = new ArrayCollection();
+        $this->vehicles = new ArrayCollection();
+        $this->weapons = new ArrayCollection();
     }
 
     public function getName(): ?string
@@ -89,12 +87,12 @@ class TitleUpdate
         return $this;
     }
 
-    public function getReleaseDate(): ?DateTime
+    public function getReleaseDate(): ?\DateTime
     {
         return $this->releaseDate;
     }
 
-    public function setReleaseDate(DateTime $releaseDate): static
+    public function setReleaseDate(\DateTime $releaseDate): static
     {
         $this->releaseDate = $releaseDate;
 

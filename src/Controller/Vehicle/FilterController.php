@@ -37,12 +37,12 @@ class FilterController extends AbstractController
 
         return new JsonResponse(
             [
-                'filter'    => $this->renderView('Vehicle/_partial/filter.html.twig', $parameters),
+                'filter' => $this->renderView('Vehicle/_partial/filter.html.twig', $parameters),
                 'filterTwo' => $this->renderView('Vehicle/_partial/filter_two.html.twig', $parameters),
-                'success'   => true,
-                'summary'   => $this->renderView('_partial/summary.html.twig', ['entity' => 'vehicles', 'summary' => $parameters['summary']]),
-                'template'  => $this->renderView('Vehicle/_partial/template.html.twig', $parameters),
-                'vehicles'  => $parameters['vehicles']
+                'success' => true,
+                'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'vehicles', 'summary' => $parameters['summary']]),
+                'template' => $this->renderView('Vehicle/_partial/template.html.twig', $parameters),
+                'vehicles' => $parameters['vehicles'],
             ]
         );
     }

@@ -34,7 +34,7 @@ class BackgroundCommandTest extends KernelTestCase
         file_put_contents($this->backgroundCommand->getProcessIdFile(self::NAME), '2147483647');
         $this->assertFalse($this->backgroundCommand->isRunning(self::NAME), 'Processus inexistant');
 
-        file_put_contents($this->backgroundCommand->getProcessIdFile(self::NAME), (string)getmypid());
+        file_put_contents($this->backgroundCommand->getProcessIdFile(self::NAME), (string) getmypid());
         $this->assertTrue($this->backgroundCommand->isRunning(self::NAME));
 
         file_put_contents($this->backgroundCommand->getExitFile(self::NAME), '0');
@@ -43,7 +43,7 @@ class BackgroundCommandTest extends KernelTestCase
 
     public function testLaunchIsRefusedWhileTheCommandRuns(): void
     {
-        file_put_contents($this->backgroundCommand->getProcessIdFile(self::NAME), (string)getmypid());
+        file_put_contents($this->backgroundCommand->getProcessIdFile(self::NAME), (string) getmypid());
 
         $this->assertFalse($this->backgroundCommand->launch('about', self::NAME));
         $this->assertFileDoesNotExist($this->backgroundCommand->getLogFile(self::NAME));
@@ -52,7 +52,7 @@ class BackgroundCommandTest extends KernelTestCase
 
     public function testLaunchIsRefusedWhileAnotherLaunchHoldsTheLock(): void
     {
-        $lock = fopen(static::getContainer()->getParameter('command_run_directory') . '/' . self::NAME . '.lock', 'c');
+        $lock = fopen(static::getContainer()->getParameter('command_run_directory').'/'.self::NAME.'.lock', 'c');
         flock($lock, LOCK_EX);
 
         try {
@@ -69,12 +69,12 @@ class BackgroundCommandTest extends KernelTestCase
         $this->assertTrue($this->backgroundCommand->launch('about', self::NAME));
         $this->assertGreaterThan(0, $this->backgroundCommand->getProcessId(self::NAME));
 
-        for ($wait = 0; $wait < 100 && !file_exists($this->backgroundCommand->getExitFile(self::NAME)); $wait++) {
+        for ($wait = 0; $wait < 100 && !file_exists($this->backgroundCommand->getExitFile(self::NAME)); ++$wait) {
             usleep(100_000);
         }
 
-        $this->assertSame('0', trim((string)file_get_contents($this->backgroundCommand->getExitFile(self::NAME))));
+        $this->assertSame('0', trim((string) file_get_contents($this->backgroundCommand->getExitFile(self::NAME))));
         $this->assertFalse($this->backgroundCommand->isRunning(self::NAME));
-        $this->assertStringContainsString('Symfony', (string)file_get_contents($this->backgroundCommand->getLogFile(self::NAME)));
+        $this->assertStringContainsString('Symfony', (string) file_get_contents($this->backgroundCommand->getLogFile(self::NAME)));
     }
 }

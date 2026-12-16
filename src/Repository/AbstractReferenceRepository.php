@@ -9,6 +9,7 @@ use Doctrine\DBAL\Result;
 
 /**
  * @template T of object
+ *
  * @extends AbstractRepository<T>
  */
 abstract class AbstractReferenceRepository extends AbstractRepository
@@ -27,11 +28,12 @@ abstract class AbstractReferenceRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countList(array $filter, int $localeId): int
     {
-        return (int)($this->executeList($filter, $localeId, true)->fetchAssociative()['count'] ?? 0);
+        return (int) ($this->executeList($filter, $localeId, true)->fetchAssociative()['count'] ?? 0);
     }
 
     /**
@@ -39,13 +41,14 @@ abstract class AbstractReferenceRepository extends AbstractRepository
      */
     public function delete(int $id): void
     {
-        $queries = static::TRANSLATED ? ['DELETE FROM ' . static::TABLE . '_locale WHERE ' . static::TABLE . '_id = :id'] : [];
+        $queries = static::TRANSLATED ? ['DELETE FROM '.static::TABLE.'_locale WHERE '.static::TABLE.'_id = :id'] : [];
 
-        $this->deleteRows([...$queries, 'DELETE FROM ' . static::TABLE . ' WHERE id = :id'], $id);
+        $this->deleteRows([...$queries, 'DELETE FROM '.static::TABLE.' WHERE id = :id'], $id);
     }
 
     /**
      * @return list<array{count: int, names: list<mixed>, type: string}>
+     *
      * @throws DoctrineDBALException
      */
     public function findDeletionBlockers(int $id, int $localeId): array
@@ -55,7 +58,9 @@ abstract class AbstractReferenceRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function findList(array $filter, int $localeId, int $perPage): array
@@ -65,12 +70,13 @@ abstract class AbstractReferenceRepository extends AbstractRepository
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function findOne(int $id, int $localeId): array|false
     {
         return $this->getConnection()->fetchAssociative(
-            'SELECT ' . $this->getSelect() . $this->getFrom() . ' WHERE ' . static::TABLE . '.id = :id',
+            'SELECT '.$this->getSelect().$this->getFrom().' WHERE '.static::TABLE.'.id = :id',
             ['id' => $id, ...$this->getLocaleParameter($localeId)]
         );
     }
@@ -100,28 +106,29 @@ abstract class AbstractReferenceRepository extends AbstractRepository
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     private function executeList(array $filter, int $localeId, bool $count, int $perPage = 0): Result
     {
         $values = $filter['search'] ? explode(' ', $filter['search']) : [];
-        $query  = ($count ? 'SELECT COUNT(DISTINCT ' . static::TABLE . '.id) AS count' : 'SELECT ' . $this->getSelect()) . $this->getFrom();
+        $query = ($count ? 'SELECT COUNT(DISTINCT '.static::TABLE.'.id) AS count' : 'SELECT '.$this->getSelect()).$this->getFrom();
 
         foreach ($values as $key => $value) {
-            $query .= ($key ? ' AND ' : ' WHERE ') . '(' . implode(
-                ' OR ', array_map(fn(string $column): string => $column . ' LIKE :search_' . $key, [$this->getNameColumn(), ...static::SEARCH_COLUMNS])
-            ) . ')';
+            $query .= ($key ? ' AND ' : ' WHERE ').'('.implode(
+                ' OR ', array_map(fn (string $column): string => $column.' LIKE :search_'.$key, [$this->getNameColumn(), ...static::SEARCH_COLUMNS])
+            ).')';
         }
 
         if (!$count) {
             $query .= empty($filter['order']) ? '' : $this->orderByBuilder->build($query, $filter['order']);
-            $query .= ' LIMIT ' . $perPage . ' OFFSET ' . ($perPage * ($filter['page'] - 1));
+            $query .= ' LIMIT '.$perPage.' OFFSET '.($perPage * ($filter['page'] - 1));
         }
 
         $parameters = $this->getLocaleParameter($localeId);
 
         foreach ($values as $key => $value) {
-            $parameters['search_' . $key] = '%' . $value . '%';
+            $parameters['search_'.$key] = '%'.$value.'%';
         }
 
         return $this->getConnection()->executeQuery($query, $parameters);
@@ -130,7 +137,7 @@ abstract class AbstractReferenceRepository extends AbstractRepository
     private function getFrom(): string
     {
         if (!static::TRANSLATED) {
-            return ' FROM ' . static::TABLE;
+            return ' FROM '.static::TABLE;
         }
 
         return sprintf(
@@ -150,11 +157,11 @@ abstract class AbstractReferenceRepository extends AbstractRepository
 
     private function getNameColumn(): string
     {
-        return static::TABLE . (static::TRANSLATED ? '_locale' : '') . '.name';
+        return static::TABLE.(static::TRANSLATED ? '_locale' : '').'.name';
     }
 
     private function getSelect(): string
     {
-        return implode(', ', [static::TABLE . '.id', $this->getNameColumn(), ...static::COLUMNS]);
+        return implode(', ', [static::TABLE.'.id', $this->getNameColumn(), ...static::COLUMNS]);
     }
 }

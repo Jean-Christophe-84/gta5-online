@@ -11,11 +11,11 @@ use Symfony\Component\Panther\Client;
 #[Group('js')]
 class PageInteractionTest extends BrowserTestCase
 {
-    const array MODAL_OPENERS = [
-        'ajout'       => ':not(table) > [data-modal-open]:not([data-delete])',
-        'copie'       => 'table [data-modal-open][id^="copy"], table [data-modal-open][data-vehicle-copy-id], table [data-modal-open][data-weapon-copy-id]',
-        'édition'     => 'table [data-modal-open][id^="form"]',
-        'suppression' => 'table [data-modal-open][data-delete]'
+    public const array MODAL_OPENERS = [
+        'ajout' => ':not(table) > [data-modal-open]:not([data-delete])',
+        'copie' => 'table [data-modal-open][id^="copy"], table [data-modal-open][data-vehicle-copy-id], table [data-modal-open][data-weapon-copy-id]',
+        'édition' => 'table [data-modal-open][id^="form"]',
+        'suppression' => 'table [data-modal-open][data-delete]',
     ];
 
     /**
@@ -25,7 +25,7 @@ class PageInteractionTest extends BrowserTestCase
     {
         foreach (array_keys(self::VIEWPORTS) as $viewport) {
             foreach (array_keys(ListFilterTest::LISTS) as $page) {
-                yield $page . ' ' . $viewport => [$page, $viewport];
+                yield $page.' '.$viewport => [$page, $viewport];
             }
         }
     }
@@ -39,7 +39,7 @@ class PageInteractionTest extends BrowserTestCase
         $client = $this->getBrowserClient(true, $viewport);
 
         $this->visit($client, $page);
-        $this->assertNoJavascriptError($client, $page . ' affichage');
+        $this->assertNoJavascriptError($client, $page.' affichage');
         $this->assertPaginationFits($client, $page);
 
         $this->changeFilters($client, $page);
@@ -84,23 +84,23 @@ class PageInteractionTest extends BrowserTestCase
             return problems;"
         );
 
-        $this->assertSame([], $problems, $page . ' pagination');
+        $this->assertSame([], $problems, $page.' pagination');
     }
 
     private function assertNoErrorShown(Client $client, string $label): void
     {
         $this->assertNoJavascriptError($client, $label);
         $this->assertFalse(
-            (bool)$client->executeScript("return document.getElementById('alert-danger')?.classList.contains('show');"),
-            $label . ' : ' . $client->executeScript("return document.getElementById('alert-danger')?.textContent.trim();")
+            (bool) $client->executeScript("return document.getElementById('alert-danger')?.classList.contains('show');"),
+            $label.' : '.$client->executeScript("return document.getElementById('alert-danger')?.textContent.trim();")
         );
     }
 
     private function changeFilters(Client $client, string $page): void
     {
-        $count = (int)$client->executeScript("return document.querySelectorAll('.filters select[id^=\"filter\"]:not([multiple])').length;");
+        $count = (int) $client->executeScript("return document.querySelectorAll('.filters select[id^=\"filter\"]:not([multiple])').length;");
 
-        for ($i = 0; $i < $count; $i++) {
+        for ($i = 0; $i < $count; ++$i) {
             $id = $client->executeScript(
                 "const select = document.querySelectorAll('.filters select[id^=\"filter\"]:not([multiple])')[$i];
 
@@ -114,13 +114,13 @@ class PageInteractionTest extends BrowserTestCase
                 return select.id;"
             );
 
-            if ($id === null) {
+            if (null === $id) {
                 continue;
             }
 
             usleep(200000);
-            $this->waitForAjax($client, $page . ' filtre ' . $id);
-            $this->assertNoErrorShown($client, $page . ' filtre ' . $id);
+            $this->waitForAjax($client, $page.' filtre '.$id);
+            $this->assertNoErrorShown($client, $page.' filtre '.$id);
         }
     }
 
@@ -133,8 +133,8 @@ class PageInteractionTest extends BrowserTestCase
         foreach (array_unique($sortKeys) as $sortKey) {
             $client->executeScript("document.querySelector('th[data-sort-key=\"$sortKey\"][data-sortable]').click();");
             usleep(200000);
-            $this->waitForAjax($client, $page . ' tri ' . $sortKey);
-            $this->assertNoErrorShown($client, $page . ' tri ' . $sortKey);
+            $this->waitForAjax($client, $page.' tri '.$sortKey);
+            $this->assertNoErrorShown($client, $page.' tri '.$sortKey);
         }
     }
 
@@ -142,7 +142,7 @@ class PageInteractionTest extends BrowserTestCase
     {
         foreach (self::MODAL_OPENERS as $type => $selector) {
             $modal = $client->executeScript(
-                "const opener = document.querySelector(" . json_encode($selector) . ");
+                'const opener = document.querySelector('.json_encode($selector).");
 
                 if (!opener) {
                     return null;
@@ -153,22 +153,22 @@ class PageInteractionTest extends BrowserTestCase
                 return opener.getAttribute('data-modal-open');"
             );
 
-            if ($modal === null) {
+            if (null === $modal) {
                 continue;
             }
 
-            $label = $page . ' modale ' . $type;
+            $label = $page.' modale '.$type;
 
             usleep(200000);
             $this->waitForAjax($client, $label);
 
             $this->assertNoErrorShown($client, $label);
-            $this->assertTrue((bool)$client->executeScript("return document.querySelector('$modal').classList.contains('is-open');"), $label . ' ouverte');
-            $this->assertNotSame('', trim((string)$client->executeScript("return document.querySelector('$modal .modal-body')?.innerHTML ?? 'x';")), $label . ' remplie');
+            $this->assertTrue((bool) $client->executeScript("return document.querySelector('$modal').classList.contains('is-open');"), $label.' ouverte');
+            $this->assertNotSame('', trim((string) $client->executeScript("return document.querySelector('$modal .modal-body')?.innerHTML ?? 'x';")), $label.' remplie');
 
             $client->executeScript("document.querySelector('$modal [data-modal-close]').click();");
 
-            $this->assertTrue($this->waitFor($client, "!document.querySelector('$modal').classList.contains('is-open')"), $label . ' fermée');
+            $this->assertTrue($this->waitFor($client, "!document.querySelector('$modal').classList.contains('is-open')"), $label.' fermée');
         }
     }
 
@@ -179,9 +179,9 @@ class PageInteractionTest extends BrowserTestCase
         }
 
         usleep(200000);
-        $this->waitForAjax($client, $page . ' retrait des filtres');
-        $this->assertNoErrorShown($client, $page . ' retrait des filtres');
-        $this->assertSame('', $client->executeScript("return document.getElementById('filterSearch')?.value ?? '';"), $page . ' recherche vidée');
+        $this->waitForAjax($client, $page.' retrait des filtres');
+        $this->assertNoErrorShown($client, $page.' retrait des filtres');
+        $this->assertSame('', $client->executeScript("return document.getElementById('filterSearch')?.value ?? '';"), $page.' recherche vidée');
     }
 
     private function search(Client $client, string $page): void
@@ -200,7 +200,7 @@ class PageInteractionTest extends BrowserTestCase
         }
 
         usleep(800000);
-        $this->waitForAjax($client, $page . ' recherche');
-        $this->assertNoErrorShown($client, $page . ' recherche');
+        $this->waitForAjax($client, $page.' recherche');
+        $this->assertNoErrorShown($client, $page.' recherche');
     }
 }

@@ -21,7 +21,7 @@ readonly class PropertyHelper
 
     public function __construct(
         private ConfigurationHelper $configurationHelper, private PropertyListRepository $propertyListRepository,
-        private PropertyRepository  $propertyRepository, private RequestStack $requestStack, private Security $security
+        private PropertyRepository $propertyRepository, private RequestStack $requestStack, private Security $security,
     ) {
     }
 
@@ -35,7 +35,9 @@ readonly class PropertyHelper
 
     /**
      * @param list<array<string, mixed>> $properties
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function addPropertyTwos(array $properties): array
@@ -48,12 +50,12 @@ readonly class PropertyHelper
 
         foreach ($properties as $key => $property) {
             $properties[$key]['propertyTwos'] = array_values(
-                array_filter($propertyTwos, fn(int|string $id): bool => in_array($id, $property['propertyTwoIds']), ARRAY_FILTER_USE_KEY)
+                array_filter($propertyTwos, fn (int|string $id): bool => in_array($id, $property['propertyTwoIds']), ARRAY_FILTER_USE_KEY)
             );
 
             usort(
                 $properties[$key]['propertyTwos'],
-                fn(array $firstPropertyTwo, array $secondPropertyTwo): int => array_search($firstPropertyTwo['id'], $property['propertyTwoIds']) <=> array_search($secondPropertyTwo['id'], $property['propertyTwoIds'])
+                fn (array $firstPropertyTwo, array $secondPropertyTwo): int => array_search($firstPropertyTwo['id'], $property['propertyTwoIds']) <=> array_search($secondPropertyTwo['id'], $property['propertyTwoIds'])
             );
 
             unset($properties[$key]['propertyTwoIds']);
@@ -64,6 +66,7 @@ readonly class PropertyHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countProperties(array $filter): int
@@ -105,6 +108,7 @@ readonly class PropertyHelper
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getBusinessMaximums(?int $propertyId = null): array
@@ -115,7 +119,7 @@ readonly class PropertyHelper
 
         foreach ($this->propertyRepository->findBusinessMaximums($propertyId, $this->getUserId(), $this->getLocaleId()) as $business) {
             foreach (['owned', 'wanted'] as $type) {
-                $business[$type . 'Message'] = !$isPropertyTwo && $business[$type] >= $business['maximumNumber'] ? $this->configurationHelper->mbUcfirst(
+                $business[$type.'Message'] = !$isPropertyTwo && $business[$type] >= $business['maximumNumber'] ? $this->configurationHelper->mbUcfirst(
                     $this->configurationHelper->getTranslateLocale(
                         'you_can_not_select_this_property_maximum_reached',
                         ['business' => $business['businessName'], 'maximum' => $business['maximumNumber'], 'type' => $type]
@@ -131,6 +135,7 @@ readonly class PropertyHelper
 
     /**
      * @return array{blockers: list<array{count: int, names: list<mixed>, type: string}>, warnings: list<string>}
+     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $propertyId): array
@@ -146,33 +151,24 @@ readonly class PropertyHelper
         return ['blockers' => $this->propertyRepository->findDeletionBlockers($propertyId, $this->getLocaleId()), 'warnings' => $warnings];
     }
 
-
-
-
-
-
-
-
-
-
-
-
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getParameters(array $filter): array
     {
         return [
-            'filter'            => $filter,
+            'filter' => $filter,
             ...$this->propertyListRepository->findFilters($filter, $this->getUserId(), $this->getLocaleId()),
-            'properties'        => $this->getProperties($filter),
-            'summary'           => $this->security->isGranted(Property::PERMISSION_PROPERTY_OWN) ? $this->getSummary($filter) : null,
+            'properties' => $this->getProperties($filter),
+            'summary' => $this->security->isGranted(Property::PERMISSION_PROPERTY_OWN) ? $this->getSummary($filter) : null,
             'sumVehiclesPrices' => $this->configurationHelper->formatNumber(
                 $this->propertyListRepository->sumColumn($filter, $this->getUserId(), $this->getLocaleId(), 'vehicles_price')
             ),
-            'totalNames'        => $this->getTotalNames()
+            'totalNames' => $this->getTotalNames(),
         ];
     }
 
@@ -198,7 +194,9 @@ readonly class PropertyHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getProperties(array $filter): array
@@ -212,7 +210,9 @@ readonly class PropertyHelper
 
     /**
      * @param array<int|string> $propertyIds
+     *
      * @return array<int, array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getPropertiesByIds(array $propertyIds): array
@@ -224,6 +224,7 @@ readonly class PropertyHelper
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function getProperty(int $propertyId): array|false
@@ -233,7 +234,9 @@ readonly class PropertyHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getSummary(array $filter): array
@@ -251,6 +254,7 @@ readonly class PropertyHelper
 
     /**
      * @return list<mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getUrls(): array
@@ -260,6 +264,7 @@ readonly class PropertyHelper
 
     /**
      * @return array<string, mixed>|int
+     *
      * @throws DoctrineDBALException
      */
     public function getWantedProperty(int $propertyId): array|int
@@ -299,7 +304,9 @@ readonly class PropertyHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

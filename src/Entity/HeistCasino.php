@@ -14,10 +14,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'heist_casino')]
 class HeistCasino
 {
-    const string PERMISSION_HEIST_CASINO_VIEW   = 'HEIST_CASINO_VIEW';
-    const string PERMISSION_HEIST_CASINO_ADD    = 'HEIST_CASINO_ADD';
-    const string PERMISSION_HEIST_CASINO_EDIT   = 'HEIST_CASINO_EDIT';
-    const string PERMISSION_HEIST_CASINO_DELETE = 'HEIST_CASINO_DELETE';
+    use InfoUpdateTrait;
+    public const string PERMISSION_HEIST_CASINO_VIEW = 'HEIST_CASINO_VIEW';
+    public const string PERMISSION_HEIST_CASINO_ADD = 'HEIST_CASINO_ADD';
+    public const string PERMISSION_HEIST_CASINO_EDIT = 'HEIST_CASINO_EDIT';
+    public const string PERMISSION_HEIST_CASINO_DELETE = 'HEIST_CASINO_DELETE';
 
     #[ORM\Id]
     #[ORM\JoinColumn]
@@ -48,8 +49,6 @@ class HeistCasino
 
     #[ORM\Column(nullable: true, enumType: HeistCasinoApproach::class, options: ['default' => null])]
     private ?HeistCasinoApproach $approach = null;
-
-    use InfoUpdateTrait;
 
     public function getUser(): ?User
     {

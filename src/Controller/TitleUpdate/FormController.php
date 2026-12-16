@@ -7,10 +7,8 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\TitleUpdateHelper;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
-use DateTime;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,27 +25,27 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        ReferenceListResponder $referenceListResponder, Request $request, TitleUpdateHelper $titleUpdateHelper
+        ReferenceListResponder $referenceListResponder, Request $request, TitleUpdateHelper $titleUpdateHelper,
     ): JsonResponse {
-        $type = $request->request->get('titleUpdateId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('titleUpdateId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage(
             $request, [
-                'name'        => 'please_enter_the_name',
-                'releaseDate' => 'please_enter_the_release_date'
+                'name' => 'please_enter_the_name',
+                'releaseDate' => 'please_enter_the_release_date',
             ]
         )) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
-        if (!DateTime::createFromFormat('Y-m-d', (string)$request->request->get('releaseDate'))) {
+        if (!\DateTime::createFromFormat('Y-m-d', (string) $request->request->get('releaseDate'))) {
             return new JsonResponse(
                 ['message' => ucfirst($configurationHelper->getTranslateLocale('please_enter_the_release_date')), 'success' => false]
             );
         }
 
         try {
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(TitleUpdate::PERMISSION_TITLE_UPDATE_EDIT)) {
                     return $referenceListResponder->forbidden();
                 }
@@ -61,7 +59,7 @@ class FormController extends AbstractController
                 $titleUpdate = new TitleUpdate();
             }
             $titleUpdate->setName(trim($request->request->get('name')));
-            $titleUpdate->setReleaseDate(new DateTime($request->request->get('releaseDate')));
+            $titleUpdate->setReleaseDate(new \DateTime($request->request->get('releaseDate')));
 
             $entityManager->persist($titleUpdate);
             $entityManager->flush();
@@ -69,7 +67,7 @@ class FormController extends AbstractController
             return $referenceListResponder->saved(
                 $titleUpdateHelper, 'success_title_update_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_title_update_form', ['name' => trim($request->request->get('name')), 'type' => $type]

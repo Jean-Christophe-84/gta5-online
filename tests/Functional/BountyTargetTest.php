@@ -27,7 +27,7 @@ class BountyTargetTest extends AppWebTestCase
         $response = $this->post('/bounty-target/update', ['bountyTargetId' => $bountyTargetId, 'done' => 1], '/bounty-targets');
 
         $this->assertFalse($response['success']);
-        $this->assertSame(0, (int)$this->fetchOne('SELECT done FROM bounty_target_user WHERE user_id = 1 AND bounty_target_id = ?', [$bountyTargetId]));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT done FROM bounty_target_user WHERE user_id = 1 AND bounty_target_id = ?', [$bountyTargetId]));
     }
 
     /**
@@ -40,23 +40,23 @@ class BountyTargetTest extends AppWebTestCase
         $this->connection->executeStatement('UPDATE bounty_target_user SET done = 0 WHERE user_id = 1');
 
         $bountyTargetId = $this->getBountyTargetId();
-        $response       = $this->post('/bounty-target/update', ['bountyTargetId' => $bountyTargetId, 'done' => 1], '/bounty-targets');
+        $response = $this->post('/bounty-target/update', ['bountyTargetId' => $bountyTargetId, 'done' => 1], '/bounty-targets');
 
         $this->assertTrue($response['success']);
-        $this->assertSame(1, (int)$this->fetchOne('SELECT done FROM bounty_target_user WHERE user_id = 1 AND bounty_target_id = ?', [$bountyTargetId]));
+        $this->assertSame(1, (int) $this->fetchOne('SELECT done FROM bounty_target_user WHERE user_id = 1 AND bounty_target_id = ?', [$bountyTargetId]));
 
         $crawler = $this->client->request('GET', '/bounty-targets');
 
         $this->assertCount(1, $crawler->filter('section.summary'));
         $this->assertStringContainsString(
-            '1 / ' . $this->fetchOne('SELECT COUNT(*) FROM bounty_target'), $crawler->filter('section.summary .summary-card__value')->first()->text()
+            '1 / '.$this->fetchOne('SELECT COUNT(*) FROM bounty_target'), $crawler->filter('section.summary .summary-card__value')->first()->text()
         );
         $this->assertCount(0, $crawler->filter('#addBountyTarget'));
 
         $response = $this->post('/bounty-target/delete', ['bountyTargetId' => $bountyTargetId], '/bounty-targets');
 
         $this->assertFalse($response['success']);
-        $this->assertSame(1, (int)$this->fetchOne('SELECT COUNT(*) FROM bounty_target WHERE id = ?', [$bountyTargetId]));
+        $this->assertSame(1, (int) $this->fetchOne('SELECT COUNT(*) FROM bounty_target WHERE id = ?', [$bountyTargetId]));
     }
 
     /**
@@ -76,10 +76,10 @@ class BountyTargetTest extends AppWebTestCase
 
         $this->assertTrue($response['success']);
 
-        $bountyTargetId = (int)$this->fetchOne("SELECT id FROM bounty_target WHERE name = 'Test target'");
+        $bountyTargetId = (int) $this->fetchOne("SELECT id FROM bounty_target WHERE name = 'Test target'");
 
-        $this->assertSame(1, (int)$this->fetchOne('SELECT most_wanted FROM bounty_target WHERE id = ?', [$bountyTargetId]));
-        $this->assertSame(1, (int)$this->fetchOne('SELECT done FROM bounty_target_user WHERE user_id = 1 AND bounty_target_id = ?', [$bountyTargetId]));
+        $this->assertSame(1, (int) $this->fetchOne('SELECT most_wanted FROM bounty_target WHERE id = ?', [$bountyTargetId]));
+        $this->assertSame(1, (int) $this->fetchOne('SELECT done FROM bounty_target_user WHERE user_id = 1 AND bounty_target_id = ?', [$bountyTargetId]));
 
         $response = $this->post(
             '/bounty-target/form',
@@ -88,14 +88,14 @@ class BountyTargetTest extends AppWebTestCase
         );
 
         $this->assertTrue($response['success']);
-        $this->assertSame(0, (int)$this->fetchOne('SELECT most_wanted FROM bounty_target WHERE id = ?', [$bountyTargetId]));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT most_wanted FROM bounty_target WHERE id = ?', [$bountyTargetId]));
         $this->assertSame('Test target edited', $this->fetchOne('SELECT name FROM bounty_target WHERE id = ?', [$bountyTargetId]));
 
         $response = $this->post('/bounty-target/delete', ['bountyTargetId' => $bountyTargetId], '/bounty-targets');
 
         $this->assertTrue($response['success']);
-        $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM bounty_target WHERE id = ?', [$bountyTargetId]));
-        $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM bounty_target_user WHERE bounty_target_id = ?', [$bountyTargetId]));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT COUNT(*) FROM bounty_target WHERE id = ?', [$bountyTargetId]));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT COUNT(*) FROM bounty_target_user WHERE bounty_target_id = ?', [$bountyTargetId]));
     }
 
     public function testFormRequiresName(): void
@@ -117,17 +117,17 @@ class BountyTargetTest extends AppWebTestCase
         foreach ([0 => [BountyTarget::PRICE_MIN, BountyTarget::PRICE_MAX], 1 => [BountyTarget::PRICE_MOST_WANTED_MIN, BountyTarget::PRICE_MOST_WANTED_MAX]] as $mostWanted => $prices) {
             $name = $this->fetchOne('SELECT name FROM bounty_target WHERE most_wanted = ? ORDER BY id LIMIT 1', [$mostWanted]);
 
-            $this->client->request('GET', '/bounty-target/filter?search=' . urlencode($name) . '&page=1');
+            $this->client->request('GET', '/bounty-target/filter?search='.urlencode($name).'&page=1');
             $bountyTargets = array_column(json_decode($this->client->getResponse()->getContent(), true)['bountyTargets'], null, 'name');
 
-            $this->assertSame($prices, [(int)$bountyTargets[$name]['priceMin'], (int)$bountyTargets[$name]['priceMax']]);
+            $this->assertSame($prices, [(int) $bountyTargets[$name]['priceMin'], (int) $bountyTargets[$name]['priceMax']]);
         }
 
         $this->client->request('GET', '/bounty-target/filter?search=&page=1&orders[bounty_target-price]=desc&orderNew=1');
         $response = json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertTrue($response['success']);
-        $this->assertSame(BountyTarget::PRICE_MOST_WANTED_MIN, (int)$response['bountyTargets'][0]['priceMin']);
+        $this->assertSame(BountyTarget::PRICE_MOST_WANTED_MIN, (int) $response['bountyTargets'][0]['priceMin']);
 
         $this->client->request('GET', '/bounty-target/filter?search=&page=1&orders[bounty_target-name]=asc&orderNew=1');
     }
@@ -141,7 +141,7 @@ class BountyTargetTest extends AppWebTestCase
 
         $name = $this->fetchOne('SELECT name FROM bounty_target ORDER BY id LIMIT 1');
 
-        $this->client->request('GET', '/bounty-target/filter?search=' . urlencode($name) . '&page=1');
+        $this->client->request('GET', '/bounty-target/filter?search='.urlencode($name).'&page=1');
         $response = json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertTrue($response['success']);
@@ -153,11 +153,11 @@ class BountyTargetTest extends AppWebTestCase
              INNER JOIN bounty_target ON bounty_target.bounty_mission_id = bounty_mission_locale.bounty_mission_id LIMIT 1'
         );
 
-        $this->client->request('GET', '/bounty-target/filter?search=' . urlencode($mission) . '&page=1');
+        $this->client->request('GET', '/bounty-target/filter?search='.urlencode($mission).'&page=1');
         $response = json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertCount(
-            (int)$this->fetchOne(
+            (int) $this->fetchOne(
                 'SELECT COUNT(*) FROM bounty_target INNER JOIN bounty_mission_locale ON bounty_mission_locale.bounty_mission_id = bounty_target.bounty_mission_id
                  WHERE bounty_mission_locale.name = ?', [$mission]
             ),
@@ -181,7 +181,7 @@ class BountyTargetTest extends AppWebTestCase
      */
     private function getBountyTargetId(): int
     {
-        return (int)$this->fetchOne('SELECT id FROM bounty_target ORDER BY id LIMIT 1');
+        return (int) $this->fetchOne('SELECT id FROM bounty_target ORDER BY id LIMIT 1');
     }
 
     /**
@@ -191,7 +191,7 @@ class BountyTargetTest extends AppWebTestCase
     {
         $this->connection->executeStatement(
             'INSERT INTO bounty_target_user (user_id, bounty_target_id, done) VALUES (:userId, :id, :done) ON DUPLICATE KEY UPDATE done = :done',
-            ['done' => (int)$done, 'id' => $bountyTargetId, 'userId' => self::USER_ID]
+            ['done' => (int) $done, 'id' => $bountyTargetId, 'userId' => self::USER_ID]
         );
     }
 }

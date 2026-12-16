@@ -21,7 +21,7 @@ readonly class VehicleHelper
 
     public function __construct(
         private ConfigurationHelper $configurationHelper, private PropertyHelper $propertyHelper, private RequestStack $requestStack,
-        private Security            $security, private VehicleListRepository $vehicleListRepository, private VehicleRepository $vehicleRepository
+        private Security $security, private VehicleListRepository $vehicleListRepository, private VehicleRepository $vehicleRepository,
     ) {
     }
 
@@ -35,6 +35,7 @@ readonly class VehicleHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @throws DoctrineDBALException
      */
     public function countVehicles(array $filter): int
@@ -56,6 +57,7 @@ readonly class VehicleHelper
 
     /**
      * @return array{blockers: list<array{count: int, names: list<mixed>, type: string}>, warnings: list<string>}
+     *
      * @throws DoctrineDBALException
      */
     public function getDeletion(int $vehicleId): array
@@ -77,15 +79,15 @@ readonly class VehicleHelper
     public function getEvolutionLabelVehicle(int $evolution): string
     {
         $filter = match ($evolution) {
-            Vehicle::FILTER_EVOLUTION_ALL             => 'all',
-            Vehicle::FILTER_EVOLUTION_YES             => 'yes',
+            Vehicle::FILTER_EVOLUTION_ALL => 'all',
+            Vehicle::FILTER_EVOLUTION_YES => 'yes',
             Vehicle::FILTER_EVOLUTION_YES_WITH_OTHERS => 'yes_with_others',
-            Vehicle::FILTER_EVOLUTION_NO_WITH_OTHERS  => 'no_with_others',
-            Vehicle::FILTER_EVOLUTION_NO              => 'no',
-            default                                   => null,
+            Vehicle::FILTER_EVOLUTION_NO_WITH_OTHERS => 'no_with_others',
+            Vehicle::FILTER_EVOLUTION_NO => 'no',
+            default => null,
         };
 
-        if ($filter === null) {
+        if (null === $filter) {
             return '';
         }
 
@@ -94,44 +96,33 @@ readonly class VehicleHelper
         );
     }
 
-
-
-
-
-
-
-
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getFilterPropertyIds(array $filter): array
     {
         return array_filter(
             $this->addPropertyTwos($this->vehicleListRepository->findFilterPropertyIds($filter, $this->getUserId(), $this->getLocaleId())),
-            fn(array $property): bool => !empty($property['propertyTwos']) || $property['capacityVehicles'] != 0 || $property['capacityBicycles'] != 0
+            fn (array $property): bool => !empty($property['propertyTwos']) || 0 != $property['capacityVehicles'] || 0 != $property['capacityBicycles']
         );
     }
 
-
-
-
-
-
-
-
-
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getFilterWantedPropertyIds(array $filter): array
     {
         return array_filter(
             $this->addPropertyTwos($this->vehicleListRepository->findFilterWantedPropertyIds($filter, $this->getUserId(), $this->getLocaleId())),
-            fn(array $property): bool => !empty($property['propertyTwos']) || $property['capacityVehicles'] != 0 || $property['capacityBicycles'] != 0
+            fn (array $property): bool => !empty($property['propertyTwos']) || 0 != $property['capacityVehicles'] || 0 != $property['capacityBicycles']
         );
     }
 
@@ -142,31 +133,34 @@ readonly class VehicleHelper
     {
         $vehicle = $this->vehicleRepository->findNameAndAverage($vehicleId);
 
-        return ($vehicle['name'] ?? '') . ' (' . $this->configurationHelper->formatPercent($vehicle['average'] ?? 0, 2) . ')';
+        return ($vehicle['name'] ?? '').' ('.$this->configurationHelper->formatPercent($vehicle['average'] ?? 0, 2).')';
     }
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getParameters(array $filter): array
     {
         return [
-            'filter'                  => $filter,
+            'filter' => $filter,
             ...$this->vehicleListRepository->findFilters($filter, $this->getUserId(), $this->getLocaleId()),
-            'filterPropertyIds'       => $this->getFilterPropertyIds($filter),
+            'filterPropertyIds' => $this->getFilterPropertyIds($filter),
             'filterWantedPropertyIds' => $this->getFilterWantedPropertyIds($filter),
-            'properties'              => $this->getProperties(),
-            'wantedProperties'        => $this->getWantedProperties(),
-            'summary'                 => $this->security->isGranted(Vehicle::PERMISSION_VEHICLE_OWN) ? $this->getSummary($filter) : null,
-            'totalNames'              => $this->getTotalNames(),
-            'vehicles'                => $this->getVehicles($filter)
+            'properties' => $this->getProperties(),
+            'wantedProperties' => $this->getWantedProperties(),
+            'summary' => $this->security->isGranted(Vehicle::PERMISSION_VEHICLE_OWN) ? $this->getSummary($filter) : null,
+            'totalNames' => $this->getTotalNames(),
+            'vehicles' => $this->getVehicles($filter),
         ];
     }
 
     /**
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getPlaces(): array
@@ -176,6 +170,7 @@ readonly class VehicleHelper
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getProperties(): array
@@ -185,7 +180,9 @@ readonly class VehicleHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getSummary(array $filter): array
@@ -203,6 +200,7 @@ readonly class VehicleHelper
 
     /**
      * @return list<mixed>
+     *
      * @throws DoctrineDBALException
      */
     public function getUrls(): array
@@ -212,6 +210,7 @@ readonly class VehicleHelper
 
     /**
      * @return array<string, mixed>|false
+     *
      * @throws DoctrineDBALException
      */
     public function getVehicle(int $vehicleId): array|false
@@ -221,7 +220,9 @@ readonly class VehicleHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getVehicles(array $filter): array
@@ -237,15 +238,15 @@ readonly class VehicleHelper
     public function getVehicleTwoLabelVehicle(int $vehicleTwo): string
     {
         $filter = match ($vehicleTwo) {
-            Vehicle::FILTER_VEHICLE_TWO_ALL             => 'all',
-            Vehicle::FILTER_VEHICLE_TWO_YES             => 'yes',
+            Vehicle::FILTER_VEHICLE_TWO_ALL => 'all',
+            Vehicle::FILTER_VEHICLE_TWO_YES => 'yes',
             Vehicle::FILTER_VEHICLE_TWO_YES_WITH_OTHERS => 'yes_with_others',
-            Vehicle::FILTER_VEHICLE_TWO_NO_WITH_OTHERS  => 'no_with_others',
-            Vehicle::FILTER_VEHICLE_TWO_NO              => 'no',
-            default                                     => null,
+            Vehicle::FILTER_VEHICLE_TWO_NO_WITH_OTHERS => 'no_with_others',
+            Vehicle::FILTER_VEHICLE_TWO_NO => 'no',
+            default => null,
         };
 
-        if ($filter === null) {
+        if (null === $filter) {
             return '';
         }
 
@@ -256,6 +257,7 @@ readonly class VehicleHelper
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getWantedProperties(): array
@@ -285,14 +287,16 @@ readonly class VehicleHelper
 
     /**
      * @param list<array<string, mixed>> $properties
+     *
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     private function addPropertyTwos(array $properties, bool $wanted = false): array
     {
         foreach ($properties as $key => $property) {
             $properties[$key]['propertyTwos'] = array_map(
-                fn(string $propertyTwoId): array|int|false => $wanted ? $this->propertyHelper->getWantedProperty((int)$propertyTwoId) : $this->propertyHelper->getProperty((int)$propertyTwoId),
+                fn (string $propertyTwoId): array|int|false => $wanted ? $this->propertyHelper->getWantedProperty((int) $propertyTwoId) : $this->propertyHelper->getProperty((int) $propertyTwoId),
                 $property['propertyTwoIds'] ? explode('+', $property['propertyTwoIds']) : []
             );
 
@@ -322,7 +326,9 @@ readonly class VehicleHelper
 
     /**
      * @param array<string, mixed> $filter
+     *
      * @return array<string, mixed>
+     *
      * @throws DoctrineDBALException
      */
     private function keepPageInRange(array $filter): array

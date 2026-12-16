@@ -25,7 +25,7 @@ class IndexController extends AbstractController
     public function index(BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper): Response
     {
         if (!$this->isGranted(BountyTarget::PERMISSION_BOUNTY_TARGET_VIEW)) {
-            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale("you_are_not_allowed_to_access_this_page")));
+            throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')));
         }
 
         $bountyTargetHelper->addMissingUserRows();

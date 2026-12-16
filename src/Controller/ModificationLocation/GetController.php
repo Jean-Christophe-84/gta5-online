@@ -26,14 +26,14 @@ class GetController extends AbstractController
     #[Route(path: '/modification-location/get', name: 'get_modification-location')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getModificationLocation(
-        ReferenceListResponder $referenceListResponder, Request $request, ModificationLocationHelper $modificationLocationHelper
+        ReferenceListResponder $referenceListResponder, Request $request, ModificationLocationHelper $modificationLocationHelper,
     ): JsonResponse {
         return $referenceListResponder->get(
             $modificationLocationHelper,
             [
-                'add'    => ModificationLocation::PERMISSION_MODIFICATION_LOCATION_ADD,
+                'add' => ModificationLocation::PERMISSION_MODIFICATION_LOCATION_ADD,
                 'delete' => ModificationLocation::PERMISSION_MODIFICATION_LOCATION_DELETE,
-                'edit'   => ModificationLocation::PERMISSION_MODIFICATION_LOCATION_EDIT
+                'edit' => ModificationLocation::PERMISSION_MODIFICATION_LOCATION_EDIT,
             ],
             $request
         );

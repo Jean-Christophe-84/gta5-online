@@ -12,7 +12,6 @@ use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -29,9 +28,9 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        ModificationLocationHelper $modificationLocationHelper, ReferenceListResponder $referenceListResponder, Request $request
+        ModificationLocationHelper $modificationLocationHelper, ReferenceListResponder $referenceListResponder, Request $request,
     ): JsonResponse {
-        $type = $request->request->get('modificationLocationId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('modificationLocationId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['name' => 'please_enter_the_name'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
@@ -41,7 +40,7 @@ class FormController extends AbstractController
             /** @var User $user */
             $user = $this->getUser();
 
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(ModificationLocation::PERMISSION_MODIFICATION_LOCATION_EDIT)) {
                     return $referenceListResponder->forbidden();
                 }
@@ -75,7 +74,7 @@ class FormController extends AbstractController
             return $referenceListResponder->saved(
                 $modificationLocationHelper, 'success_modification_location_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_modification_location_form', ['name' => trim($request->request->get('name')), 'type' => $type]

@@ -16,7 +16,8 @@ class OrderByBuilder
 
     /**
      * @param array<int|string, string> $orders
-     * @param array<string, string> $expressions
+     * @param array<string, string>     $expressions
+     *
      * @throws DoctrineDBALException
      */
     public function build(string $query, array $orders, array $expressions = []): string
@@ -33,32 +34,32 @@ class OrderByBuilder
             }
 
             if (isset($expressions[$column])) {
-                $orderBy[] = $expressions[$column] . ' ' . $direction;
+                $orderBy[] = $expressions[$column].' '.$direction;
 
                 continue;
             }
 
             $sqlColumn = str_replace('-', '.', $column);
-            $table     = strstr($sqlColumn, '.', true);
+            $table = strstr($sqlColumn, '.', true);
 
-            if (!preg_match('/\b' . $table . '\b/', $query) || (!isset($this->columns[$sqlColumn]) && !str_contains($query, $sqlColumn))) {
+            if (!preg_match('/\b'.$table.'\b/', $query) || (!isset($this->columns[$sqlColumn]) && !str_contains($query, $sqlColumn))) {
                 continue;
             }
 
-            $orderBy[] = $sqlColumn . ' ' . $direction;
+            $orderBy[] = $sqlColumn.' '.$direction;
         }
 
-        if ($orderBy === []) {
+        if ([] === $orderBy) {
             return '';
         }
 
         $tieBreaker = $this->getTieBreaker($query);
 
-        if ($tieBreaker !== null && !preg_grep('/^' . preg_quote($tieBreaker, '/') . ' /', $orderBy)) {
-            $orderBy[] = $tieBreaker . ' ASC';
+        if (null !== $tieBreaker && !preg_grep('/^'.preg_quote($tieBreaker, '/').' /', $orderBy)) {
+            $orderBy[] = $tieBreaker.' ASC';
         }
 
-        return ' ORDER BY ' . implode(', ', $orderBy);
+        return ' ORDER BY '.implode(', ', $orderBy);
     }
 
     private function getTieBreaker(string $query): ?string
@@ -66,17 +67,17 @@ class OrderByBuilder
         $opened = [];
 
         foreach (str_split($query) as $position => $character) {
-            if ($character === '(') {
+            if ('(' === $character) {
                 $opened[] = $position;
-            } elseif ($character === ')') {
+            } elseif (')' === $character) {
                 array_pop($opened);
             }
         }
 
-        $level   = $opened === [] ? $query : substr($query, end($opened) + 1);
-        $flat    = preg_replace('/\([^()]*+(?:(?R)[^()]*+)*\)/', '()', $level);
-        $matched = preg_match('/\bFROM\s+`?([a-z0-9_]+)`?/i', (string)$flat, $matches);
+        $level = [] === $opened ? $query : substr($query, end($opened) + 1);
+        $flat = preg_replace('/\([^()]*+(?:(?R)[^()]*+)*\)/', '()', $level);
+        $matched = preg_match('/\bFROM\s+`?([a-z0-9_]+)`?/i', (string) $flat, $matches);
 
-        return $matched && isset($this->columns[$matches[1] . '.id']) ? $matches[1] . '.id' : null;
+        return $matched && isset($this->columns[$matches[1].'.id']) ? $matches[1].'.id' : null;
     }
 }

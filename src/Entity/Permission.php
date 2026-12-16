@@ -14,6 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'permission')]
 class Permission
 {
+    use InfoUpdateTrait;
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
     #[ORM\Id]
@@ -36,8 +37,6 @@ class Permission
             return $this->permissionGroups;
         }
     }
-
-    use InfoUpdateTrait;
 
     public function __construct()
     {

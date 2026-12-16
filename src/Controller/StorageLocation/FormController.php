@@ -11,7 +11,6 @@ use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,18 +26,18 @@ class FormController extends AbstractController
     #[Route(path: '/storage-location/form', name: 'form_storage-location', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper   $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
-        ErrorResponder        $errorResponder, ReferenceListResponder $referenceListResponder, Request $request,
-        StorageLocationHelper $storageLocationHelper
+        ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
+        ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request,
+        StorageLocationHelper $storageLocationHelper,
     ): JsonResponse {
-        $type = $request->request->get('storageLocationId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('storageLocationId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['name' => 'please_enter_the_name'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
         try {
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(StorageLocation::PERMISSION_STORAGE_LOCATION_EDIT)) {
                     return $referenceListResponder->forbidden();
                 }
@@ -55,7 +54,7 @@ class FormController extends AbstractController
             $storageLocationLocale = $entityLocaleResolver->resolve($storageLocation, StorageLocationLocale::class);
             $storageLocationLocale->setName(trim($request->request->get('name')));
 
-            $storageLocation->setPropertyRequired((bool)$request->request->get('propertyRequired'));
+            $storageLocation->setPropertyRequired((bool) $request->request->get('propertyRequired'));
 
             $entityManager->persist($storageLocationLocale);
             $entityManager->persist($storageLocation);
@@ -64,7 +63,7 @@ class FormController extends AbstractController
             return $referenceListResponder->saved(
                 $storageLocationHelper, 'success_storage_location_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_storage_location_form', ['name' => trim($request->request->get('name')), 'type' => $type]

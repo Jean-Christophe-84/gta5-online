@@ -11,7 +11,6 @@ use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,17 +26,17 @@ class FormController extends AbstractController
     #[Route(path: '/customization/form', name: 'form_customization', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper    $configurationHelper, CustomizationHelper $customizationHelper, EntityLocaleResolver $entityLocaleResolver,
-        EntityManagerInterface $entityManager, ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request
+        ConfigurationHelper $configurationHelper, CustomizationHelper $customizationHelper, EntityLocaleResolver $entityLocaleResolver,
+        EntityManagerInterface $entityManager, ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request,
     ): JsonResponse {
-        $type = $request->request->get('customizationId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('customizationId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['name' => 'please_enter_the_name'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
         try {
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(Customization::PERMISSION_CUSTOMIZATION_EDIT)) {
                     return $referenceListResponder->forbidden();
                 }
@@ -61,7 +60,7 @@ class FormController extends AbstractController
             return $referenceListResponder->saved(
                 $customizationHelper, 'success_customization_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_customization_form', ['name' => trim($request->request->get('name')), 'type' => $type]

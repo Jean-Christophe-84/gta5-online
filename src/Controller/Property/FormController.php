@@ -20,7 +20,6 @@ use App\Service\ErrorResponder;
 use App\Service\LinkSynchronizer;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -38,14 +37,14 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        LinkSynchronizer    $linkSynchronizer, PropertyHelper $propertyHelper, Request $request
+        LinkSynchronizer $linkSynchronizer, PropertyHelper $propertyHelper, Request $request,
     ): Response {
-        $type = $request->request->get('propertyId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('propertyId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage(
             $request, [
-                'name'  => 'please_enter_the_name',
-                'price' => 'please_enter_the_price'
+                'name' => 'please_enter_the_name',
+                'price' => 'please_enter_the_price',
             ]
         )) {
             return new JsonResponse(['message' => $message, 'success' => false]);
@@ -55,23 +54,23 @@ class FormController extends AbstractController
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
-        $business = $propertyHelper->getBusinessMaximums()[(int)$request->request->get('businessId')] ?? null;
+        $business = $propertyHelper->getBusinessMaximums()[(int) $request->request->get('businessId')] ?? null;
 
-        if ($business && $request->request->get('propertyTypeId') && (int)$business['propertyTypeId'] !== (int)$request->request->get('propertyTypeId')) {
+        if ($business && $request->request->get('propertyTypeId') && (int) $business['propertyTypeId'] !== (int) $request->request->get('propertyTypeId')) {
             return new JsonResponse(
                 ['message' => ucfirst($configurationHelper->getTranslateLocale('the_business_does_not_match_the_property_type')), 'success' => false]
             );
         }
 
         if ($message = $propertyHelper->getBusinessMaximumMessage(
-            (int)$request->request->get('propertyId') ? : null, (int)$request->request->get('businessId') ? : null,
-            (bool)$request->request->get('owned'), (bool)$request->request->get('wanted')
+            (int) $request->request->get('propertyId') ?: null, (int) $request->request->get('businessId') ?: null,
+            (bool) $request->request->get('owned'), (bool) $request->request->get('wanted')
         )) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
         if ($message = $propertyHelper->getParentPropertyMessage(
-            (int)$request->request->get('propertyId') ? : null, (bool)$request->request->get('owned')
+            (int) $request->request->get('propertyId') ?: null, (bool) $request->request->get('owned')
         )) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
@@ -107,7 +106,7 @@ class FormController extends AbstractController
                 $titleUpdate = null;
             }
 
-            if ($type === 'update') {
+            if ('update' === $type) {
                 if (!$this->isGranted(Property::PERMISSION_PROPERTY_EDIT)) {
                     return new JsonResponse(
                         ['message' => ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')), 'success' => false]
@@ -126,7 +125,7 @@ class FormController extends AbstractController
             }
 
             /** @var User $user */
-            $user           = $this->getUser();
+            $user = $this->getUser();
             $propertyLocale = $entityManager->getRepository(PropertyLocale::class)->findOneBy(['property' => $property, 'locale' => $user->getLocale()]);
 
             if (trim($request->request->get('comment'))) {
@@ -165,13 +164,13 @@ class FormController extends AbstractController
             $property->setPropertyLocation($propertyLocation);
             $property->setTitleUpdate($titleUpdate);
             $property->setPrice($request->request->get('price'));
-            $property->setDiscountedPrice($request->request->get('discountedPrice') ? : null);
-            $property->setDiscountedPercentage($request->request->get('discountedPercentage') ? : null);
-            $property->setCapacityVehicles($request->request->get('capacityVehicles') ? : null);
-            $property->setCapacityBicycles($request->request->get('capacityBicycles') ? : null);
+            $property->setDiscountedPrice($request->request->get('discountedPrice') ?: null);
+            $property->setDiscountedPercentage($request->request->get('discountedPercentage') ?: null);
+            $property->setCapacityVehicles($request->request->get('capacityVehicles') ?: null);
+            $property->setCapacityBicycles($request->request->get('capacityBicycles') ?: null);
 
             if ($this->isGranted('ROLE_ADMIN')) {
-                $property->setUrl($request->request->get('url') ? : null);
+                $property->setUrl($request->request->get('url') ?: null);
             }
 
             $entityManager->persist($property);
@@ -180,14 +179,14 @@ class FormController extends AbstractController
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(PropertyPropertyAcquisition::class)->findBy(['property' => $property]), 'PropertyAcquisition',
                 PropertyAcquisition::class, $request->request->all('propertyAcquisitionIds'),
-                fn(PropertyAcquisition $propertyAcquisition) => new PropertyPropertyAcquisition()->setProperty($property)->setPropertyAcquisition(
+                fn (PropertyAcquisition $propertyAcquisition) => new PropertyPropertyAcquisition()->setProperty($property)->setPropertyAcquisition(
                     $propertyAcquisition
                 )
             );
             $linkSynchronizer->syncIds(
                 $entityManager->getRepository(PropertyProperty::class)->findBy(['propertyOne' => $property]), 'PropertyTwo', Property::class,
                 $request->request->all('propertyTwoIds'),
-                fn(Property $propertyTwo) => new PropertyProperty()->setPropertyOne($property)->setPropertyTwo($propertyTwo)
+                fn (Property $propertyTwo) => new PropertyProperty()->setPropertyOne($property)->setPropertyTwo($propertyTwo)
             );
 
             $entityManager->flush();
@@ -196,20 +195,20 @@ class FormController extends AbstractController
 
             return new JsonResponse(
                 [
-                    'filter'     => $this->renderView('Property/_partial/filter.html.twig', $parameters),
-                    'filterTwo'  => $this->renderView('Property/_partial/filter_two.html.twig', $parameters),
-                    'message'    => ucfirst(
+                    'filter' => $this->renderView('Property/_partial/filter.html.twig', $parameters),
+                    'filterTwo' => $this->renderView('Property/_partial/filter_two.html.twig', $parameters),
+                    'message' => ucfirst(
                         $configurationHelper->getTranslateLocale(
                             'success_property_form', ['name' => trim($request->request->get('name')), 'type' => $type]
                         )
                     ),
                     'properties' => $parameters['properties'],
-                    'success'    => true,
-                    'summary'    => $this->renderView('_partial/summary.html.twig', ['entity' => 'properties', 'summary' => $parameters['summary']]),
-                    'template'   => $this->renderView('Property/_partial/template.html.twig', $parameters)
+                    'success' => true,
+                    'summary' => $this->renderView('_partial/summary.html.twig', ['entity' => 'properties', 'summary' => $parameters['summary']]),
+                    'template' => $this->renderView('Property/_partial/template.html.twig', $parameters),
                 ]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_property_form', ['name' => trim($request->request->get('name')), 'type' => $type]

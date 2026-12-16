@@ -12,7 +12,7 @@ readonly class HeistCasinoHelper
 {
     public function __construct(
         private ConfigurationHelper $configurationHelper, private HeistCasinoRepository $heistCasinoRepository, private VehicleHelper $vehicleHelper,
-        private WeaponHelper        $weaponHelper
+        private WeaponHelper $weaponHelper,
     ) {
     }
 
@@ -24,7 +24,7 @@ readonly class HeistCasinoHelper
         return [
             HeistCasinoApproach::CUNNING,
             HeistCasinoApproach::STEALTHY,
-            HeistCasinoApproach::BRUTAL
+            HeistCasinoApproach::BRUTAL,
         ];
     }
 
@@ -43,12 +43,13 @@ readonly class HeistCasinoHelper
     {
         return [
             HeistCasinoDifficulty::NORMAL,
-            HeistCasinoDifficulty::HARD
+            HeistCasinoDifficulty::HARD,
         ];
     }
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getHeistCasinoDrivers(): array
@@ -59,8 +60,8 @@ readonly class HeistCasinoHelper
 
                 $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] = '
                     <tr>
-                        <td>' . htmlspecialchars((string)$heistCasinoDriver['name'], ENT_QUOTES) . '</td>
-                        <td>' . $this->configurationHelper->formatPercent($heistCasinoDriver['percent'], 2, true) . '</td>
+                        <td>'.htmlspecialchars((string) $heistCasinoDriver['name'], ENT_QUOTES).'</td>
+                        <td>'.$this->configurationHelper->formatPercent($heistCasinoDriver['percent'], 2, true).'</td>
                         <td>
                 ';
 
@@ -73,7 +74,7 @@ readonly class HeistCasinoHelper
 
                     $first = false;
 
-                    $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] .= htmlspecialchars($this->vehicleHelper->getNameAndAverageVehicle((int)$heistCasinoDriverVehicle), ENT_QUOTES);
+                    $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] .= htmlspecialchars($this->vehicleHelper->getNameAndAverageVehicle((int) $heistCasinoDriverVehicle), ENT_QUOTES);
                 }
 
                 $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] .= '</td></tr>';
@@ -85,6 +86,7 @@ readonly class HeistCasinoHelper
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getHeistCasinoHackers(): array
@@ -94,6 +96,7 @@ readonly class HeistCasinoHelper
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getHeistCasinoMainLoots(): array
@@ -103,6 +106,7 @@ readonly class HeistCasinoHelper
 
     /**
      * @return list<array<string, mixed>>
+     *
      * @throws DoctrineDBALException
      */
     public function getHeistCasinoGunmen(): array
@@ -111,40 +115,40 @@ readonly class HeistCasinoHelper
             foreach ($heistCasinoGunmen as $keyHeistCasinoGunman => $heistCasinoGunman) {
                 $heistCasinoGunmanWeapons = explode('+', $heistCasinoGunman['heistCasinoGunmanWeapons']);
 
-                $heistCasinoGunmanWeapon         = explode(':', $heistCasinoGunmanWeapons[0]);
+                $heistCasinoGunmanWeapon = explode(':', $heistCasinoGunmanWeapons[0]);
                 $heistCasinoGunmanWeaponApproach = $heistCasinoGunmanWeapon[1];
 
                 $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] = '
                     <tr>
-                        <td rowspan="' . count($this->getApproaches()) . '">' . htmlspecialchars((string)$heistCasinoGunman['name'], ENT_QUOTES) . '</td>
-                        <td rowspan="' . count($this->getApproaches()) . '">' . $this->configurationHelper->formatPercent($heistCasinoGunman['percent'], 2, true) . '</td>
+                        <td rowspan="'.count($this->getApproaches()).'">'.htmlspecialchars((string) $heistCasinoGunman['name'], ENT_QUOTES).'</td>
+                        <td rowspan="'.count($this->getApproaches()).'">'.$this->configurationHelper->formatPercent($heistCasinoGunman['percent'], 2, true).'</td>
                 ';
 
                 $first = true;
 
                 foreach ($heistCasinoGunmanWeapons as $keyHeistCasinoGunmanWeapon => $heistCasinoGunmanWeapon) {
-                    $heistCasinoGunmanWeapon         = explode(':', $heistCasinoGunmanWeapons[$keyHeistCasinoGunmanWeapon]);
+                    $heistCasinoGunmanWeapon = explode(':', $heistCasinoGunmanWeapons[$keyHeistCasinoGunmanWeapon]);
                     $heistCasinoGunmanWeaponWeaponId = $heistCasinoGunmanWeapon[0];
 
                     if ($heistCasinoGunmanWeaponApproach != $heistCasinoGunmanWeapon[1]) {
                         $heistCasinoGunmanWeaponApproach = $heistCasinoGunmanWeapon[1];
 
                         $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= '
-                            </td></tr><tr></td><td>' . $this->getApproachLabel($heistCasinoGunmanWeaponApproach) . '</td><td>
+                            </td></tr><tr></td><td>'.$this->getApproachLabel($heistCasinoGunmanWeaponApproach).'</td><td>
                         ';
                     } else {
                         if (!$first) {
                             $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= ' / ';
                         } else {
                             $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= '
-                                <td>' . $this->getApproachLabel($heistCasinoGunmanWeaponApproach) . '</td><td>
+                                <td>'.$this->getApproachLabel($heistCasinoGunmanWeaponApproach).'</td><td>
                             ';
                         }
                     }
 
                     $first = false;
 
-                    $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= htmlspecialchars($this->weaponHelper->getNameAndAverageWeapon((int)$heistCasinoGunmanWeaponWeaponId), ENT_QUOTES);
+                    $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= htmlspecialchars($this->weaponHelper->getNameAndAverageWeapon((int) $heistCasinoGunmanWeaponWeaponId), ENT_QUOTES);
                 }
             }
         }
@@ -157,16 +161,16 @@ readonly class HeistCasinoHelper
      */
     public function isValidValue(string $place, ?string $value): bool
     {
-        if ($value === null) {
+        if (null === $value) {
             return true;
         }
 
         return match ($place) {
-            'approach'           => HeistCasinoApproach::tryFrom($value) !== null,
-            'difficulty'         => HeistCasinoDifficulty::tryFrom($value) !== null,
+            'approach' => null !== HeistCasinoApproach::tryFrom($value),
+            'difficulty' => null !== HeistCasinoDifficulty::tryFrom($value),
             'driver_id', 'gunman_id', 'hacker_id', 'main_loot_id' => $this->heistCasinoRepository->hasCrewOrLoot($place, $value),
             'first_time_in_week' => in_array($value, ['0', '1'], true),
-            default              => false
+            default => false,
         };
     }
 
@@ -175,24 +179,24 @@ readonly class HeistCasinoHelper
      */
     public function optimizeProfits(HeistCasino $heistCasino): array
     {
-        if ($heistCasino->getDifficulty() == HeistCasinoDifficulty::NORMAL) {
+        if (HeistCasinoDifficulty::NORMAL == $heistCasino->getDifficulty()) {
             $amountEliteChallenge = 50000;
-            $percentDifficulty    = 1;
-        } elseif ($heistCasino->getDifficulty() == HeistCasinoDifficulty::HARD) {
+            $percentDifficulty = 1;
+        } elseif (HeistCasinoDifficulty::HARD == $heistCasino->getDifficulty()) {
             $amountEliteChallenge = 100000;
-            $percentDifficulty    = 1.1;
+            $percentDifficulty = 1.1;
         } else {
             $amountEliteChallenge = 0;
-            $percentDifficulty    = 1;
+            $percentDifficulty = 1;
         }
 
-        if ($heistCasino->isFirstTimeInWeek() !== null && !$heistCasino->isFirstTimeInWeek()) {
+        if (null !== $heistCasino->isFirstTimeInWeek() && !$heistCasino->isFirstTimeInWeek()) {
             $percentDifficulty /= 4;
         }
 
         return [
             'amountEliteChallenge' => $amountEliteChallenge,
-            'total'                => $heistCasino->getMainLoot()?->getPrice() * $percentDifficulty
+            'total' => $heistCasino->getMainLoot()?->getPrice() * $percentDifficulty,
         ];
     }
 

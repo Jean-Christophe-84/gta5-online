@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'vehicle_locale')]
 class VehicleLocale
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'vehicleLocales')]
@@ -27,9 +28,6 @@ class VehicleLocale
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $unlockVehicle = null;
-
-
-    use InfoUpdateTrait;
 
     public function getVehicle(): ?Vehicle
     {

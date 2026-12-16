@@ -9,7 +9,6 @@ use App\Service\AfterResponse;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -35,22 +34,22 @@ class ResetPasswordController extends AbstractController
     #[Route(path: '/user/reset-password', name: 'check_reset_password_user', methods: ['POST'])]
     public function resetPassword(
         AfterResponse $afterResponse, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        Security      $security, UserHelper $userHelper, UserPasswordHasherInterface $userPasswordHasher
+        Security $security, UserHelper $userHelper, UserPasswordHasherInterface $userPasswordHasher,
     ): JsonResponse {
-        $password = (string)$request->request->get('password');
+        $password = (string) $request->request->get('password');
 
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['password' => 'please_enter_the_password'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
-        if ($password !== (string)$request->request->get('passwordConfirmation')) {
+        if ($password !== (string) $request->request->get('passwordConfirmation')) {
             return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('the_passwords_are_not_identical')), 'success' => false]);
         }
 
         try {
-            $user = $entityManager->getRepository(User::class)->find((int)$request->request->get('userId'));
+            $user = $entityManager->getRepository(User::class)->find((int) $request->request->get('userId'));
 
-            if (!$user || !$user->getActive() || !$userHelper->checkCode($user, (string)$request->request->get('code'))) {
+            if (!$user || !$user->getActive() || !$userHelper->checkCode($user, (string) $request->request->get('code'))) {
                 return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('this_link_is_invalid_or_has_expired')), 'success' => false]);
             }
 
@@ -64,12 +63,12 @@ class ResetPasswordController extends AbstractController
 
             $entityManager->flush();
 
-            $afterResponse->add(fn() => $userHelper->sendPasswordChanged($user));
+            $afterResponse->add(fn () => $userHelper->sendPasswordChanged($user));
 
             $security->login($user, 'form_login', 'main');
 
             return new JsonResponse(['redirect' => $this->generateUrl('homepage'), 'success' => true]);
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             return $errorResponder->json($exception, ucfirst($configurationHelper->getTranslateLocale('an_error_occurred_while_changing_the_password')));
         }
     }

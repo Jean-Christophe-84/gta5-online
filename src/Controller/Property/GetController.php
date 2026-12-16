@@ -32,7 +32,7 @@ class GetController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getProperty(
         ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder, EntityManagerInterface $entityManager,
-        PropertyHelper      $propertyHelper, Request $request
+        PropertyHelper $propertyHelper, Request $request,
     ): Response {
         $delete = $request->query->getBoolean('delete');
 
@@ -51,32 +51,32 @@ class GetController extends AbstractController
         }
 
         /** @var User $user */
-        $user   = $this->getUser();
+        $user = $this->getUser();
         $locale = $entityManager->getRepository(Locale::class)->find($user->getLocale()->id);
 
         $template = $this->renderView(
             'Property/_partial/body.html.twig',
             [
-                'businesses'                 => $propertyHelper->getBusinessMaximums((int)$request->query->get('propertyId') ? : null),
-                'parentPropertyMessage'      => $propertyHelper->getParentPropertyMessage((int)$request->query->get('propertyId') ? : null, true),
-                'property'                   => $request->query->get('propertyId') ? $propertyHelper->getProperty(
+                'businesses' => $propertyHelper->getBusinessMaximums((int) $request->query->get('propertyId') ?: null),
+                'parentPropertyMessage' => $propertyHelper->getParentPropertyMessage((int) $request->query->get('propertyId') ?: null, true),
+                'property' => $request->query->get('propertyId') ? $propertyHelper->getProperty(
                     $request->query->getInt('propertyId')
                 ) : null,
                 'propertyAcquisitionLocales' => $entityManager->getRepository(PropertyAcquisitionLocale::class)->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'propertyAreas'              => $entityManager->getRepository(PropertyArea::class)->findBy([], ['name' => 'ASC']),
-                'propertyLocations'          => $entityManager->getRepository(PropertyLocation::class)->findBy([], ['name' => 'ASC']),
-                'propertyTwos'               => $entityManager->getRepository(Property::class)->findBy([], ['name' => 'ASC']),
-                'propertyTypeLocales'        => $entityManager->getRepository(PropertyTypeLocale::class)->findBy(
+                'propertyAreas' => $entityManager->getRepository(PropertyArea::class)->findBy([], ['name' => 'ASC']),
+                'propertyLocations' => $entityManager->getRepository(PropertyLocation::class)->findBy([], ['name' => 'ASC']),
+                'propertyTwos' => $entityManager->getRepository(Property::class)->findBy([], ['name' => 'ASC']),
+                'propertyTypeLocales' => $entityManager->getRepository(PropertyTypeLocale::class)->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'titleUpdates'               => $entityManager->getRepository(TitleUpdate::class)->findBy([], ['name' => 'ASC'])
+                'titleUpdates' => $entityManager->getRepository(TitleUpdate::class)->findBy([], ['name' => 'ASC']),
             ]
         );
 
         if ($delete) {
-            return $deletionResponder->json($template, $propertyHelper->getDeletion((int)$request->query->get('propertyId')));
+            return $deletionResponder->json($template, $propertyHelper->getDeletion((int) $request->query->get('propertyId')));
         }
 
         return new JsonResponse(['success' => true, 'template' => $template]);

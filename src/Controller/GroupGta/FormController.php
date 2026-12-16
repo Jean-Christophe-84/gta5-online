@@ -11,7 +11,6 @@ use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,21 +27,21 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
     public function edit(
         ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
-        ErrorResponder      $errorResponder, GroupGtaHelper $groupGtaHelper, ReferenceListResponder $referenceListResponder, Request $request
+        ErrorResponder $errorResponder, GroupGtaHelper $groupGtaHelper, ReferenceListResponder $referenceListResponder, Request $request,
     ): JsonResponse {
-        $type = $request->request->get('groupGtaId') !== "" ? 'update' : 'add';
+        $type = '' !== $request->request->get('groupGtaId') ? 'update' : 'add';
 
         if ($message = $configurationHelper->getMissingFieldMessage(
             $request, [
-                'name'        => 'please_enter_the_name',
-                'description' => 'please_enter_the_description'
+                'name' => 'please_enter_the_name',
+                'description' => 'please_enter_the_description',
             ]
         )) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
         try {
-            if ($type === 'update') {
+            if ('update' === $type) {
                 $groupGta = $entityManager->getRepository(GroupGta::class)->find($request->request->get('groupGtaId'));
             } else {
                 $groupGta = new GroupGta();
@@ -54,7 +53,7 @@ class FormController extends AbstractController
                 }
 
                 $groupGta->setDefault(true);
-            } else if ($groupGta->getDefault()) {
+            } elseif ($groupGta->getDefault()) {
                 return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('a_default_group_is_required')), 'success' => false]);
             }
 
@@ -76,7 +75,7 @@ class FormController extends AbstractController
             return $referenceListResponder->saved(
                 $groupGtaHelper, 'success_group_gta_form', ['name' => trim($request->request->get('name')), 'type' => $type]
             );
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             $message = ucfirst(
                 $configurationHelper->getTranslateLocale(
                     'error_group_gta_form', ['name' => trim($request->request->get('name')), 'type' => $type]

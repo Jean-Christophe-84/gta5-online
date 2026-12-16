@@ -43,7 +43,7 @@ class ConfigurationHelperTest extends KernelTestCase
     {
         $result = $this->getHelper($locale)->$method(...$arguments);
 
-        if ($expected === '') {
+        if ('' === $expected) {
             $this->assertSame('', $result);
 
             return;

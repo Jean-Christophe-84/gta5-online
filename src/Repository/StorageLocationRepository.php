@@ -27,8 +27,8 @@ class StorageLocationRepository extends AbstractReferenceRepository
     protected function getDeletionBlockerQueries(): array
     {
         return [
-            'property_types' => "SELECT COALESCE(property_type_locale.name, property_type.id) FROM property_type_storage_location INNER JOIN property_type ON property_type.id = property_type_storage_location.property_type_id LEFT JOIN property_type_locale ON property_type_locale.property_type_id = property_type.id AND property_type_locale.locale_id = :localeId WHERE property_type_storage_location.storage_location_id = :id ORDER BY 1",
-            'vehicles' => "SELECT vehicle.name FROM vehicle_storage_location INNER JOIN vehicle ON vehicle.id = vehicle_storage_location.vehicle_id WHERE vehicle_storage_location.storage_location_id = :id ORDER BY vehicle.name"
+            'property_types' => 'SELECT COALESCE(property_type_locale.name, property_type.id) FROM property_type_storage_location INNER JOIN property_type ON property_type.id = property_type_storage_location.property_type_id LEFT JOIN property_type_locale ON property_type_locale.property_type_id = property_type.id AND property_type_locale.locale_id = :localeId WHERE property_type_storage_location.storage_location_id = :id ORDER BY 1',
+            'vehicles' => 'SELECT vehicle.name FROM vehicle_storage_location INNER JOIN vehicle ON vehicle.id = vehicle_storage_location.vehicle_id WHERE vehicle_storage_location.storage_location_id = :id ORDER BY vehicle.name',
         ];
     }
 }

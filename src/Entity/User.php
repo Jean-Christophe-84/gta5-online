@@ -4,11 +4,9 @@ namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
 use App\Repository\UserRepository;
-use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Override;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -20,6 +18,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['mail'], message: 'this_mail_already_exists')]
 class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUserInterface, \Stringable
 {
+    use InfoUpdateTrait;
     #[ORM\Column(nullable: false)]
     #[ORM\GeneratedValue]
     #[ORM\Id]
@@ -64,7 +63,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
     private array $roles = [];
 
     #[ORM\Column(nullable: true)]
-    private ?DateTime $lastActivity = null;
+    private ?\DateTime $lastActivity = null;
 
     #[ORM\Column(nullable: false)]
     private bool $verifyMail;
@@ -73,7 +72,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
     private string $verifyCode;
 
     #[ORM\Column(nullable: true)]
-    private ?DateTime $verifyCodeExpiresAt = null;
+    private ?\DateTime $verifyCodeExpiresAt = null;
 
     #[ORM\Column(nullable: false, options: ['default' => 0])]
     private int $verifyAttempts = 0;
@@ -82,7 +81,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
     private bool $personalDatas;
 
     #[ORM\Column(nullable: true)]
-    private ?DateTime $inactivityWarnedAt = null;
+    private ?\DateTime $inactivityWarnedAt = null;
 
     public string $temp;
 
@@ -134,16 +133,14 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         }
     }
 
-    use InfoUpdateTrait;
-
     public function __construct()
     {
-        $this->bountyTargetUsers                              = new ArrayCollection();
+        $this->bountyTargetUsers = new ArrayCollection();
         $this->heistKortzCenterHeistKortzCenterSecondaryLoots = new ArrayCollection();
-        $this->loginSuccesses                                 = new ArrayCollection();
-        $this->propertyUsers                                  = new ArrayCollection();
-        $this->vehicleUsers                                   = new ArrayCollection();
-        $this->weaponUsers                                    = new ArrayCollection();
+        $this->loginSuccesses = new ArrayCollection();
+        $this->propertyUsers = new ArrayCollection();
+        $this->vehicleUsers = new ArrayCollection();
+        $this->weaponUsers = new ArrayCollection();
     }
 
     public function getGroupGta(): GroupGta
@@ -218,7 +215,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         return $this;
     }
 
-    #[Override]
+    #[\Override]
     public function getPassword(): string
     {
         return $this->password;
@@ -255,7 +252,7 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         return $this;
     }
 
-    #[Override]
+    #[\Override]
     public function getRoles(): array
     {
         return $this->roles;
@@ -271,14 +268,14 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         return $this;
     }
 
-    public function getLastActivity(): ?DateTime
+    public function getLastActivity(): ?\DateTime
     {
         return $this->lastActivity;
     }
 
     public function setLastActivity(): static
     {
-        $this->lastActivity = new DateTime();
+        $this->lastActivity = new \DateTime();
 
         return $this;
     }
@@ -307,12 +304,12 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         return $this;
     }
 
-    public function getVerifyCodeExpiresAt(): ?DateTime
+    public function getVerifyCodeExpiresAt(): ?\DateTime
     {
         return $this->verifyCodeExpiresAt;
     }
 
-    public function setVerifyCodeExpiresAt(?DateTime $verifyCodeExpiresAt): static
+    public function setVerifyCodeExpiresAt(?\DateTime $verifyCodeExpiresAt): static
     {
         $this->verifyCodeExpiresAt = $verifyCodeExpiresAt;
 
@@ -331,12 +328,12 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
         return $this;
     }
 
-    public function getInactivityWarnedAt(): ?DateTime
+    public function getInactivityWarnedAt(): ?\DateTime
     {
         return $this->inactivityWarnedAt;
     }
 
-    public function setInactivityWarnedAt(?DateTime $inactivityWarnedAt): static
+    public function setInactivityWarnedAt(?\DateTime $inactivityWarnedAt): static
     {
         $this->inactivityWarnedAt = $inactivityWarnedAt;
 
@@ -359,34 +356,34 @@ class User implements EquatableInterface, UserInterface, PasswordAuthenticatedUs
 
     public function getPasswordEdit(): ?string
     {
-        return "";
+        return '';
     }
 
     public function setPasswordEdit(?string $password): void
     {
     }
 
-    #[Override]
+    #[\Override]
     public function getUserIdentifier(): string
     {
         return $this->mail;
     }
 
-    #[Override]
+    #[\Override]
     public function isEqualTo(UserInterface $user): bool
     {
         return $user instanceof self && $user->getActive() && $this->getActive() && $user->getUserIdentifier() === $this->getUserIdentifier()
                && $user->getPassword() === $this->getPassword() && $user->getRoles() === $this->getRoles();
     }
 
-    #[Override]
+    #[\Override]
     public function eraseCredentials(): void
     {
     }
 
-    #[Override]
+    #[\Override]
     public function __toString(): string
     {
-        return $this->firstname . " " . $this->lastname;
+        return $this->firstname.' '.$this->lastname;
     }
 }

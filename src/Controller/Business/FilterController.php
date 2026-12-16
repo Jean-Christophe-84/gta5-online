@@ -6,7 +6,6 @@ use App\Entity\Business;
 use App\Helper\BusinessHelper;
 use App\Helper\ConfigurationHelper;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,7 +18,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class FilterController extends AbstractController
 {
     /**
-     * @throws DoctrineDBALException|Exception
+     * @throws DoctrineDBALException|\Exception
      */
     #[Route(path: '/business/filter', name: 'filter_business')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
@@ -31,10 +30,10 @@ class FilterController extends AbstractController
             );
         }
 
-        $filter['titleUpdateId']  = (int)$request->query->get('titleUpdateId');
-        $filter['propertyTypeId'] = (int)$request->query->get('propertyTypeId');
-        $filter['search']         = (string)$request->query->get('search');
-        $filter['page']           = max(1, (int)$request->query->get('page'));
+        $filter['titleUpdateId'] = (int) $request->query->get('titleUpdateId');
+        $filter['propertyTypeId'] = (int) $request->query->get('propertyTypeId');
+        $filter['search'] = (string) $request->query->get('search');
+        $filter['page'] = max(1, (int) $request->query->get('page'));
 
         if (!$request->query->get('orderNew')) {
             $filter['order'] = $businessHelper->getFilter()['order'];
@@ -46,29 +45,29 @@ class FilterController extends AbstractController
 
         $requestStack->getSession()->set('business', $filter);
 
-        $filter     = $businessHelper->getFilter();
+        $filter = $businessHelper->getFilter();
         $businesses = $businessHelper->getBusinesses($filter);
 
         return new JsonResponse(
             [
                 'businesses' => $businesses,
-                'filter'     => $this->renderView(
+                'filter' => $this->renderView(
                     'Business/_partial/filter.html.twig',
                     [
-                        'filter'                => $filter,
+                        'filter' => $filter,
                         'filterPropertyTypeIds' => $businessHelper->getFilterPropertyTypeIds($filter),
-                        'filterTitleUpdateIds'  => $businessHelper->getFilterTitleUpdateIds($filter)
+                        'filterTitleUpdateIds' => $businessHelper->getFilterTitleUpdateIds($filter),
                     ]
                 ),
-                'success'    => true,
-                'template'   => $this->renderView(
+                'success' => true,
+                'template' => $this->renderView(
                     'Business/_partial/template.html.twig',
                     [
                         'businesses' => $businesses,
-                        'filter'     => $filter,
-                        'totalNames' => $businessHelper->getTotalNames()
+                        'filter' => $filter,
+                        'totalNames' => $businessHelper->getTotalNames(),
                     ]
-                )
+                ),
             ]
         );
     }

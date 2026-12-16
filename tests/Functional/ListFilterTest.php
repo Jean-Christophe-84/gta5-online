@@ -8,32 +8,32 @@ use Symfony\Component\DomCrawler\Crawler;
 
 class ListFilterTest extends AppWebTestCase
 {
-    const array LISTS = [
-        '/bounty-targets'         => '/bounty-target/filter',
-        '/business-goods'         => '/business-good/filter',
-        '/businesses'             => '/business/filter',
-        '/customizations'         => '/customization/filter',
-        '/delivery-methods'       => '/delivery-method/filter',
-        '/group-gtas'             => '/group-gta/filter',
-        '/login-errors'           => '/login-error/filter',
-        '/login-successes'        => '/login-success/filter',
+    public const array LISTS = [
+        '/bounty-targets' => '/bounty-target/filter',
+        '/business-goods' => '/business-good/filter',
+        '/businesses' => '/business/filter',
+        '/customizations' => '/customization/filter',
+        '/delivery-methods' => '/delivery-method/filter',
+        '/group-gtas' => '/group-gta/filter',
+        '/login-errors' => '/login-error/filter',
+        '/login-successes' => '/login-success/filter',
         '/modification-locations' => '/modification-location/filter',
-        '/properties'             => '/property/filter',
-        '/property-acquisitions'  => '/property-acquisition/filter',
-        '/property-types'         => '/property-type/filter',
-        '/storage-locations'      => '/storage-location/filter',
-        '/title-updates'          => '/title-update/filter',
-        '/users'                  => '/user/filter',
-        '/vehicle-acquisitions'   => '/vehicle-acquisition/filter',
-        '/vehicle-classes'        => '/vehicle-class/filter',
-        '/vehicle-manufacturers'  => '/vehicle-manufacturer/filter',
-        '/vehicles'               => '/vehicle/filter',
-        '/weapon-acquisitions'    => '/weapon-acquisition/filter',
-        '/weapon-manufacturers'   => '/weapon-manufacturer/filter',
-        '/weapons'                => '/weapon/filter'
+        '/properties' => '/property/filter',
+        '/property-acquisitions' => '/property-acquisition/filter',
+        '/property-types' => '/property-type/filter',
+        '/storage-locations' => '/storage-location/filter',
+        '/title-updates' => '/title-update/filter',
+        '/users' => '/user/filter',
+        '/vehicle-acquisitions' => '/vehicle-acquisition/filter',
+        '/vehicle-classes' => '/vehicle-class/filter',
+        '/vehicle-manufacturers' => '/vehicle-manufacturer/filter',
+        '/vehicles' => '/vehicle/filter',
+        '/weapon-acquisitions' => '/weapon-acquisition/filter',
+        '/weapon-manufacturers' => '/weapon-manufacturer/filter',
+        '/weapons' => '/weapon/filter',
     ];
 
-    const array FILTERS = [
+    public const array FILTERS = [
         '/property/filter' => [
             ['businessId', 'SELECT MIN(business_id) FROM property'],
             ['capacityBicycles', 1],
@@ -46,9 +46,9 @@ class ListFilterTest extends AppWebTestCase
             ['propertyTypeId', 'SELECT MIN(property_type_id) FROM property'],
             ['titleUpdateId', 'SELECT MIN(title_update_id) FROM property'],
             ['wanted', 1],
-            ['wanted', 0]
+            ['wanted', 0],
         ],
-        '/vehicle/filter'  => [
+        '/vehicle/filter' => [
             ['evolution', 1],
             ['notStorageLocationIds', ['SELECT MIN(id) FROM storage_location']],
             ['notVehicleAcquisitionIds', ['SELECT MIN(id) FROM vehicle_acquisition']],
@@ -65,9 +65,9 @@ class ListFilterTest extends AppWebTestCase
             ['vehicleManufacturerId', 'SELECT MIN(vehicle_manufacturer_id) FROM vehicle'],
             ['vehicleTwo', 1],
             ['wantedProperty', 1],
-            ['wantedPropertyId', 'SELECT MIN(wanted_property_id) FROM vehicle_user']
+            ['wantedPropertyId', 'SELECT MIN(wanted_property_id) FROM vehicle_user'],
         ],
-        '/weapon/filter'   => [
+        '/weapon/filter' => [
             ['evolution', 1],
             ['notWeaponAcquisitionIds', ['SELECT MIN(id) FROM weapon_acquisition']],
             ['notWeaponClassIds', ['SELECT MIN(id) FROM weapon_class']],
@@ -77,8 +77,8 @@ class ListFilterTest extends AppWebTestCase
             ['weaponAcquisitionIds', ['SELECT MIN(id) FROM weapon_acquisition']],
             ['weaponClassIds', ['SELECT MIN(id) FROM weapon_class']],
             ['weaponManufacturerId', 'SELECT MIN(weapon_manufacturer_id) FROM weapon'],
-            ['weaponTwo', 1]
-        ]
+            ['weaponTwo', 1],
+        ],
     ];
 
     /**
@@ -88,7 +88,7 @@ class ListFilterTest extends AppWebTestCase
     {
         foreach (self::FILTERS as $route => $filters) {
             foreach ($filters as [$parameter, $value]) {
-                yield $route . ' ' . $parameter . '=' . json_encode($value) => [$route, $parameter, $value];
+                yield $route.' '.$parameter.'='.json_encode($value) => [$route, $parameter, $value];
             }
         }
     }
@@ -121,7 +121,7 @@ class ListFilterTest extends AppWebTestCase
         foreach (self::FILTERS as $route => $filters) {
             foreach ($filters as [$parameter, $value]) {
                 if (is_array($value) && !str_starts_with($parameter, 'not')) {
-                    yield $route . ' ' . $parameter => [$route, $parameter, $value[0]];
+                    yield $route.' '.$parameter => [$route, $parameter, $value[0]];
                 }
             }
         }
@@ -136,14 +136,14 @@ class ListFilterTest extends AppWebTestCase
         $this->loginAs(1, 'ROLE_ADMIN');
 
         if (is_array($value)) {
-            $value = array_map(fn(string $query) => (string)$this->fetchOne($query), $value);
+            $value = array_map(fn (string $query) => (string) $this->fetchOne($query), $value);
         } elseif (is_string($value)) {
-            $value = (string)$this->fetchOne($value);
+            $value = (string) $this->fetchOne($value);
         }
 
         $this->client->request('GET', $route, [$parameter => $value]);
 
-        $this->assertFilterSucceeded($route . ' ' . $parameter);
+        $this->assertFilterSucceeded($route.' '.$parameter);
     }
 
     #[DataProvider('flagProvider')]
@@ -152,10 +152,10 @@ class ListFilterTest extends AppWebTestCase
         $this->loginAs(1, 'ROLE_ADMIN');
 
         $this->client->request('GET', $route, array_fill_keys($flags, 'null'));
-        $explicit = json_decode((string)$this->client->getResponse()->getContent(), true);
+        $explicit = json_decode((string) $this->client->getResponse()->getContent(), true);
 
         $this->client->request('GET', $route);
-        $missing = json_decode((string)$this->client->getResponse()->getContent(), true);
+        $missing = json_decode((string) $this->client->getResponse()->getContent(), true);
 
         $this->assertSame($explicit['template'], $missing['template'], $route);
         $this->assertSame($explicit['filter'], $missing['filter'], $route);
@@ -169,16 +169,16 @@ class ListFilterTest extends AppWebTestCase
     {
         $this->loginAs(1, 'ROLE_ADMIN');
 
-        $selector = '#filter' . ucfirst($parameter) . ' option';
+        $selector = '#filter'.ucfirst($parameter).' option';
 
         $this->client->request('GET', $route);
         $all = $this->countFilterOptions($selector);
 
-        $this->client->request('GET', $route, [$parameter => [(string)$this->fetchOne($query)]]);
+        $this->client->request('GET', $route, [$parameter => [(string) $this->fetchOne($query)]]);
         $selected = $this->countFilterOptions($selector);
 
-        $this->assertGreaterThan(1, $all, $route . ' ' . $parameter);
-        $this->assertSame($all, $selected, $route . ' ' . $parameter);
+        $this->assertGreaterThan(1, $all, $route.' '.$parameter);
+        $this->assertSame($all, $selected, $route.' '.$parameter);
     }
 
     /**
@@ -189,21 +189,21 @@ class ListFilterTest extends AppWebTestCase
         $this->loginAs(1, 'ROLE_ADMIN');
 
         $this->connection->insert('user', [
-            'active'         => 0,
-            'firstname'      => 'Filtre',
-            'group_gta_id'   => 4,
-            'lastname'       => 'Filtre',
-            'locale_id'      => 1,
-            'mail'           => 'filter@example.com',
-            'password'       => 'x',
+            'active' => 0,
+            'firstname' => 'Filtre',
+            'group_gta_id' => 4,
+            'lastname' => 'Filtre',
+            'locale_id' => 1,
+            'mail' => 'filter@example.com',
+            'password' => 'x',
             'personal_datas' => 1,
-            'roles'          => json_encode(['ROLE_USER']),
-            'username'       => 'filtre',
-            'verify_code'    => '',
-            'verify_mail'    => 1
+            'roles' => json_encode(['ROLE_USER']),
+            'username' => 'filtre',
+            'verify_code' => '',
+            'verify_mail' => 1,
         ]);
-        $otherId = (int)$this->connection->lastInsertId();
-        $all     = ['groupGtaId' => 0, 'active' => 'null', 'role' => '0', 'search' => '', 'page' => 1];
+        $otherId = (int) $this->connection->lastInsertId();
+        $all = ['groupGtaId' => 0, 'active' => 'null', 'role' => '0', 'search' => '', 'page' => 1];
 
         try {
             foreach (
@@ -213,14 +213,14 @@ class ListFilterTest extends AppWebTestCase
                     [['active' => 0], 'active = 0'],
                     [['role' => 'ROLE_ADMIN'], 'JSON_CONTAINS(roles, \'"ROLE_ADMIN"\')'],
                     [['groupGtaId' => 4, 'active' => 0], 'group_gta_id = 4 AND active = 0'],
-                    [['groupGtaId' => 1, 'search' => 'filter@example'], 'mail LIKE "%filter@example%"']
+                    [['groupGtaId' => 1, 'search' => 'filter@example'], 'mail LIKE "%filter@example%"'],
                 ] as [$parameters, $condition]
             ) {
                 $this->client->request('GET', '/user/filter', [...$all, ...$parameters]);
 
                 $response = json_decode($this->client->getResponse()->getContent(), true);
-                $ids      = new Crawler($response['template'])->filter('table.users tbody tr')->each(fn(Crawler $row) => (int)substr($row->attr('id'), 5));
-                $expected = array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM user WHERE ' . $condition));
+                $ids = new Crawler($response['template'])->filter('table.users tbody tr')->each(fn (Crawler $row) => (int) substr($row->attr('id'), 5));
+                $expected = array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM user WHERE '.$condition));
 
                 sort($ids);
                 sort($expected);
@@ -241,47 +241,47 @@ class ListFilterTest extends AppWebTestCase
 
         foreach (
             [
-                '/vehicle/filter'  => 'SELECT CONCAT(vehicle_manufacturer.name, " ", vehicle.name), vehicle.name FROM vehicle
+                '/vehicle/filter' => 'SELECT CONCAT(vehicle_manufacturer.name, " ", vehicle.name), vehicle.name FROM vehicle
                                        INNER JOIN vehicle_manufacturer ON vehicle_manufacturer.id = vehicle.vehicle_manufacturer_id ORDER BY vehicle.id LIMIT 1',
-                '/weapon/filter'   => 'SELECT CONCAT(weapon_class_locale.name, " ", weapon_locale.name), weapon_locale.name FROM weapon
+                '/weapon/filter' => 'SELECT CONCAT(weapon_class_locale.name, " ", weapon_locale.name), weapon_locale.name FROM weapon
                                        INNER JOIN weapon_weapon_class ON weapon_weapon_class.weapon_id = weapon.id
                                        INNER JOIN weapon_class_locale ON weapon_class_locale.weapon_class_id = weapon_weapon_class.weapon_class_id
                                            AND weapon_class_locale.locale_id = 1
                                        INNER JOIN weapon_locale ON weapon_locale.weapon_id = weapon.id AND weapon_locale.locale_id = 1 ORDER BY weapon.id LIMIT 1',
                 '/property/filter' => 'SELECT CONCAT(property_area.name, " ", property.name), property.name FROM property
-                                       INNER JOIN property_area ON property_area.id = property.property_area_id ORDER BY property.id LIMIT 1'
+                                       INNER JOIN property_area ON property_area.id = property.property_area_id ORDER BY property.id LIMIT 1',
             ] as $route => $query
         ) {
             $row = $this->connection->fetchNumeric($query);
 
-            $this->assertNotFalse($row, $route . ' : aucun élément de test');
+            $this->assertNotFalse($row, $route.' : aucun élément de test');
 
             [$search, $name] = $row;
 
             $this->client->request('GET', $route, [
                 'capacityBicycles' => 'null', 'capacityVehicles' => 'null', 'optimized' => 'null', 'owned' => 'null', 'page' => 1, 'search' => $search,
-                'wanted' => 'null', 'wantedProperty' => 'null'
+                'wanted' => 'null', 'wantedProperty' => 'null',
             ]);
 
-            $this->assertFilterSucceeded($route . ' ' . $search);
+            $this->assertFilterSucceeded($route.' '.$search);
             $this->assertStringContainsString(
-                htmlspecialchars($name), json_decode($this->client->getResponse()->getContent(), true)['template'], $route . ' : "' . $search . '"'
+                htmlspecialchars($name), json_decode($this->client->getResponse()->getContent(), true)['template'], $route.' : "'.$search.'"'
             );
         }
 
         foreach (
             [
                 '/property/filter' => ['search' => 'a', 'wanted' => 1],
-                '/vehicle/filter'  => ['evolution' => 4, 'search' => 'a', 'vehicleTwo' => 4, 'wantedProperty' => 1],
-                '/weapon/filter'   => ['evolution' => 1, 'owned' => 0, 'search' => 'a']
+                '/vehicle/filter' => ['evolution' => 4, 'search' => 'a', 'vehicleTwo' => 4, 'wantedProperty' => 1],
+                '/weapon/filter' => ['evolution' => 1, 'owned' => 0, 'search' => 'a'],
             ] as $route => $parameters
         ) {
             $start = microtime(true);
 
             $this->client->request('GET', $route, $parameters);
 
-            $this->assertFilterSucceeded($route . ' ' . json_encode($parameters));
-            $this->assertLessThan(2, microtime(true) - $start, $route . ' : recherche combinée trop lente');
+            $this->assertFilterSucceeded($route.' '.json_encode($parameters));
+            $this->assertLessThan(2, microtime(true) - $start, $route.' : recherche combinée trop lente');
         }
     }
 
@@ -290,17 +290,17 @@ class ListFilterTest extends AppWebTestCase
     {
         $this->loginAs(1, 'ROLE_ADMIN');
 
-        $sortKeys = $this->client->request('GET', $page)->filter('[data-sort-key][data-sortable]')->each(fn($node) => $node->attr('data-sort-key'));
+        $sortKeys = $this->client->request('GET', $page)->filter('[data-sort-key][data-sortable]')->each(fn ($node) => $node->attr('data-sort-key'));
 
-        $this->assertNotEmpty($sortKeys, $page . ' : aucune colonne triable');
+        $this->assertNotEmpty($sortKeys, $page.' : aucune colonne triable');
 
         foreach (array_unique($sortKeys) as $sortKey) {
-            $this->assertMatchesRegularExpression('/^[a-z0-9_]+-[a-z0-9_]+$/', $sortKey, $page . ' : clé de tri ignorée par OrderByBuilder');
+            $this->assertMatchesRegularExpression('/^[a-z0-9_]+-[a-z0-9_]+$/', $sortKey, $page.' : clé de tri ignorée par OrderByBuilder');
 
             foreach (['asc', 'desc'] as $direction) {
                 $this->client->request('GET', $route, ['orderNew' => 1, 'orders' => [$sortKey => $direction]]);
 
-                $this->assertFilterSucceeded($page . ' trié par ' . $sortKey . ' ' . $direction);
+                $this->assertFilterSucceeded($page.' trié par '.$sortKey.' '.$direction);
             }
         }
     }
@@ -311,11 +311,11 @@ class ListFilterTest extends AppWebTestCase
         $this->loginAs(1, 'ROLE_ADMIN');
 
         $sortKeys = array_values(array_unique(
-            $this->client->request('GET', $page)->filter('[data-sort-key][data-sortable]')->each(fn($node) => $node->attr('data-sort-key'))
+            $this->client->request('GET', $page)->filter('[data-sort-key][data-sortable]')->each(fn ($node) => $node->attr('data-sort-key'))
         ));
 
         $this->client->request('GET', $route, ['orderNew' => 1, 'orders' => [end($sortKeys) => 'asc']]);
-        $this->assertSame([], $this->getSortRanks(), $page . ' : pas de numéro pour un tri sur une seule colonne');
+        $this->assertSame([], $this->getSortRanks(), $page.' : pas de numéro pour un tri sur une seule colonne');
 
         if (count($sortKeys) < 2) {
             return;
@@ -340,20 +340,20 @@ class ListFilterTest extends AppWebTestCase
                 ['page' => -5],
                 ['page' => 99999],
                 ['page' => PHP_INT_MAX, 'search' => 'zzzzzzzzzz'],
-                ['search' => '%_\'"<script>']
+                ['search' => '%_\'"<script>'],
             ] as $parameters
         ) {
             $start = microtime(true);
 
             $this->client->request('GET', $route, $parameters);
 
-            $this->assertFilterSucceeded($page . ' ' . json_encode($parameters));
-            $this->assertLessThan(2, microtime(true) - $start, $page . ' ' . json_encode($parameters) . ' : une page hors limites ne doit rien coûter');
+            $this->assertFilterSucceeded($page.' '.json_encode($parameters));
+            $this->assertLessThan(2, microtime(true) - $start, $page.' '.json_encode($parameters).' : une page hors limites ne doit rien coûter');
         }
 
         $this->client->request('GET', $page);
 
-        $this->assertResponseIsSuccessful($page . ' doit rester affichable après un filtre invalide');
+        $this->assertResponseIsSuccessful($page.' doit rester affichable après un filtre invalide');
     }
 
     #[DataProvider('listProvider')]
@@ -366,8 +366,8 @@ class ListFilterTest extends AppWebTestCase
 
         $this->client->request('GET', $route, ['page' => 99999]);
 
-        $this->assertFilterSucceeded($page . ' page 99999');
-        $this->assertSame($firstPage, json_decode($this->client->getResponse()->getContent(), true)['template'], $page . ' : retour à la première page');
+        $this->assertFilterSucceeded($page.' page 99999');
+        $this->assertSame($firstPage, json_decode($this->client->getResponse()->getContent(), true)['template'], $page.' : retour à la première page');
 
         $this->client->request('GET', $page);
 
@@ -391,9 +391,9 @@ class ListFilterTest extends AppWebTestCase
     {
         $this->loginAs(1, 'ROLE_ADMIN');
 
-        $addButtons = $this->client->request('GET', $page)->filter('button[data-modal-open]')->reduce(fn(Crawler $button) => !$button->closest('table') instanceof Crawler);
+        $addButtons = $this->client->request('GET', $page)->filter('button[data-modal-open]')->reduce(fn (Crawler $button) => !$button->closest('table') instanceof Crawler);
 
-        $this->assertCount($addButtons->count(), $addButtons->reduce(fn(Crawler $button) => $button->closest('div.add-button') instanceof Crawler), $page . ' (' . $route . ')');
+        $this->assertCount($addButtons->count(), $addButtons->reduce(fn (Crawler $button) => $button->closest('div.add-button') instanceof Crawler), $page.' ('.$route.')');
     }
 
     public function testTipsAreHiddenWithoutTips(): void
@@ -406,9 +406,9 @@ class ListFilterTest extends AppWebTestCase
 
     private function countFilterOptions(string $selector): int
     {
-        $json = json_decode((string)$this->client->getResponse()->getContent(), true);
+        $json = json_decode((string) $this->client->getResponse()->getContent(), true);
 
-        return new Crawler($json['filter'] . $json['filterTwo'])->filter($selector)->count();
+        return new Crawler($json['filter'].$json['filterTwo'])->filter($selector)->count();
     }
 
     /**
@@ -427,7 +427,7 @@ class ListFilterTest extends AppWebTestCase
     {
         $response = $this->client->getResponse();
 
-        $this->assertResponseIsSuccessful($label . ' : ' . mb_substr(strip_tags((string)$response->getContent()), 0, 300));
+        $this->assertResponseIsSuccessful($label.' : '.mb_substr(strip_tags((string) $response->getContent()), 0, 300));
 
         $json = json_decode($response->getContent(), true);
 

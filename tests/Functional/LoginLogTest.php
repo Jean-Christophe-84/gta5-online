@@ -11,7 +11,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class LoginLogTest extends AppWebTestCase
 {
-    const string PASSWORD = 'MotDePasse-2026';
+    public const string PASSWORD = 'MotDePasse-2026';
 
     /**
      * @throws DoctrineDBALException
@@ -38,8 +38,8 @@ class LoginLogTest extends AppWebTestCase
 
         $this->submitLogin($mail, self::PASSWORD);
 
-        $this->assertSame(self::USER_ID, (int)$this->fetchOne('SELECT user_id FROM login_success'));
-        $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM login_error WHERE email = ?', [$mail]));
+        $this->assertSame(self::USER_ID, (int) $this->fetchOne('SELECT user_id FROM login_success'));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT COUNT(*) FROM login_error WHERE email = ?', [$mail]));
     }
 
     /**
@@ -54,7 +54,7 @@ class LoginLogTest extends AppWebTestCase
         $this->submitLogin($mail, self::PASSWORD, null);
 
         $this->assertStringContainsString('vérification anti-robot', $this->client->followRedirect()->filter('.alert-danger')->text());
-        $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM login_success'));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT COUNT(*) FROM login_success'));
         $this->assertSame($mail, $this->fetchOne('SELECT email FROM login_error'));
 
         $this->client->request('GET', '/');
@@ -91,7 +91,7 @@ class LoginLogTest extends AppWebTestCase
         preg_match('#/user/verify-mail/(\d+)/([a-f0-9]{64})#', $this->getEmail()->getHtmlBody(), $matches);
 
         $this->assertTrue($this->post('/user/verify-mail', ['userId' => $matches[1], 'code' => $matches[2]], '/login')['success']);
-        $this->assertSame(0, (int)$this->fetchOne('SELECT COUNT(*) FROM login_success'));
+        $this->assertSame(0, (int) $this->fetchOne('SELECT COUNT(*) FROM login_success'));
     }
 
     /**
@@ -164,8 +164,8 @@ class LoginLogTest extends AppWebTestCase
     private function setKnownPassword(): string
     {
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $user          = $entityManager->getRepository(User::class)->find(self::USER_ID);
-        $password      = static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, self::PASSWORD);
+        $user = $entityManager->getRepository(User::class)->find(self::USER_ID);
+        $password = static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, self::PASSWORD);
 
         $this->connection->executeStatement('UPDATE user SET password = ?, active = 1, verify_mail = 1 WHERE id = ?', [$password, self::USER_ID]);
 

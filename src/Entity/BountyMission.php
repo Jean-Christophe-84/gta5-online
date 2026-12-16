@@ -40,6 +40,6 @@ class BountyMission
     public function __construct()
     {
         $this->bountyMissionLocales = new ArrayCollection();
-        $this->bountyTargets        = new ArrayCollection();
+        $this->bountyTargets = new ArrayCollection();
     }
 }

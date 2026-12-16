@@ -26,9 +26,9 @@ class IndexController extends AbstractController
         return $this->render(
             'LoginError/index.html.twig',
             [
-                'filter'      => $filter,
+                'filter' => $filter,
                 'loginErrors' => $loginErrorHelper->getLoginErrors($filter),
-                'totalNames'  => $loginErrorHelper->getTotalNames()
+                'totalNames' => $loginErrorHelper->getTotalNames(),
             ]
         );
     }

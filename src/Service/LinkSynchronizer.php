@@ -19,7 +19,7 @@ readonly class LinkSynchronizer
         $linksByTargetId = [];
 
         foreach ($links as $link) {
-            $linksByTargetId[$link->{'get' . $targetName}()->id] = $link;
+            $linksByTargetId[$link->{'get'.$targetName}()->id] = $link;
         }
 
         $position = 1;
@@ -39,14 +39,14 @@ readonly class LinkSynchronizer
     }
 
     /**
-     * @param list<object> $links
-     * @param class-string $targetClass
+     * @param list<object>      $links
+     * @param class-string      $targetClass
      * @param array<int|string> $ids
      */
     public function syncIds(array $links, string $targetName, string $targetClass, array $ids, callable $create): void
     {
         $repository = $this->entityManager->getRepository($targetClass);
 
-        $this->sync($links, $targetName, array_filter(array_map(fn($id) => $repository->find($id), $ids)), $create);
+        $this->sync($links, $targetName, array_filter(array_map(fn ($id) => $repository->find($id), $ids)), $create);
     }
 }

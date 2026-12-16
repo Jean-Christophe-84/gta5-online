@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'heist_kortz_center_heist_kortz_center_secondary_loot')]
 class HeistKortzCenterHeistKortzCenterSecondaryLoot
 {
+    use InfoUpdateTrait;
     #[ORM\Id]
     #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'heistKortzCenterHeistKortzCenterSecondaryLoots')]
@@ -29,8 +30,6 @@ class HeistKortzCenterHeistKortzCenterSecondaryLoot
 
     #[ORM\Column(nullable: false, options: ['default' => 0])]
     private bool $buyerRequest = false;
-
-    use InfoUpdateTrait;
 
     public function getUser(): ?User
     {

@@ -21,7 +21,7 @@ readonly class InfoUpdateListener
     {
         $entity = $args->getObject();
 
-        if (method_exists($entity, 'setCreatedBy') && !$entity instanceof User && (!$entity->getCreatedBy() && $this->security->getUser() != null)) {
+        if (method_exists($entity, 'setCreatedBy') && !$entity instanceof User && (!$entity->getCreatedBy() && null != $this->security->getUser())) {
             $entity->setCreatedBy($this->security->getUser());
         }
 
@@ -29,7 +29,7 @@ readonly class InfoUpdateListener
             $entity->setCreatedAt();
         }
 
-        if (method_exists($entity, 'setUpdatedBy') && $this->security->getUser() != null) {
+        if (method_exists($entity, 'setUpdatedBy') && null != $this->security->getUser()) {
             $entity->setUpdatedBy($this->security->getUser());
         }
 
@@ -42,7 +42,7 @@ readonly class InfoUpdateListener
     {
         $entity = $args->getObject();
 
-        if (method_exists($entity, 'setUpdatedBy') && $this->security->getUser() != null) {
+        if (method_exists($entity, 'setUpdatedBy') && null != $this->security->getUser()) {
             $entity->setUpdatedBy($this->security->getUser());
         }
 

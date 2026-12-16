@@ -25,7 +25,7 @@ class WeaponManufacturerRepository extends AbstractReferenceRepository
     protected function getDeletionBlockerQueries(): array
     {
         return [
-            'weapons' => "SELECT COALESCE(weapon_locale.name, weapon.id) FROM weapon LEFT JOIN weapon_locale ON weapon_locale.weapon_id = weapon.id AND weapon_locale.locale_id = :localeId WHERE weapon.weapon_manufacturer_id = :id ORDER BY 1"
+            'weapons' => 'SELECT COALESCE(weapon_locale.name, weapon.id) FROM weapon LEFT JOIN weapon_locale ON weapon_locale.weapon_id = weapon.id AND weapon_locale.locale_id = :localeId WHERE weapon.weapon_manufacturer_id = :id ORDER BY 1',
         ];
     }
 }
