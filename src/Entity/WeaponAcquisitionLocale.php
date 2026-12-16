@@ -14,12 +14,12 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 class WeaponAcquisitionLocale
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'weaponAcquisitionLocales')]
     private WeaponAcquisition $weaponAcquisition;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'weaponAcquisitionLocales')]
     private Locale $locale;
 

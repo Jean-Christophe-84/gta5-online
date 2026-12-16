@@ -10,12 +10,12 @@ use Doctrine\ORM\Mapping as ORM;
 class PropertyUser
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyUsers')]
     private User $user;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyUsers')]
     private Property $property;
 

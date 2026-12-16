@@ -15,12 +15,12 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 class BusinessLocale
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'businessLocales')]
     private Business $business;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'businessLocales')]
     private Locale $locale;
 

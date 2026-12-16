@@ -12,12 +12,12 @@ use Doctrine\ORM\Mapping as ORM;
 class PropertyPropertyAcquisition
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyPropertyAcquisitions')]
     private Property $property;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyPropertyAcquisitions')]
     private PropertyAcquisition $propertyAcquisition;
 

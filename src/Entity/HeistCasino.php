@@ -20,7 +20,7 @@ class HeistCasino
     const string PERMISSION_HEIST_CASINO_DELETE = 'HEIST_CASINO_DELETE';
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\OneToOne]
     private User $user;
 

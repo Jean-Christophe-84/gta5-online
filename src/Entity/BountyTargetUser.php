@@ -10,12 +10,12 @@ use Doctrine\ORM\Mapping as ORM;
 class BountyTargetUser
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'bountyTargetUsers')]
     private User $user;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'bountyTargetUsers')]
     private BountyTarget $bountyTarget;
 

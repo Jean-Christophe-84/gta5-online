@@ -22,7 +22,7 @@ class HeistKortzCenter
     const string PERMISSION_HEIST_KORTZ_CENTER_DELETE = 'HEIST_KORTZ_CENTER_DELETE';
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\OneToOne]
     private User $user;
 

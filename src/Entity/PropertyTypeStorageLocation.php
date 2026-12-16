@@ -12,12 +12,12 @@ use Doctrine\ORM\Mapping as ORM;
 class PropertyTypeStorageLocation
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyTypeStorageLocations')]
     private PropertyType $propertyType;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyTypeStorageLocations')]
     private StorageLocation $storageLocation;
 

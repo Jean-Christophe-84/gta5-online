@@ -10,12 +10,12 @@ use Doctrine\ORM\Mapping as ORM;
 class PermissionGroupGta
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'permissionGroups')]
     private GroupGta $groupGta;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'permissionGroups')]
     private Permission $permission;
 

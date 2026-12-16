@@ -14,13 +14,13 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 class VehicleClassLocale
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'vehicleClassLocales')]
     private VehicleClass $vehicleClass;
 
     #[ORM\Id]
     #[ORM\ManyToOne(inversedBy: 'vehicleClassLocales')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     private Locale $locale;
 
     #[ORM\Column(length: 256, nullable: false)]

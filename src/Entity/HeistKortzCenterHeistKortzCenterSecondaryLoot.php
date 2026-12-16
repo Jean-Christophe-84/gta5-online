@@ -12,12 +12,12 @@ use Doctrine\ORM\Mapping as ORM;
 class HeistKortzCenterHeistKortzCenterSecondaryLoot
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'heistKortzCenterHeistKortzCenterSecondaryLoots')]
     private User $user;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'heistKortzCenterHeistKortzCenterSecondaryLoots')]
     private HeistKortzCenterSecondaryLootName $heistKortzCenterSecondaryLootName;
 

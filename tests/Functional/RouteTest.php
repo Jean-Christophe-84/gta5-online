@@ -134,7 +134,7 @@ class RouteTest extends AppWebTestCase
 
         $this->assertDoesNotMatchRegularExpression(self::MASKED_EXCEPTION, $content, $name . ' : exception masquée : ' . mb_substr($content, 0, 500));
         $this->assertSame(0, preg_match(self::INLINE_HANDLER, $content, $matches), $name . ' : gestionnaire en ligne ' . ($matches[0] ?? ''));
-        $this->assertSame(0, preg_match(self::INLINE_SCRIPT, $content, $matches), $name . ' : script en ligne ' . ($matches[0] ?? ''));
+        $this->assertDoesNotMatchRegularExpression(self::INLINE_SCRIPT, $content, $name . ' : script en ligne ' . ($matches[0] ?? ''));
     }
 
     private function generateUrl(string $name): string

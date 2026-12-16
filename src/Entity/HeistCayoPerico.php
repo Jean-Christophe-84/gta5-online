@@ -19,7 +19,7 @@ class HeistCayoPerico
     const string PERMISSION_HEIST_CAYO_PERICO_DELETE = 'HEIST_CAYO_PERICO_DELETE';
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\OneToOne]
     private User $user;
 

@@ -12,12 +12,12 @@ use Doctrine\ORM\Mapping as ORM;
 class VehicleVehicle
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'vehicleVehicleOnes')]
     private Vehicle $vehicleOne;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'vehicleVehicleTwos')]
     private Vehicle $vehicleTwo;
 

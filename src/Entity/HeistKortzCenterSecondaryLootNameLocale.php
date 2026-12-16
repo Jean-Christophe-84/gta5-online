@@ -11,13 +11,13 @@ use Doctrine\ORM\Mapping as ORM;
 class HeistKortzCenterSecondaryLootNameLocale
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'heistKortzCenterSecondaryLootNameLocales')]
     private HeistKortzCenterSecondaryLootName $heistKortzCenterSecondaryLootName;
 
     #[ORM\Id]
     #[ORM\ManyToOne(inversedBy: 'heistKortzCenterSecondaryLootNameLocales')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     private Locale $locale;
 
     #[ORM\Column(length: 256, nullable: false)]

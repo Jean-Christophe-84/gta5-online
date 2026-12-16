@@ -12,12 +12,12 @@ use Doctrine\ORM\Mapping as ORM;
 class WeaponWeaponAcquisition
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'weaponWeaponAcquisitions')]
     private Weapon $weapon;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'weaponWeaponAcquisitions')]
     private WeaponAcquisition $weaponAcquisition;
 

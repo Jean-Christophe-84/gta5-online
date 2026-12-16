@@ -11,12 +11,12 @@ use Doctrine\ORM\Mapping as ORM;
 class PropertyLocale
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyLocales')]
     private Property $property;
 
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'propertyLocales')]
     private Locale $locale;
 

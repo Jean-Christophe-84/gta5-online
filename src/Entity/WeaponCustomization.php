@@ -12,13 +12,13 @@ use Doctrine\ORM\Mapping as ORM;
 class WeaponCustomization
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'weaponCustomizations')]
     private Weapon $weapon;
 
     #[ORM\Id]
     #[ORM\ManyToOne(inversedBy: 'weaponCustomizations')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     private Customization $customization;
 
     #[ORM\Column(nullable: false, options: ['default' => 1])]

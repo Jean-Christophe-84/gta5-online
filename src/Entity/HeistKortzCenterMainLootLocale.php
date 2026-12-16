@@ -13,13 +13,13 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 class HeistKortzCenterMainLootLocale
 {
     #[ORM\Id]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     #[ORM\ManyToOne(inversedBy: 'heistKortzCenterMainLootLocales')]
     private HeistKortzCenterMainLoot $heistKortzCenterMainLoot;
 
     #[ORM\Id]
     #[ORM\ManyToOne(inversedBy: 'heistKortzCenterMainLootLocales')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn]
     private Locale $locale;
 
     #[ORM\Column(length: 256, nullable: false)]
