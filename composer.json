@@ -22,7 +22,7 @@
         "symfony/expression-language": "7.4.*",
         "symfony/flex": "^2.12",
         "symfony/framework-bundle": "7.4.*",
-        "symfony/http-client": "^7.4.27",
+        "symfony/http-client": "7.4.*",
         "symfony/intl": "7.4.*",
         "symfony/mailer": "7.4.*",
         "symfony/monolog-bundle": "^4.1",
