@@ -16,13 +16,13 @@ class BackgroundCommandTest extends KernelTestCase
     {
         $this->backgroundCommand = static::getContainer()->get(BackgroundCommand::class);
 
-        new Filesystem()->remove([static::getContainer()->getParameter('command_run_directory'), $this->backgroundCommand->getLogFile(self::NAME)]);
+        new Filesystem()->remove([static::getContainer()->getParameter('command_run_directory'), ...$this->backgroundCommand->getLogFiles(self::NAME)]);
         new Filesystem()->mkdir(static::getContainer()->getParameter('command_run_directory'));
     }
 
     protected function tearDown(): void
     {
-        new Filesystem()->remove([static::getContainer()->getParameter('command_run_directory'), $this->backgroundCommand->getLogFile(self::NAME)]);
+        new Filesystem()->remove([static::getContainer()->getParameter('command_run_directory'), ...$this->backgroundCommand->getLogFiles(self::NAME)]);
 
         parent::tearDown();
     }
@@ -76,5 +76,27 @@ class BackgroundCommandTest extends KernelTestCase
         $this->assertSame('0', trim((string) file_get_contents($this->backgroundCommand->getExitFile(self::NAME))));
         $this->assertFalse($this->backgroundCommand->isRunning(self::NAME));
         $this->assertStringContainsString('Symfony', (string) file_get_contents($this->backgroundCommand->getLogFile(self::NAME)));
+    }
+
+    public function testLaunchKeepsTheLastThirtyLogFiles(): void
+    {
+        $logDirectory = static::getContainer()->getParameter('kernel.project_dir').'/var/log/';
+
+        for ($day = 1; $day <= 31; ++$day) {
+            new Filesystem()->dumpFile($logDirectory.self::NAME.sprintf('-2026-01-%02d_00-00-00.log', $day), '');
+        }
+
+        $this->assertTrue($this->backgroundCommand->launch('about', self::NAME));
+
+        for ($wait = 0; $wait < 100 && !file_exists($this->backgroundCommand->getExitFile(self::NAME)); ++$wait) {
+            usleep(100_000);
+        }
+
+        $logFiles = $this->backgroundCommand->getLogFiles(self::NAME);
+
+        $this->assertCount(30, $logFiles);
+        $this->assertSame($logDirectory.self::NAME.'-2026-01-03_00-00-00.log', $logFiles[0]);
+        $this->assertSame($this->backgroundCommand->getLogFile(self::NAME), $logFiles[29]);
+        $this->assertStringContainsString('Symfony', (string) file_get_contents($logFiles[29]));
     }
 }

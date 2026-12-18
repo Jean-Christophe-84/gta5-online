@@ -9,6 +9,8 @@ use Symfony\Component\Process\Process;
 
 readonly class BackgroundCommand
 {
+    private const int MAX_LOG_FILES = 30;
+
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')] private string $projectDirectory,
         #[Autowire(param: 'command_run_directory')] private string $runDirectory,
@@ -22,7 +24,20 @@ readonly class BackgroundCommand
 
     public function getLogFile(string $name): string
     {
-        return $this->projectDirectory.'/var/log/'.$name.'.log';
+        $logFiles = $this->getLogFiles($name);
+
+        return [] === $logFiles ? $this->getNewLogFile($name) : $logFiles[array_key_last($logFiles)];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getLogFiles(string $name): array
+    {
+        $logFiles = glob($this->projectDirectory.'/var/log/'.$name.'-[0-9]*.log') ?: [];
+        sort($logFiles);
+
+        return $logFiles;
     }
 
     public function getProcessId(string $name): int
@@ -69,7 +84,9 @@ readonly class BackgroundCommand
             }
 
             new Filesystem()->remove($this->getExitFile($name));
-            file_put_contents($this->getLogFile($name), '');
+            $logFile = $this->getNewLogFile($name);
+            file_put_contents($logFile, '');
+            $this->keepLastLogFiles($this->getLogFiles($name));
 
             $process = Process::fromShellCommandline(
                 sprintf(
@@ -80,7 +97,7 @@ readonly class BackgroundCommand
                             escapeshellarg($this->projectDirectory),
                             escapeshellarg(new PhpExecutableFinder()->find() ?: 'php'),
                             escapeshellarg($command),
-                            escapeshellarg($this->getLogFile($name)),
+                            escapeshellarg($logFile),
                             escapeshellarg($this->getExitFile($name))
                         )
                     ),
@@ -91,10 +108,11 @@ readonly class BackgroundCommand
             $process->run();
 
             file_put_contents(
-                $this->projectDirectory.'/var/log/commands_history.log',
+                $this->projectDirectory.'/var/log/commands_history-'.date('Y-m-d').'.log',
                 sprintf("[%s] %s launched\n", date('Y-m-d H:i:s'), $command),
                 FILE_APPEND
             );
+            $this->keepLastLogFiles(glob($this->projectDirectory.'/var/log/commands_history-[0-9]*.log') ?: []);
 
             return true;
         } finally {
@@ -109,5 +127,19 @@ readonly class BackgroundCommand
         $process->run();
 
         return $process->isSuccessful();
+    }
+
+    private function getNewLogFile(string $name): string
+    {
+        return $this->projectDirectory.'/var/log/'.$name.'-'.date('Y-m-d_H-i-s').'.log';
+    }
+
+    /**
+     * @param list<string> $logFiles
+     */
+    private function keepLastLogFiles(array $logFiles): void
+    {
+        sort($logFiles);
+        new Filesystem()->remove(array_slice($logFiles, 0, -self::MAX_LOG_FILES));
     }
 }
