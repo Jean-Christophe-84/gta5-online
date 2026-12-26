@@ -14,6 +14,11 @@ return RectorConfig::configure()
             __DIR__.'/tests',
         ]
     )
+    ->withSkip(
+        [
+            __DIR__.'/config/bundles.php',
+        ]
+    )
     ->withPreparedSets(deadCode: true, codeQuality: true)
     ->withPhpSets(php86: true)
     ->withComposerBased(twig: true, doctrine: true, phpunit: true, symfony: true)

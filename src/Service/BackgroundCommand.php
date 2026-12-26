@@ -26,7 +26,7 @@ readonly class BackgroundCommand
     {
         $logFiles = $this->getLogFiles($name);
 
-        return [] === $logFiles ? $this->getNewLogFile($name) : $logFiles[array_key_last($logFiles)];
+        return [] === $logFiles ? $this->getNewLogFile($name) : array_last($logFiles);
     }
 
     /**
