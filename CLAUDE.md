@@ -16,7 +16,7 @@ make cc                                                            # vider le ca
 make phpstan                                                       # PHPStan niveau 6 sur src et tests (phpstan.dist.neon, extensions Symfony, Doctrine et PHPUnit), sans erreur ni baseline
 make rector-list                                                   # Rector en dry-run sur config, public, src et tests (sets PHP 8.5, deadCode, codeQuality, Symfony, Doctrine)
 make rector                                                        # appliquer Rector
-make cs-list                                                       # php-cs-fixer en dry-run (.php-cs-fixer.dist.php : @Symfony, PHP 8.6 autorisé)
+make cs-list                                                       # php-cs-fixer en dry-run (.php-cs-fixer.dist.php : @Symfony, var et vendor exclus, PHP 8.6 autorisé)
 make cs                                                            # appliquer php-cs-fixer (après Rector)
 make reset                                                         # recréer la base depuis backup/gta5_online.sql (FILE=backup/history/… pour une sauvegarde plus ancienne)
 make backup                                                        # sauvegarder la base maintenant (ddev php bin/console app:backup)
