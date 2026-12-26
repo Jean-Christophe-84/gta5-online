@@ -9,3 +9,79 @@ GTA5 Online
 [![Dependency](https://img.shields.io/badge/symfony-7.4-green.svg)](https://symfony.com/releases)
 
 </div>
+
+Suivi de progression dans GTA Online : véhicules, propriétés, armes, cibles du bureau des cautions et braquages (Casino, Cayo Perico, Kortz Center) avec le calcul des butins, l'état « possédé » propre à chaque joueur, des listes de référence traduites en français et en anglais, et des imports depuis gtabase.com (traduction DeepL). Application Symfony 7.4 / PHP 8.6 sur MariaDB, en SQL DBAL dans les repositories et en AJAX côté front (JS sans framework, Tom Select, Tippy, Highcharts).
+
+## Prérequis
+
+- [DDEV](https://ddev.com/) (Apache-FPM, PHP 8.6, MariaDB 12.3, Chromium pour les tests navigateur)
+- Une clé DeepL (`DEEPL_AUTH_KEY` dans `.env.local`) pour les imports et les traductions
+
+## Installation locale
+
+```bash
+ddev start
+make composer-install
+make reset            # crée la base depuis backup/gta5_online.sql
+```
+
+Le site répond sur `https://gta5-online.local`. Toutes les commandes passent par le `Makefile` (`make help` pour la liste complète).
+
+Il n'y a pas de fixtures : la base vient du dump `backup/gta5_online.sql`, qui contient les vrais comptes. Pour un compte local, passer par la modale d'inscription de la page de connexion : le lien de confirmation arrive dans Mailpit (`ddev mailpit`). Le compte créé a le rôle `ROLE_USER` dans le groupe par défaut ; le passer en `ROLE_ADMIN` dans la base pour accéder à la configuration et aux commandes. La connexion utilise les clés de test Turnstile de Cloudflare en local.
+
+## Base de données
+
+Pas de migrations Doctrine : `backup/gta5_online.sql` est la source de vérité du schéma et des données. Toute écriture en `dev` déclenche une sauvegarde automatique de ce fichier (avec un historique gzip dans `backup/history/`) ; un changement de schéma doit donc aussi y être reporté.
+
+| Commande | Effet |
+| --- | --- |
+| `make reset` | Supprime et recrée la base depuis `backup/gta5_online.sql`, puis purge le cache |
+| `make reset FILE=backup/history/…` | Restaure une sauvegarde plus ancienne |
+| `make backup` | Sauvegarde la base maintenant (`app:backup`) |
+| `ddev phpmyadmin` | Ouvre phpMyAdmin |
+
+L'historique garde les données des comptes anonymisés ou supprimés : il est à purger avant toute mise en ligne avec de vrais utilisateurs.
+
+## Outils de développement
+
+```bash
+make cc               # vide le cache (make purge pour supprimer var/cache)
+ddev mailpit          # ouvre Mailpit
+make phpstan          # PHPStan niveau 6 sur src et tests
+make rector-list      # Rector en simulation (make rector pour appliquer)
+make cs-list          # php-cs-fixer en simulation (make cs pour appliquer, après Rector)
+make composer-outdated  # dépendances directes à mettre à jour
+```
+
+Les imports gtabase.com et la suppression des promotions se lancent en arrière-plan depuis l'interface (administrateurs) ; leurs logs horodatés sont dans `var/log/`.
+
+## Tests
+
+### PHPUnit
+
+Tests fonctionnels, d'intégration et unitaires dans `tests/`. La base `<db>_test` est supprimée puis recréée depuis `backup/gta5_online.sql` à chaque lancement (`tests/bootstrap.php`) ; les sauvegardes des tests vont dans `var/backup_test`, jamais dans `backup/`.
+
+```bash
+make test                         # toute la suite
+make test FILTER=testNomDuTest    # quelques tests
+ddev exec php bin/phpunit tests/Functional/BountyTargetTest.php   # un fichier
+```
+
+La suite échoue sur toute dépréciation, notice ou warning. La base n'étant recréée qu'une fois par lancement, un test qui modifie un état partagé (permissions, langue, braquage) doit le restaurer.
+
+### Tests navigateur
+
+Symfony Panther pilote Chromium dans le conteneur DDEV (groupe `js`, exclu par défaut, environ 4 min), à lancer après toute modification de JS, de Twig ou de CSS :
+
+```bash
+make test-js
+make test-js FILTER=ScenarioTest
+```
+
+Les captures des échecs sont dans `var/error-screenshots`.
+
+## Versions et mise en production
+
+- Branches : `develop` pour le développement, `master` pour la prod.
+- Hébergement : o2switch. Les commandes `users:purge` (quotidienne) et `logins:remove-old` sont à planifier en production.
+- La sauvegarde automatique n'est active qu'en `dev` et `test`, jamais en production.
