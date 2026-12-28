@@ -1,6 +1,8 @@
 {% extends "layout.html.twig" %}
 
-{% block title %}{{ 'legal_mentions'|translateLocale|mbUcfirst }} - {{ parent() }}{% endblock %}
+{% block title %}{{ ('seo_legal_mentions_title'|translateLocale|mbUcfirst)|meta_title(parent()) }}{% endblock %}
+
+{% block description %}{{ 'seo_legal_mentions_description'|translateLocale|mbUcfirst }}{% endblock %}
 
 {% block body %}
     <div class="legal-mentions">

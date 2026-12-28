@@ -3,7 +3,11 @@
 {% set key = status_code in [403, 404, 500] ? 'error_page_' ~ status_code : 'error_page_default' %}
 {% set stars = {403: 3, 404: 2, 500: 5}[status_code] ?? 1 %}
 
-{% block title %}{{ status_code }} - {{ (key ~ '_title')|translateLocale }} - {{ parent() }}{% endblock %}
+{% block title %}{{ (status_code ~ ' · ' ~ (key ~ '_title')|translateLocale|mbUcfirst)|meta_title(parent()) }}{% endblock %}
+
+{% block description %}{{ (key ~ '_text')|translateLocale|mbUcfirst }}{% endblock %}
+
+{% block robots %}<meta name="robots" content="noindex, nofollow"/>{% endblock %}
 
 {% block body %}
     <div class="error-page content">

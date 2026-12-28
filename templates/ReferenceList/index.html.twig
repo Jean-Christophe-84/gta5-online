@@ -2,7 +2,11 @@
 
 {% set canDelete = reference.permission is not null and is_granted(reference.permission ~ '_DELETE') %}
 
-{% block title %}{{ reference.title|translateLocale|mbUcfirst }} - {{ parent() }}{% endblock %}
+{% block title %}{{ (reference.title|translateLocale|mbUcfirst)|meta_title(parent()) }}{% endblock %}
+
+{% block description %}{{ 'seo_reference_description'|translateLocale({name: reference.title|translateLocale})|mbUcfirst }}{% endblock %}
+
+{% block robots %}<meta name="robots" content="noindex, nofollow"/>{% endblock %}
 
 {% block body %}
     <div class="content">

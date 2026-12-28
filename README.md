@@ -85,3 +85,19 @@ Les captures des échecs sont dans `var/error-screenshots`.
 - Branches : `develop` pour le développement, `master` pour la prod.
 - Hébergement : o2switch. Les commandes `users:purge` (quotidienne) et `logins:remove-old` sont à planifier en production.
 - La sauvegarde automatique n'est active qu'en `dev` et `test`, jamais en production.
+
+## Balises SEO
+
+Le `<head>` commun (`templates/layout.html.twig`) pose `lang`, viewport, titre, meta description, lien canonical et balises Open Graph (`og:site_name`, `og:title`, `og:description`, `og:image`, `og:type`, `og:url`). Chaque page remplit ses blocs :
+
+| Bloc | Rôle | Règle |
+|------|------|-------|
+| `title` | `<title>` | 30 à 60 caractères avec le suffixe ` \| <site>` ; filtre `meta_title` pour un titre tiré des données (suffixe retiré s'il ne tient pas, sinon coupe sur un mot) |
+| `description` | meta description | unique par page, 70 à 155 caractères ; filtre `meta_description` (balises retirées, entités décodées, coupe sur un mot) |
+| `og_title` / `og_description` | Open Graph | titre et description de la page par défaut ; filtres `og_title` (60 caractères, suffixe retiré d'abord) et `og_description` (90) |
+| `robots` | indexation | `noindex, nofollow` : connexion, compte, réinitialisation et vérification d'e-mail, administration et listes de référence, pages d'erreur |
+| `canonical` | URL canonique | route courante et ses paramètres, sans query string |
+
+Les règles sont dans `App\Helper\MetaHelper` (testées par `MetaHelperTest`), les filtres Twig dans `App\Twig\MetaExtension`. Une page a un seul `h1` et ne saute aucun niveau de titre.
+
+Titres et descriptions sont traduits : clés `seo_<page>_title` / `seo_<page>_description` de la section `# SEO #` de `translations/messages+intl-icu.{fr,en}.yml`.

@@ -1,6 +1,8 @@
 {% extends "layout.html.twig" %}
 
-{% block title %}{{ 'home'|translateLocale|mbUcfirst }} - {{ parent() }}{% endblock %}
+{% block title %}{{ ('seo_home_title'|translateLocale|mbUcfirst)|meta_title(parent()) }}{% endblock %}
+
+{% block description %}{{ 'seo_home_description'|translateLocale|mbUcfirst }}{% endblock %}
 
 {% block body %}
     <div class="content">

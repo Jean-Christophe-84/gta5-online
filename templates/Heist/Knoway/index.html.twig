@@ -1,6 +1,8 @@
 {% extends "layout.html.twig" %}
 
-{% block title %}KnoWay - {{ parent() }}{% endblock %}
+{% block title %}{{ ('seo_knoway_title'|translateLocale|mbUcfirst)|meta_title(parent()) }}{% endblock %}
+
+{% block description %}{{ 'seo_knoway_description'|translateLocale|mbUcfirst }}{% endblock %}
 
 {% block body %}
     <div class="content guide">

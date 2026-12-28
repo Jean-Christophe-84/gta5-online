@@ -1,6 +1,10 @@
 {% extends "layout.html.twig" %}
 
-{% block title %}{{ 'mail_verification'|translateLocale|mbUcfirst }} - {{ parent() }}{% endblock %}
+{% block title %}{{ ('seo_verify_mail_title'|translateLocale|mbUcfirst)|meta_title(parent()) }}{% endblock %}
+
+{% block description %}{{ 'seo_verify_mail_description'|translateLocale|mbUcfirst }}{% endblock %}
+
+{% block robots %}<meta name="robots" content="noindex, nofollow"/>{% endblock %}
 
 {% block body %}
     <div class="login content">

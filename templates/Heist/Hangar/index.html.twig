@@ -1,6 +1,8 @@
 {% extends "layout.html.twig" %}
 
-{% block title %}{{ 'mckenzie_field_hangar'|translateLocale|mbUcfirst }} - {{ parent() }}{% endblock %}
+{% block title %}{{ ('seo_hangar_title'|translateLocale|mbUcfirst)|meta_title(parent()) }}{% endblock %}
+
+{% block description %}{{ 'seo_hangar_description'|translateLocale|mbUcfirst }}{% endblock %}
 
 {% block body %}
     <div class="content guide">

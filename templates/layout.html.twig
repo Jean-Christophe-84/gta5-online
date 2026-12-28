@@ -4,7 +4,20 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}GTA 5 Online{% endblock %}</title>
-        <meta name="description" content="{% block description %}GTA 5 Online{% endblock %}"/>
+        {% set meta_description %}{% block description %}{{ 'seo_home_description'|translateLocale|mbUcfirst }}{% endblock %}{% endset %}
+        <meta name="description" content="{{ meta_description|meta_description }}"/>
+        {% block robots %}{% endblock %}
+        {% block canonical %}{% if app.request.attributes.get('_route') %}<link rel="canonical" href="{{ url(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) }}"/>{% endif %}{% endblock %}
+
+        <meta property="og:site_name" content="GTA 5 Online"/>
+        {% set og_title %}{% block og_title %}{{ block('title') }}{% endblock %}{% endset %}
+        <meta property="og:title" content="{{ og_title|og_title }}"/>
+        {% set og_description %}{% block og_description %}{{ meta_description }}{% endblock %}{% endset %}
+        <meta property="og:description" content="{{ og_description|og_description }}"/>
+        <meta property="og:image" content="{% block og_image %}{{ absolute_url(asset('apple-touch-icon.png')) }}{% endblock %}"/>
+        <meta property="og:type" content="{% block og_type %}website{% endblock %}"/>
+        {% if app.request.attributes.get('_route') %}<meta property="og:url" content="{{ url(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) }}"/>{% endif %}
+
         <meta name="csrf-token" content="{{ csrf_token('ajax') }}"/>
         <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any"/>
         <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"/>

@@ -1,6 +1,10 @@
 {% extends "layout.html.twig" %}
 
-{% block title %}{{ 'my_account'|translateLocale|mbUcfirst }} - {{ parent() }}{% endblock %}
+{% block title %}{{ ('seo_account_title'|translateLocale|mbUcfirst)|meta_title(parent()) }}{% endblock %}
+
+{% block description %}{{ 'seo_account_description'|translateLocale|mbUcfirst }}{% endblock %}
+
+{% block robots %}<meta name="robots" content="noindex, nofollow"/>{% endblock %}
 
 {% block body %}
     <div class="legal-mentions">
