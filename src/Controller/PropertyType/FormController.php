@@ -8,6 +8,9 @@ use App\Entity\PropertyTypeStorageLocation;
 use App\Entity\StorageLocation;
 use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyTypeHelper;
+use App\Repository\PropertyTypeRepository;
+use App\Repository\PropertyTypeStorageLocationRepository;
+use App\Repository\StorageLocationRepository;
 use App\Service\EntityLocaleResolver;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
@@ -29,7 +32,9 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
-        ErrorResponder $errorResponder, PropertyTypeHelper $propertyTypeHelper, ReferenceListResponder $referenceListResponder, Request $request,
+        ErrorResponder $errorResponder, PropertyTypeHelper $propertyTypeHelper, PropertyTypeRepository $propertyTypeRepository,
+        PropertyTypeStorageLocationRepository $propertyTypeStorageLocationRepository, ReferenceListResponder $referenceListResponder,
+        Request $request, StorageLocationRepository $storageLocationRepository,
     ): JsonResponse {
         $type = '' !== $request->request->get('propertyTypeId') ? 'update' : 'add';
 
@@ -43,7 +48,7 @@ class FormController extends AbstractController
                     return $referenceListResponder->forbidden();
                 }
 
-                $propertyType = $entityManager->getRepository(PropertyType::class)->find($request->request->get('propertyTypeId'));
+                $propertyType = $propertyTypeRepository->find($request->request->get('propertyTypeId'));
             } else {
                 if (!$this->isGranted(PropertyType::PERMISSION_PROPERTY_TYPE_ADD)) {
                     return $referenceListResponder->forbidden();
@@ -60,13 +65,13 @@ class FormController extends AbstractController
             $entityManager->flush();
 
             $propertyTypeStorageLocationDb = $configurationHelper->indexByEntityId(
-                $entityManager->getRepository(PropertyTypeStorageLocation::class)->findBy(['propertyType' => $propertyType]), 'StorageLocation'
+                $propertyTypeStorageLocationRepository->findBy(['propertyType' => $propertyType]), 'StorageLocation'
             );
 
             foreach ($request->request->all('storageLocationIds') as $storageLocationId) {
                 if (isset($propertyTypeStorageLocationDb[$storageLocationId])) {
                     unset($propertyTypeStorageLocationDb[$storageLocationId]);
-                } elseif (($storageLocation = $entityManager->getRepository(StorageLocation::class)->find($storageLocationId)) instanceof StorageLocation) {
+                } elseif (($storageLocation = $storageLocationRepository->find($storageLocationId)) instanceof StorageLocation) {
                     $entityManager->persist(new PropertyTypeStorageLocation()->setPropertyType($propertyType)->setStorageLocation($storageLocation));
                 }
             }

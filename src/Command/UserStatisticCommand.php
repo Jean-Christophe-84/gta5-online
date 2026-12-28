@@ -2,8 +2,9 @@
 
 namespace App\Command;
 
-use App\Entity\User;
 use App\Entity\UserStatistic;
+use App\Repository\UserRepository;
+use App\Repository\UserStatisticRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -19,8 +20,10 @@ class UserStatisticCommand extends Command
 {
     public const int MINUTES_PER_DAY = 1440;
 
-    public function __construct(private readonly EntityManagerInterface $entityManager)
-    {
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager, private readonly UserRepository $userRepository,
+        private readonly UserStatisticRepository $userStatisticRepository,
+    ) {
         parent::__construct(AsCommand::class);
     }
 
@@ -58,11 +61,11 @@ class UserStatisticCommand extends Command
     {
         $criteria = ['year' => $year, 'month' => $month, 'day' => $day, 'hour' => $hour];
 
-        if (!($userStatistic = $this->entityManager->getRepository(UserStatistic::class)->findOneBy($criteria)) instanceof UserStatistic) {
+        if (!($userStatistic = $this->userStatisticRepository->findOneBy($criteria)) instanceof UserStatistic) {
             $userStatistic = new UserStatistic()->setYear($year)->setMonth($month)->setDay($day)->setHour($hour);
         }
 
-        $userStatistic->setNumberUsers($this->entityManager->getRepository(User::class)->getUsersOnline($minutes)[1]);
+        $userStatistic->setNumberUsers($this->userRepository->getUsersOnline($minutes)[1]);
 
         $this->entityManager->persist($userStatistic);
     }

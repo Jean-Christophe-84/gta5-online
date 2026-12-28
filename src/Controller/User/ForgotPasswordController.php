@@ -2,13 +2,12 @@
 
 namespace App\Controller\User;
 
-use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\UserHelper;
+use App\Repository\UserRepository;
 use App\Service\AfterResponse;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,8 +21,8 @@ class ForgotPasswordController extends AbstractController
      */
     #[Route(path: '/user/forgot-password', name: 'forgot_password_user', methods: ['POST'])]
     public function forgotPassword(
-        AfterResponse $afterResponse, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        RateLimiterFactoryInterface $accountMailLimiter, UserHelper $userHelper,
+        AfterResponse $afterResponse, ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder,
+        RateLimiterFactoryInterface $accountMailLimiter, Request $request, UserHelper $userHelper, UserRepository $userRepository,
     ): JsonResponse {
         if ($message = $configurationHelper->getMissingFieldMessage($request, ['mail' => 'please_enter_the_mail'])) {
             return new JsonResponse(['message' => $message, 'success' => false]);
@@ -36,8 +35,8 @@ class ForgotPasswordController extends AbstractController
         try {
             $mail = trim((string) $request->request->get('mail'));
 
-            $afterResponse->add(function () use ($entityManager, $mail, $userHelper) {
-                $user = $entityManager->getRepository(User::class)->findOneBy(['mail' => $mail]);
+            $afterResponse->add(function () use ($mail, $userHelper, $userRepository) {
+                $user = $userRepository->findOneBy(['mail' => $mail]);
 
                 if ($user && $user->getActive()) {
                     $userHelper->sendLink($user, UserHelper::RESET_PASSWORD);

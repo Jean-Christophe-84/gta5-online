@@ -3,20 +3,27 @@
 namespace App\Controller\Weapon;
 
 use App\Entity\Customization;
-use App\Entity\TitleUpdate;
 use App\Entity\User;
 use App\Entity\Weapon;
 use App\Entity\WeaponAcquisition;
 use App\Entity\WeaponClass;
 use App\Entity\WeaponCustomization;
 use App\Entity\WeaponLocale;
-use App\Entity\WeaponManufacturer;
 use App\Entity\WeaponUser;
 use App\Entity\WeaponWeapon;
 use App\Entity\WeaponWeaponAcquisition;
 use App\Entity\WeaponWeaponClass;
 use App\Helper\ConfigurationHelper;
 use App\Helper\WeaponHelper;
+use App\Repository\TitleUpdateRepository;
+use App\Repository\WeaponCustomizationRepository;
+use App\Repository\WeaponLocaleRepository;
+use App\Repository\WeaponManufacturerRepository;
+use App\Repository\WeaponRepository;
+use App\Repository\WeaponUserRepository;
+use App\Repository\WeaponWeaponAcquisitionRepository;
+use App\Repository\WeaponWeaponClassRepository;
+use App\Repository\WeaponWeaponRepository;
 use App\Service\ErrorResponder;
 use App\Service\LinkSynchronizer;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -38,7 +45,11 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        LinkSynchronizer $linkSynchronizer, Request $request, WeaponHelper $weaponHelper,
+        LinkSynchronizer $linkSynchronizer, Request $request, TitleUpdateRepository $titleUpdateRepository,
+        WeaponCustomizationRepository $weaponCustomizationRepository, WeaponHelper $weaponHelper, WeaponLocaleRepository $weaponLocaleRepository,
+        WeaponManufacturerRepository $weaponManufacturerRepository, WeaponRepository $weaponRepository, WeaponUserRepository $weaponUserRepository,
+        WeaponWeaponAcquisitionRepository $weaponWeaponAcquisitionRepository, WeaponWeaponClassRepository $weaponWeaponClassRepository,
+        WeaponWeaponRepository $weaponWeaponRepository,
     ): Response {
         $type = '' !== $request->request->get('weaponId') ? 'update' : 'add';
 
@@ -52,13 +63,13 @@ class FormController extends AbstractController
 
         try {
             if ($request->request->get('weaponManufacturerId')) {
-                $weaponManufacturer = $entityManager->getRepository(WeaponManufacturer::class)->find($request->request->get('weaponManufacturerId'));
+                $weaponManufacturer = $weaponManufacturerRepository->find($request->request->get('weaponManufacturerId'));
             } else {
                 $weaponManufacturer = null;
             }
 
             if ($request->request->get('titleUpdateId')) {
-                $titleUpdate = $entityManager->getRepository(TitleUpdate::class)->find($request->request->get('titleUpdateId'));
+                $titleUpdate = $titleUpdateRepository->find($request->request->get('titleUpdateId'));
             } else {
                 $titleUpdate = null;
             }
@@ -70,7 +81,7 @@ class FormController extends AbstractController
                     );
                 }
 
-                $weapon = $entityManager->getRepository(Weapon::class)->find($request->request->get('weaponId'));
+                $weapon = $weaponRepository->find($request->request->get('weaponId'));
             } else {
                 if (!$this->isGranted(Weapon::PERMISSION_WEAPON_ADD)) {
                     return new JsonResponse(
@@ -84,7 +95,7 @@ class FormController extends AbstractController
             /** @var User $user */
             $user = $this->getUser();
 
-            $weaponLocale = $entityManager->getRepository(WeaponLocale::class)->findOneBy(['weapon' => $weapon, 'locale' => $user->getLocale()]);
+            $weaponLocale = $weaponLocaleRepository->findOneBy(['weapon' => $weapon, 'locale' => $user->getLocale()]);
 
             if (!$weaponLocale instanceof WeaponLocale) {
                 $weaponLocale = new WeaponLocale();
@@ -98,7 +109,7 @@ class FormController extends AbstractController
 
             $entityManager->persist($weaponLocale);
 
-            if (!($weaponUser = $entityManager->getRepository(WeaponUser::class)->findOneBy(['user' => $user, 'weapon' => $weapon])) instanceof WeaponUser) {
+            if (!($weaponUser = $weaponUserRepository->findOneBy(['user' => $user, 'weapon' => $weapon])) instanceof WeaponUser) {
                 $weaponUser = new WeaponUser();
                 $weaponUser->setUser($user);
                 $weaponUser->setWeapon($weapon);
@@ -131,20 +142,20 @@ class FormController extends AbstractController
             $entityManager->flush();
 
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(WeaponWeapon::class)->findBy(['weaponTwo' => $weapon]), 'WeaponOne', Weapon::class,
+                $weaponWeaponRepository->findBy(['weaponTwo' => $weapon]), 'WeaponOne', Weapon::class,
                 $request->request->all('weaponOneIds'), fn (Weapon $weaponOne) => new WeaponWeapon()->setWeaponOne($weaponOne)->setWeaponTwo($weapon)
             );
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(WeaponWeaponClass::class)->findBy(['weapon' => $weapon]), 'WeaponClass', WeaponClass::class,
+                $weaponWeaponClassRepository->findBy(['weapon' => $weapon]), 'WeaponClass', WeaponClass::class,
                 $request->request->all('weaponClassIds'), fn (WeaponClass $weaponClass) => new WeaponWeaponClass()->setWeapon($weapon)->setWeaponClass($weaponClass)
             );
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(WeaponWeaponAcquisition::class)->findBy(['weapon' => $weapon]), 'WeaponAcquisition',
+                $weaponWeaponAcquisitionRepository->findBy(['weapon' => $weapon]), 'WeaponAcquisition',
                 WeaponAcquisition::class, $request->request->all('weaponAcquisitionIds'),
                 fn (WeaponAcquisition $weaponAcquisition) => new WeaponWeaponAcquisition()->setWeapon($weapon)->setWeaponAcquisition($weaponAcquisition)
             );
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(WeaponCustomization::class)->findBy(['weapon' => $weapon]), 'Customization', Customization::class,
+                $weaponCustomizationRepository->findBy(['weapon' => $weapon]), 'Customization', Customization::class,
                 $request->request->all('customizationIds'),
                 fn (Customization $customization) => new WeaponCustomization()->setWeapon($weapon)->setCustomization($customization)
             );

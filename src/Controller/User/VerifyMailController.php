@@ -2,9 +2,9 @@
 
 namespace App\Controller\User;
 
-use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\UserHelper;
+use App\Repository\UserRepository;
 use App\Service\AfterResponse;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -30,11 +30,11 @@ class VerifyMailController extends AbstractController
      */
     #[Route(path: '/user/verify-mail', name: 'check_verify_mail_user', methods: ['POST'])]
     public function verify(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request, Security $security,
-        UserHelper $userHelper,
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
+        Security $security, UserHelper $userHelper, UserRepository $userRepository,
     ): JsonResponse {
         try {
-            $user = $entityManager->getRepository(User::class)->find((int) $request->request->get('userId'));
+            $user = $userRepository->find((int) $request->request->get('userId'));
 
             if (!$user || !$user->getActive() || $user->getVerifyMail() || !$userHelper->checkCode($user, (string) $request->request->get('code'))) {
                 return new JsonResponse(
@@ -60,8 +60,8 @@ class VerifyMailController extends AbstractController
      */
     #[Route(path: '/user/verify-mail/resend', name: 'resend_verify_mail_user', methods: ['POST'])]
     public function resend(
-        AfterResponse $afterResponse, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        RateLimiterFactoryInterface $accountMailLimiter, UserHelper $userHelper,
+        AfterResponse $afterResponse, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        RateLimiterFactoryInterface $accountMailLimiter, Request $request, UserHelper $userHelper, UserRepository $userRepository,
     ): JsonResponse {
         if (!$accountMailLimiter->create($request->getClientIp())->consume()->isAccepted()) {
             return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('too_many_requests_please_try_again_later')), 'success' => false]);
@@ -70,8 +70,8 @@ class VerifyMailController extends AbstractController
         try {
             $userId = (int) $request->request->get('userId');
 
-            $afterResponse->add(function () use ($entityManager, $userHelper, $userId) {
-                $user = $entityManager->getRepository(User::class)->find($userId);
+            $afterResponse->add(function () use ($userHelper, $userId, $userRepository) {
+                $user = $userRepository->find($userId);
 
                 if ($user && $user->getActive() && !$user->getVerifyMail()) {
                     $userHelper->sendLink($user, UserHelper::VERIFY_MAIL);

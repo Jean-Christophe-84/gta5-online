@@ -6,9 +6,9 @@ use App\Entity\HeistCayoPerico;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\HeistCayoPericoHelper;
+use App\Repository\HeistCayoPericoRepository;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -33,8 +33,8 @@ class FormController extends AbstractController
     #[Route(path: '/heist/cayo-perico/form', name: 'form_cayo_perico_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistCayoPericoHelper $heistCayoPericoHelper, Request $request,
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, HeistCayoPericoHelper $heistCayoPericoHelper,
+        HeistCayoPericoRepository $heistCayoPericoRepository, Request $request,
     ): JsonResponse {
         if (!$this->isGranted(HeistCayoPerico::PERMISSION_HEIST_CAYO_PERICO_EDIT)) {
             return new JsonResponse(
@@ -64,7 +64,7 @@ class FormController extends AbstractController
 
             $heistCayoPericoHelper->updateChoice($place, $value);
 
-            $heistCayoPerico = $entityManager->getRepository(HeistCayoPerico::class)->findOneBy(['user' => $user]);
+            $heistCayoPerico = $heistCayoPericoRepository->findOneBy(['user' => $user]);
 
             return new JsonResponse(
                 [
@@ -74,7 +74,7 @@ class FormController extends AbstractController
                         'Heist/CayoPerico/_partial/loots.html.twig',
                         [
                             'difficulties' => $heistCayoPericoHelper->getDifficulties(),
-                            'heistCayoPerico' => $entityManager->getRepository(HeistCayoPerico::class)->findOneBy(['user' => $user]),
+                            'heistCayoPerico' => $heistCayoPericoRepository->findOneBy(['user' => $user]),
                             'heistCayoPericoMainLoots' => $heistCayoPericoHelper->getHeistCayoPericoMainLoots(),
                             'heistCayoPericoSecondaryLoots' => $heistCayoPericoHelper->getHeistCayoPericoSecondaryLoots(),
                             'optimizeProfitsForOnePlayer' => $heistCayoPericoHelper->optimizeProfits($heistCayoPerico, 1),

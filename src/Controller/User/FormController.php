@@ -2,11 +2,12 @@
 
 namespace App\Controller\User;
 
-use App\Entity\GroupGta;
-use App\Entity\Locale;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\UserHelper;
+use App\Repository\GroupGtaRepository;
+use App\Repository\LocaleRepository;
+use App\Repository\UserRepository;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,8 +28,9 @@ class FormController extends AbstractController
     #[Route(path: '/user/form', name: 'form_user', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        UserHelper $userHelper, UserPasswordHasherInterface $userPasswordHasher,
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        GroupGtaRepository $groupGtaRepository, LocaleRepository $localeRepository, Request $request, UserHelper $userHelper,
+        UserPasswordHasherInterface $userPasswordHasher, UserRepository $userRepository,
     ): Response {
         $type = '' !== $request->request->get('userId') ? 'update' : 'add';
 
@@ -67,12 +69,12 @@ class FormController extends AbstractController
 
         try {
             if ('update' === $type) {
-                $user = $entityManager->getRepository(User::class)->find($request->request->get('userId'));
+                $user = $userRepository->find($request->request->get('userId'));
             } else {
                 $user = new User();
             }
 
-            $user->setGroupGta($entityManager->getRepository(GroupGta::class)->find($request->request->get('groupGtaId')));
+            $user->setGroupGta($groupGtaRepository->find($request->request->get('groupGtaId')));
             $user->setLastname(trim($request->request->get('lastname')));
             $user->setFirstname(trim($request->request->get('firstname')));
             $user->setMail(trim($request->request->get('mail')));
@@ -88,8 +90,8 @@ class FormController extends AbstractController
 
             if ('add' === $type) {
                 $user->setLocale(
-                    $entityManager->getRepository(Locale::class)->findOneBy(['code' => $configurationHelper->getDefaultLocale()])
-                    ?? $entityManager->getRepository(Locale::class)->findOneBy(['default' => true])
+                    $localeRepository->findOneBy(['code' => $configurationHelper->getDefaultLocale()])
+                    ?? $localeRepository->findOneBy(['default' => true])
                 );
                 $user->setVerifyMail(false);
                 $user->setVerifyCode('');

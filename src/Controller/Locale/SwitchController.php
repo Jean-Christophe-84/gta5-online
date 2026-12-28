@@ -4,6 +4,7 @@ namespace App\Controller\Locale;
 
 use App\Entity\Locale;
 use App\Entity\User;
+use App\Repository\LocaleRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -16,7 +17,7 @@ class SwitchController extends AbstractController
      * @throws \Exception
      */
     #[Route(path: '/locale/switch', name: 'switch_locale', methods: ['POST'])]
-    public function switch(EntityManagerInterface $entityManager, Request $request): RedirectResponse
+    public function switch(EntityManagerInterface $entityManager, LocaleRepository $localeRepository, Request $request): RedirectResponse
     {
         $targetPath = (string) $request->request->get('_target_path');
         $redirect = preg_match('#^/(?![/\\\\])#', $targetPath) ? $this->redirect($targetPath) : $this->redirectToRoute('homepage');
@@ -25,7 +26,7 @@ class SwitchController extends AbstractController
             return $redirect;
         }
 
-        $locale = $entityManager->getRepository(Locale::class)->findOneBy(['code' => $request->request->get('code')]);
+        $locale = $localeRepository->findOneBy(['code' => $request->request->get('code')]);
 
         if (!$locale instanceof Locale) {
             return $redirect;

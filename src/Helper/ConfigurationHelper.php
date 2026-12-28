@@ -2,9 +2,9 @@
 
 namespace App\Helper;
 
-use App\Entity\Locale;
 use App\Entity\User;
 use App\Enum\SpeedUnit;
+use App\Repository\LocaleRepository;
 use DeepL\DeepLClient;
 use DeepL\DeepLException;
 use DeepL\TooManyRequestsException;
@@ -25,8 +25,8 @@ readonly class ConfigurationHelper
     public const int TURNSTILE_TIMEOUT = 5;
 
     public function __construct(
-        private EntityManagerInterface $entityManager, private ParameterBagInterface $parameterBag, private RequestStack $requestStack,
-        private Security $security, private TranslatorInterface $translator,
+        private EntityManagerInterface $entityManager, private LocaleRepository $localeRepository, private ParameterBagInterface $parameterBag,
+        private RequestStack $requestStack, private Security $security, private TranslatorInterface $translator,
     ) {
     }
 
@@ -106,7 +106,7 @@ readonly class ConfigurationHelper
             return $this->requestStack->getSession()->get('default_locale');
         }
 
-        return $fallbackLocale ??= $this->entityManager->getRepository(Locale::class)->findOneBy(['default' => true])?->getCode() ?? 'fr';
+        return $fallbackLocale ??= $this->localeRepository->findOneBy(['default' => true])?->getCode() ?? 'fr';
     }
 
     /**
@@ -158,7 +158,7 @@ readonly class ConfigurationHelper
 
         $code = $this->getDefaultLocale();
 
-        return $speedUnits[$code] ??= $this->entityManager->getRepository(Locale::class)->findOneBy(['code' => $code])?->getSpeedUnit()
+        return $speedUnits[$code] ??= $this->localeRepository->findOneBy(['code' => $code])?->getSpeedUnit()
                                      ?? SpeedUnit::KILOMETERS;
     }
 

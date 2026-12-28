@@ -6,6 +6,7 @@ use App\Entity\StorageLocation;
 use App\Entity\StorageLocationLocale;
 use App\Helper\ConfigurationHelper;
 use App\Helper\StorageLocationHelper;
+use App\Repository\StorageLocationRepository;
 use App\Service\EntityLocaleResolver;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
@@ -28,7 +29,7 @@ class FormController extends AbstractController
     public function form(
         ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
         ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request,
-        StorageLocationHelper $storageLocationHelper,
+        StorageLocationHelper $storageLocationHelper, StorageLocationRepository $storageLocationRepository,
     ): JsonResponse {
         $type = '' !== $request->request->get('storageLocationId') ? 'update' : 'add';
 
@@ -42,7 +43,7 @@ class FormController extends AbstractController
                     return $referenceListResponder->forbidden();
                 }
 
-                $storageLocation = $entityManager->getRepository(StorageLocation::class)->find($request->request->get('storageLocationId'));
+                $storageLocation = $storageLocationRepository->find($request->request->get('storageLocationId'));
             } else {
                 if (!$this->isGranted(StorageLocation::PERMISSION_STORAGE_LOCATION_ADD)) {
                     return $referenceListResponder->forbidden();

@@ -6,6 +6,7 @@ use App\Entity\VehicleClass;
 use App\Entity\VehicleClassLocale;
 use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleClassHelper;
+use App\Repository\VehicleClassRepository;
 use App\Service\EntityLocaleResolver;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
@@ -28,6 +29,7 @@ class FormController extends AbstractController
     public function form(
         ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
         ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request, VehicleClassHelper $vehicleClassHelper,
+        VehicleClassRepository $vehicleClassRepository,
     ): JsonResponse {
         $type = '' !== $request->request->get('vehicleClassId') ? 'update' : 'add';
 
@@ -41,7 +43,7 @@ class FormController extends AbstractController
                     return $referenceListResponder->forbidden();
                 }
 
-                $vehicleClass = $entityManager->getRepository(VehicleClass::class)->find($request->request->get('vehicleClassId'));
+                $vehicleClass = $vehicleClassRepository->find($request->request->get('vehicleClassId'));
             } else {
                 if (!$this->isGranted(VehicleClass::PERMISSION_VEHICLE_CLASS_ADD)) {
                     return $referenceListResponder->forbidden();

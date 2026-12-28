@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Locale;
 use App\Entity\TitleUpdate;
 use App\Helper\ConfigurationHelper;
+use App\Repository\TitleUpdateRepository;
 use DeepL\DeepLException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -13,6 +14,7 @@ readonly class GtaBaseImporter
 {
     public function __construct(
         private ConfigurationHelper $configurationHelper, private EntityManagerInterface $entityManager, private ParameterBagInterface $parameterBag,
+        private TitleUpdateRepository $titleUpdateRepository,
     ) {
     }
 
@@ -88,7 +90,7 @@ readonly class GtaBaseImporter
             return null;
         }
 
-        if (!($titleUpdate = $this->entityManager->getRepository(TitleUpdate::class)->findOneBy(['name' => $name])) instanceof TitleUpdate) {
+        if (!($titleUpdate = $this->titleUpdateRepository->findOneBy(['name' => $name])) instanceof TitleUpdate) {
             throw new \Exception('Unable to find the title update "'.$name.'" for: '.$itemName);
         }
 

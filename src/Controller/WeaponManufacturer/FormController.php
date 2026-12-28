@@ -5,6 +5,7 @@ namespace App\Controller\WeaponManufacturer;
 use App\Entity\WeaponManufacturer;
 use App\Helper\ConfigurationHelper;
 use App\Helper\WeaponManufacturerHelper;
+use App\Repository\WeaponManufacturerRepository;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -26,6 +27,7 @@ class FormController extends AbstractController
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
         ReferenceListResponder $referenceListResponder, Request $request, WeaponManufacturerHelper $weaponManufacturerHelper,
+        WeaponManufacturerRepository $weaponManufacturerRepository,
     ): JsonResponse {
         $type = '' !== $request->request->get('weaponManufacturerId') ? 'update' : 'add';
 
@@ -40,7 +42,7 @@ class FormController extends AbstractController
                 }
 
                 $weaponManufacturer =
-                    $entityManager->getRepository(WeaponManufacturer::class)->find($request->request->get('weaponManufacturerId'));
+                    $weaponManufacturerRepository->find($request->request->get('weaponManufacturerId'));
             } else {
                 if (!$this->isGranted(WeaponManufacturer::PERMISSION_WEAPON_MANUFACTURER_ADD)) {
                     return $referenceListResponder->forbidden();

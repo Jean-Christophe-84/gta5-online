@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\Helper;
 
-use App\Entity\StorageLocationLocale;
 use App\Repository\PropertyTypeRepository;
+use App\Repository\StorageLocationLocaleRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 readonly class PropertyTypeHelper extends AbstractReferenceHelper
 {
     public function __construct(
-        ConfigurationHelper $configurationHelper, private EntityManagerInterface $entityManager, private PropertyTypeRepository $propertyTypeRepository,
-        RequestStack $requestStack,
+        ConfigurationHelper $configurationHelper, private PropertyTypeRepository $propertyTypeRepository, RequestStack $requestStack,
+        private StorageLocationLocaleRepository $storageLocationLocaleRepository,
     ) {
         parent::__construct($configurationHelper, $requestStack);
     }
@@ -27,7 +26,7 @@ readonly class PropertyTypeHelper extends AbstractReferenceHelper
     public function getBodyParameters(array|false|null $row): array
     {
         return [
-            'storageLocationLocales' => $this->entityManager->getRepository(StorageLocationLocale::class)->findBy(
+            'storageLocationLocales' => $this->storageLocationLocaleRepository->findBy(
                 ['locale' => $this->getLocaleId()], ['name' => 'ASC']
             ),
         ];

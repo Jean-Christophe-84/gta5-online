@@ -6,6 +6,7 @@ use App\Entity\GroupGta;
 use App\Entity\GroupGtaLocale;
 use App\Helper\ConfigurationHelper;
 use App\Helper\GroupGtaHelper;
+use App\Repository\GroupGtaRepository;
 use App\Service\EntityLocaleResolver;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
@@ -27,7 +28,8 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
     public function edit(
         ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
-        ErrorResponder $errorResponder, GroupGtaHelper $groupGtaHelper, ReferenceListResponder $referenceListResponder, Request $request,
+        ErrorResponder $errorResponder, GroupGtaHelper $groupGtaHelper, GroupGtaRepository $groupGtaRepository,
+        ReferenceListResponder $referenceListResponder, Request $request,
     ): JsonResponse {
         $type = '' !== $request->request->get('groupGtaId') ? 'update' : 'add';
 
@@ -42,13 +44,13 @@ class FormController extends AbstractController
 
         try {
             if ('update' === $type) {
-                $groupGta = $entityManager->getRepository(GroupGta::class)->find($request->request->get('groupGtaId'));
+                $groupGta = $groupGtaRepository->find($request->request->get('groupGtaId'));
             } else {
                 $groupGta = new GroupGta();
             }
 
             if ($request->request->get('default')) {
-                foreach ($entityManager->getRepository(GroupGta::class)->findBy(['default' => true]) as $defaultGroupGta) {
+                foreach ($groupGtaRepository->findBy(['default' => true]) as $defaultGroupGta) {
                     $defaultGroupGta->setDefault(false);
                 }
 

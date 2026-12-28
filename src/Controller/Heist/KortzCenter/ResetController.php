@@ -6,9 +6,9 @@ use App\Entity\HeistKortzCenter;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\HeistKortzCenterHelper;
+use App\Repository\HeistKortzCenterRepository;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -23,8 +23,8 @@ class ResetController extends AbstractController
     #[Route(path: '/heist/kortz-center/reset', name: 'reset_kortz_center_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistKortzCenterHelper $heistKortzCenterHelper,
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, HeistKortzCenterHelper $heistKortzCenterHelper,
+        HeistKortzCenterRepository $heistKortzCenterRepository,
     ): JsonResponse {
         if (!$this->isGranted(HeistKortzCenter::PERMISSION_HEIST_KORTZ_CENTER_DELETE)) {
             return new JsonResponse(
@@ -38,7 +38,7 @@ class ResetController extends AbstractController
 
             $heistKortzCenterHelper->reset();
 
-            $heistKortzCenter = $entityManager->getRepository(HeistKortzCenter::class)->findOneBy(['user' => $user]);
+            $heistKortzCenter = $heistKortzCenterRepository->findOneBy(['user' => $user]);
 
             return new JsonResponse(
                 [

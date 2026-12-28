@@ -2,19 +2,19 @@
 
 namespace App\Controller\Property;
 
-use App\Entity\Locale;
 use App\Entity\Property;
-use App\Entity\PropertyAcquisitionLocale;
-use App\Entity\PropertyArea;
-use App\Entity\PropertyLocation;
-use App\Entity\PropertyTypeLocale;
-use App\Entity\TitleUpdate;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyHelper;
+use App\Repository\LocaleRepository;
+use App\Repository\PropertyAcquisitionLocaleRepository;
+use App\Repository\PropertyAreaRepository;
+use App\Repository\PropertyLocationRepository;
+use App\Repository\PropertyRepository;
+use App\Repository\PropertyTypeLocaleRepository;
+use App\Repository\TitleUpdateRepository;
 use App\Service\DeletionResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -31,8 +31,10 @@ class GetController extends AbstractController
     #[Route(path: '/property/get', name: 'get_property')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getProperty(
-        ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder, EntityManagerInterface $entityManager,
-        PropertyHelper $propertyHelper, Request $request,
+        ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder, LocaleRepository $localeRepository,
+        PropertyAcquisitionLocaleRepository $propertyAcquisitionLocaleRepository, PropertyAreaRepository $propertyAreaRepository,
+        PropertyHelper $propertyHelper, PropertyLocationRepository $propertyLocationRepository, PropertyRepository $propertyRepository,
+        PropertyTypeLocaleRepository $propertyTypeLocaleRepository, Request $request, TitleUpdateRepository $titleUpdateRepository,
     ): Response {
         $delete = $request->query->getBoolean('delete');
 
@@ -52,7 +54,7 @@ class GetController extends AbstractController
 
         /** @var User $user */
         $user = $this->getUser();
-        $locale = $entityManager->getRepository(Locale::class)->find($user->getLocale()->id);
+        $locale = $localeRepository->find($user->getLocale()->id);
 
         $template = $this->renderView(
             'Property/_partial/body.html.twig',
@@ -62,16 +64,16 @@ class GetController extends AbstractController
                 'property' => $request->query->get('propertyId') ? $propertyHelper->getProperty(
                     $request->query->getInt('propertyId')
                 ) : null,
-                'propertyAcquisitionLocales' => $entityManager->getRepository(PropertyAcquisitionLocale::class)->findBy(
+                'propertyAcquisitionLocales' => $propertyAcquisitionLocaleRepository->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'propertyAreas' => $entityManager->getRepository(PropertyArea::class)->findBy([], ['name' => 'ASC']),
-                'propertyLocations' => $entityManager->getRepository(PropertyLocation::class)->findBy([], ['name' => 'ASC']),
-                'propertyTwos' => $entityManager->getRepository(Property::class)->findBy([], ['name' => 'ASC']),
-                'propertyTypeLocales' => $entityManager->getRepository(PropertyTypeLocale::class)->findBy(
+                'propertyAreas' => $propertyAreaRepository->findBy([], ['name' => 'ASC']),
+                'propertyLocations' => $propertyLocationRepository->findBy([], ['name' => 'ASC']),
+                'propertyTwos' => $propertyRepository->findBy([], ['name' => 'ASC']),
+                'propertyTypeLocales' => $propertyTypeLocaleRepository->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'titleUpdates' => $entityManager->getRepository(TitleUpdate::class)->findBy([], ['name' => 'ASC']),
+                'titleUpdates' => $titleUpdateRepository->findBy([], ['name' => 'ASC']),
             ]
         );
 

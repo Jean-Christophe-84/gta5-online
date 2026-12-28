@@ -2,22 +2,22 @@
 
 namespace App\Controller\Vehicle;
 
-use App\Entity\DeliveryMethodLocale;
-use App\Entity\Locale;
-use App\Entity\ModificationLocationLocale;
-use App\Entity\StorageLocationLocale;
-use App\Entity\TitleUpdate;
 use App\Entity\User;
 use App\Entity\Vehicle;
-use App\Entity\VehicleAcquisitionLocale;
-use App\Entity\VehicleClassLocale;
-use App\Entity\VehicleDrivetrainLocale;
-use App\Entity\VehicleManufacturer;
 use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleHelper;
+use App\Repository\DeliveryMethodLocaleRepository;
+use App\Repository\LocaleRepository;
+use App\Repository\ModificationLocationLocaleRepository;
+use App\Repository\StorageLocationLocaleRepository;
+use App\Repository\TitleUpdateRepository;
+use App\Repository\VehicleAcquisitionLocaleRepository;
+use App\Repository\VehicleClassLocaleRepository;
+use App\Repository\VehicleDrivetrainLocaleRepository;
+use App\Repository\VehicleManufacturerRepository;
+use App\Repository\VehicleRepository;
 use App\Service\DeletionResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -34,8 +34,13 @@ class GetController extends AbstractController
     #[Route(path: '/vehicle/get', name: 'get_vehicle')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getVehicle(
-        ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder, EntityManagerInterface $entityManager, Request $request,
-        VehicleHelper $vehicleHelper,
+        ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder,
+        DeliveryMethodLocaleRepository $deliveryMethodLocaleRepository, LocaleRepository $localeRepository,
+        ModificationLocationLocaleRepository $modificationLocationLocaleRepository, Request $request,
+        StorageLocationLocaleRepository $storageLocationLocaleRepository, TitleUpdateRepository $titleUpdateRepository,
+        VehicleAcquisitionLocaleRepository $vehicleAcquisitionLocaleRepository, VehicleClassLocaleRepository $vehicleClassLocaleRepository,
+        VehicleDrivetrainLocaleRepository $vehicleDrivetrainLocaleRepository, VehicleHelper $vehicleHelper,
+        VehicleManufacturerRepository $vehicleManufacturerRepository, VehicleRepository $vehicleRepository,
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
@@ -71,36 +76,36 @@ class GetController extends AbstractController
             $copy = false;
         }
 
-        $locale = $entityManager->getRepository(Locale::class)->find($user->getLocale()->id);
+        $locale = $localeRepository->find($user->getLocale()->id);
 
         $template = $this->renderView(
             'Vehicle/_partial/body.html.twig',
             [
                 'copy' => $copy,
-                'deliveryMethodLocales' => $entityManager->getRepository(DeliveryMethodLocale::class)->findBy(
+                'deliveryMethodLocales' => $deliveryMethodLocaleRepository->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'modificationLocationLocales' => $entityManager->getRepository(ModificationLocationLocale::class)->findBy(
+                'modificationLocationLocales' => $modificationLocationLocaleRepository->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
                 'properties' => $vehicleHelper->getProperties(),
                 'wantedProperties' => $vehicleHelper->getWantedProperties(),
-                'storageLocationLocales' => $entityManager->getRepository(StorageLocationLocale::class)->findBy(
+                'storageLocationLocales' => $storageLocationLocaleRepository->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'titleUpdates' => $entityManager->getRepository(TitleUpdate::class)->findBy([], ['name' => 'ASC']),
+                'titleUpdates' => $titleUpdateRepository->findBy([], ['name' => 'ASC']),
                 'vehicle' => $vehicle,
-                'vehicleAcquisitionLocales' => $entityManager->getRepository(VehicleAcquisitionLocale::class)->findBy(
+                'vehicleAcquisitionLocales' => $vehicleAcquisitionLocaleRepository->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'vehicleClassLocales' => $entityManager->getRepository(VehicleClassLocale::class)->findBy(
+                'vehicleClassLocales' => $vehicleClassLocaleRepository->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'vehicleDrivetrainLocales' => $entityManager->getRepository(VehicleDrivetrainLocale::class)->findBy(
+                'vehicleDrivetrainLocales' => $vehicleDrivetrainLocaleRepository->findBy(
                     ['locale' => $locale], ['name' => 'ASC']
                 ),
-                'vehicleManufacturers' => $entityManager->getRepository(VehicleManufacturer::class)->findBy([], ['name' => 'ASC']),
-                'vehicleOnes' => $entityManager->getRepository(Vehicle::class)->findBy([], ['name' => 'ASC']),
+                'vehicleManufacturers' => $vehicleManufacturerRepository->findBy([], ['name' => 'ASC']),
+                'vehicleOnes' => $vehicleRepository->findBy([], ['name' => 'ASC']),
             ]
         );
 

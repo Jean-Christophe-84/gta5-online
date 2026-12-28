@@ -6,6 +6,7 @@ use App\Entity\DeliveryMethod;
 use App\Entity\DeliveryMethodLocale;
 use App\Helper\ConfigurationHelper;
 use App\Helper\DeliveryMethodHelper;
+use App\Repository\DeliveryMethodRepository;
 use App\Service\EntityLocaleResolver;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
@@ -26,8 +27,9 @@ class FormController extends AbstractController
     #[Route(path: '/delivery-method/form', name: 'form_delivery-method', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, DeliveryMethodHelper $deliveryMethodHelper, EntityLocaleResolver $entityLocaleResolver,
-        EntityManagerInterface $entityManager, ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request,
+        ConfigurationHelper $configurationHelper, DeliveryMethodHelper $deliveryMethodHelper, DeliveryMethodRepository $deliveryMethodRepository,
+        EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        ReferenceListResponder $referenceListResponder, Request $request,
     ): JsonResponse {
         $type = '' !== $request->request->get('deliveryMethodId') ? 'update' : 'add';
 
@@ -41,7 +43,7 @@ class FormController extends AbstractController
                     return $referenceListResponder->forbidden();
                 }
 
-                $deliveryMethod = $entityManager->getRepository(DeliveryMethod::class)->find($request->request->get('deliveryMethodId'));
+                $deliveryMethod = $deliveryMethodRepository->find($request->request->get('deliveryMethodId'));
             } else {
                 if (!$this->isGranted(DeliveryMethod::PERMISSION_DELIVERY_METHOD_ADD)) {
                     return $referenceListResponder->forbidden();

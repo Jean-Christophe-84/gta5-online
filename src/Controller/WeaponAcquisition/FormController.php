@@ -6,6 +6,7 @@ use App\Entity\WeaponAcquisition;
 use App\Entity\WeaponAcquisitionLocale;
 use App\Helper\ConfigurationHelper;
 use App\Helper\WeaponAcquisitionHelper;
+use App\Repository\WeaponAcquisitionRepository;
 use App\Service\EntityLocaleResolver;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
@@ -28,7 +29,7 @@ class FormController extends AbstractController
     public function form(
         ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
         ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request,
-        WeaponAcquisitionHelper $weaponAcquisitionHelper,
+        WeaponAcquisitionHelper $weaponAcquisitionHelper, WeaponAcquisitionRepository $weaponAcquisitionRepository,
     ): JsonResponse {
         $type = '' !== $request->request->get('weaponAcquisitionId') ? 'update' : 'add';
 
@@ -42,7 +43,7 @@ class FormController extends AbstractController
                     return $referenceListResponder->forbidden();
                 }
 
-                $weaponAcquisition = $entityManager->getRepository(WeaponAcquisition::class)->find($request->request->get('weaponAcquisitionId'));
+                $weaponAcquisition = $weaponAcquisitionRepository->find($request->request->get('weaponAcquisitionId'));
             } else {
                 if (!$this->isGranted(WeaponAcquisition::PERMISSION_WEAPON_ACQUISITION_ADD)) {
                     return $referenceListResponder->forbidden();

@@ -4,12 +4,14 @@ namespace App\Controller\Business;
 
 use App\Entity\Business;
 use App\Entity\BusinessLocale;
-use App\Entity\Locale;
-use App\Entity\PropertyType;
-use App\Entity\TitleUpdate;
 use App\Entity\User;
 use App\Helper\BusinessHelper;
 use App\Helper\ConfigurationHelper;
+use App\Repository\BusinessLocaleRepository;
+use App\Repository\BusinessRepository;
+use App\Repository\LocaleRepository;
+use App\Repository\PropertyTypeRepository;
+use App\Repository\TitleUpdateRepository;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,8 +31,10 @@ class FormController extends AbstractController
     #[Route(path: '/business/form', name: 'form_business', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        BusinessHelper $businessHelper, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager,
-        ErrorResponder $errorResponder, Request $request,
+        BusinessHelper $businessHelper, BusinessLocaleRepository $businessLocaleRepository, BusinessRepository $businessRepository,
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        LocaleRepository $localeRepository, PropertyTypeRepository $propertyTypeRepository, Request $request,
+        TitleUpdateRepository $titleUpdateRepository,
     ): Response {
         $type = '' !== $request->request->get('businessId') ? 'update' : 'add';
 
@@ -56,7 +60,7 @@ class FormController extends AbstractController
                     );
                 }
 
-                $business = $entityManager->getRepository(Business::class)->find($request->request->get('businessId'));
+                $business = $businessRepository->find($request->request->get('businessId'));
             } else {
                 if (!$this->isGranted(Business::PERMISSION_BUSINESS_ADD)) {
                     return new JsonResponse(
@@ -67,9 +71,9 @@ class FormController extends AbstractController
                 $business = new Business();
             }
 
-            $locale = $entityManager->getRepository(Locale::class)->find($user->getLocale()->id);
+            $locale = $localeRepository->find($user->getLocale()->id);
 
-            $businessLocale = $entityManager->getRepository(BusinessLocale::class)->findOneBy(['business' => $business, 'locale' => $locale]);
+            $businessLocale = $businessLocaleRepository->findOneBy(['business' => $business, 'locale' => $locale]);
 
             if (!$businessLocale instanceof BusinessLocale) {
                 $businessLocale = new BusinessLocale();
@@ -82,9 +86,9 @@ class FormController extends AbstractController
             $businessLocale->setDailyExpenses($request->request->get('dailyExpenses') ?: null);
             $businessLocale->setImprovement($request->request->get('improvement') ?: null);
 
-            $business->setPropertyType($entityManager->getRepository(PropertyType::class)->find($request->request->get('propertyTypeId')));
+            $business->setPropertyType($propertyTypeRepository->find($request->request->get('propertyTypeId')));
             $business->setMaximumNumber($request->request->get('maximumNumber'));
-            $business->setTitleUpdate($entityManager->getRepository(TitleUpdate::class)->find($request->request->get('titleUpdateId')));
+            $business->setTitleUpdate($titleUpdateRepository->find($request->request->get('titleUpdateId')));
 
             $entityManager->persist($businessLocale);
             $entityManager->persist($business);

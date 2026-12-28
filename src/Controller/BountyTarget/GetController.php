@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Controller\BountyTarget;
 
-use App\Entity\BountyMissionLocale;
 use App\Entity\BountyTarget;
 use App\Entity\User;
 use App\Helper\BountyTargetHelper;
 use App\Helper\ConfigurationHelper;
+use App\Repository\BountyMissionLocaleRepository;
 use App\Service\DeletionResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,8 +27,8 @@ class GetController extends AbstractController
     #[Route(path: '/bounty-target/get', name: 'get_bounty-target')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getBountyTarget(
-        BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder,
-        EntityManagerInterface $entityManager, Request $request,
+        BountyMissionLocaleRepository $bountyMissionLocaleRepository, BountyTargetHelper $bountyTargetHelper,
+        ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder, Request $request,
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
@@ -57,7 +56,7 @@ class GetController extends AbstractController
         $template = $this->renderView(
             'BountyTarget/_partial/body.html.twig',
             [
-                'bountyMissionLocales' => $entityManager->getRepository(BountyMissionLocale::class)->findBy(
+                'bountyMissionLocales' => $bountyMissionLocaleRepository->findBy(
                     ['locale' => $user->getLocale()], ['name' => 'ASC']
                 ),
                 'bountyTarget' => $bountyTarget,

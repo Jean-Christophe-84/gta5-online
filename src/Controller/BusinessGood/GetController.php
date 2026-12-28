@@ -3,12 +3,11 @@
 namespace App\Controller\BusinessGood;
 
 use App\Entity\BusinessGood;
-use App\Entity\BusinessLocale;
 use App\Helper\BusinessGoodHelper;
 use App\Helper\ConfigurationHelper;
+use App\Repository\BusinessLocaleRepository;
 use App\Service\DeletionResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,8 +24,8 @@ class GetController extends AbstractController
     #[Route(path: '/business-good/get', name: 'get_business_good')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getBusinessGood(
-        BusinessGoodHelper $businessGoodHelper, ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder,
-        EntityManagerInterface $entityManager, Request $request,
+        BusinessGoodHelper $businessGoodHelper, BusinessLocaleRepository $businessLocaleRepository, ConfigurationHelper $configurationHelper,
+        DeletionResponder $deletionResponder, Request $request,
     ): Response {
         $delete = $request->query->getBoolean('delete');
 
@@ -52,7 +51,7 @@ class GetController extends AbstractController
             'BusinessGood/_partial/body.html.twig',
             [
                 'businessGood' => $businessGood,
-                'businessLocales' => $entityManager->getRepository(BusinessLocale::class)->findBy([], ['name' => 'ASC']),
+                'businessLocales' => $businessLocaleRepository->findBy([], ['name' => 'ASC']),
             ]
         );
 

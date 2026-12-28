@@ -6,6 +6,7 @@ use App\Entity\HeistCasino;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\HeistCasinoHelper;
+use App\Repository\HeistCasinoRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -24,6 +25,7 @@ class IndexController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function index(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, HeistCasinoHelper $heistCasinoHelper,
+        HeistCasinoRepository $heistCasinoRepository,
     ): Response {
         if (!$this->isGranted(HeistCasino::PERMISSION_HEIST_CASINO_VIEW)) {
             throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')));
@@ -32,7 +34,7 @@ class IndexController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
 
-        if (!($heistCasino = $entityManager->getRepository(HeistCasino::class)->findOneBy(['user' => $user])) instanceof HeistCasino) {
+        if (!($heistCasino = $heistCasinoRepository->findOneBy(['user' => $user])) instanceof HeistCasino) {
             $heistCasino = new HeistCasino();
             $heistCasino->setUser($user);
 

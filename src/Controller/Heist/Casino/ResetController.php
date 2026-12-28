@@ -6,9 +6,9 @@ use App\Entity\HeistCasino;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\HeistCasinoHelper;
+use App\Repository\HeistCasinoRepository;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -23,8 +23,8 @@ class ResetController extends AbstractController
     #[Route(path: '/heist/casino/reset', name: 'reset_casino_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistCasinoHelper $heistCasinoHelper,
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, HeistCasinoHelper $heistCasinoHelper,
+        HeistCasinoRepository $heistCasinoRepository,
     ): JsonResponse {
         if (!$this->isGranted(HeistCasino::PERMISSION_HEIST_CASINO_DELETE)) {
             return new JsonResponse(
@@ -38,7 +38,7 @@ class ResetController extends AbstractController
 
             $heistCasinoHelper->reset();
 
-            $heistCasino = $entityManager->getRepository(HeistCasino::class)->findOneBy(['user' => $user]);
+            $heistCasino = $heistCasinoRepository->findOneBy(['user' => $user]);
 
             return new JsonResponse(
                 [

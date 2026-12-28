@@ -6,6 +6,7 @@ use App\Entity\Customization;
 use App\Entity\CustomizationLocale;
 use App\Helper\ConfigurationHelper;
 use App\Helper\CustomizationHelper;
+use App\Repository\CustomizationRepository;
 use App\Service\EntityLocaleResolver;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
@@ -26,8 +27,9 @@ class FormController extends AbstractController
     #[Route(path: '/customization/form', name: 'form_customization', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, CustomizationHelper $customizationHelper, EntityLocaleResolver $entityLocaleResolver,
-        EntityManagerInterface $entityManager, ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request,
+        ConfigurationHelper $configurationHelper, CustomizationHelper $customizationHelper, CustomizationRepository $customizationRepository,
+        EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        ReferenceListResponder $referenceListResponder, Request $request,
     ): JsonResponse {
         $type = '' !== $request->request->get('customizationId') ? 'update' : 'add';
 
@@ -41,7 +43,7 @@ class FormController extends AbstractController
                     return $referenceListResponder->forbidden();
                 }
 
-                $customization = $entityManager->getRepository(Customization::class)->find($request->request->get('customizationId'));
+                $customization = $customizationRepository->find($request->request->get('customizationId'));
             } else {
                 if (!$this->isGranted(Customization::PERMISSION_CUSTOMIZATION_ADD)) {
                     return $referenceListResponder->forbidden();

@@ -6,6 +6,7 @@ use App\Entity\PropertyAcquisition;
 use App\Entity\PropertyAcquisitionLocale;
 use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyAcquisitionHelper;
+use App\Repository\PropertyAcquisitionRepository;
 use App\Service\EntityLocaleResolver;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
@@ -27,8 +28,8 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
-        ErrorResponder $errorResponder, PropertyAcquisitionHelper $propertyAcquisitionHelper, ReferenceListResponder $referenceListResponder,
-        Request $request,
+        ErrorResponder $errorResponder, PropertyAcquisitionHelper $propertyAcquisitionHelper,
+        PropertyAcquisitionRepository $propertyAcquisitionRepository, ReferenceListResponder $referenceListResponder, Request $request,
     ): JsonResponse {
         $type = '' !== $request->request->get('propertyAcquisitionId') ? 'update' : 'add';
 
@@ -42,7 +43,7 @@ class FormController extends AbstractController
                     return $referenceListResponder->forbidden();
                 }
 
-                $propertyAcquisition = $entityManager->getRepository(PropertyAcquisition::class)->find($request->request->get('propertyAcquisitionId'));
+                $propertyAcquisition = $propertyAcquisitionRepository->find($request->request->get('propertyAcquisitionId'));
             } else {
                 if (!$this->isGranted(PropertyAcquisition::PERMISSION_PROPERTY_ACQUISITION_ADD)) {
                     return $referenceListResponder->forbidden();

@@ -3,13 +3,12 @@
 namespace App\Controller\Business;
 
 use App\Entity\Business;
-use App\Entity\PropertyTypeLocale;
-use App\Entity\TitleUpdate;
 use App\Helper\BusinessHelper;
 use App\Helper\ConfigurationHelper;
+use App\Repository\PropertyTypeLocaleRepository;
+use App\Repository\TitleUpdateRepository;
 use App\Service\DeletionResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,7 +26,7 @@ class GetController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function getBusiness(
         BusinessHelper $businessHelper, ConfigurationHelper $configurationHelper, DeletionResponder $deletionResponder,
-        EntityManagerInterface $entityManager, Request $request,
+        PropertyTypeLocaleRepository $propertyTypeLocaleRepository, Request $request, TitleUpdateRepository $titleUpdateRepository,
     ): Response {
         $delete = $request->query->getBoolean('delete');
 
@@ -53,10 +52,10 @@ class GetController extends AbstractController
             'Business/_partial/body.html.twig',
             [
                 'business' => $business,
-                'propertyTypeLocales' => $entityManager->getRepository(PropertyTypeLocale::class)->findBy(
+                'propertyTypeLocales' => $propertyTypeLocaleRepository->findBy(
                     ['locale' => $configurationHelper->getUser()->getLocale()], ['name' => 'ASC']
                 ),
-                'titleUpdates' => $entityManager->getRepository(TitleUpdate::class)->findBy([], ['name' => 'ASC']),
+                'titleUpdates' => $titleUpdateRepository->findBy([], ['name' => 'ASC']),
             ]
         );
 

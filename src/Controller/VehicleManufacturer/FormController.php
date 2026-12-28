@@ -5,6 +5,7 @@ namespace App\Controller\VehicleManufacturer;
 use App\Entity\VehicleManufacturer;
 use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleManufacturerHelper;
+use App\Repository\VehicleManufacturerRepository;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -26,6 +27,7 @@ class FormController extends AbstractController
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
         ReferenceListResponder $referenceListResponder, Request $request, VehicleManufacturerHelper $vehicleManufacturerHelper,
+        VehicleManufacturerRepository $vehicleManufacturerRepository,
     ): JsonResponse {
         $type = '' !== $request->request->get('vehicleManufacturerId') ? 'update' : 'add';
 
@@ -40,7 +42,7 @@ class FormController extends AbstractController
                 }
 
                 $vehicleManufacturer =
-                    $entityManager->getRepository(VehicleManufacturer::class)->find($request->request->get('vehicleManufacturerId'));
+                    $vehicleManufacturerRepository->find($request->request->get('vehicleManufacturerId'));
             } else {
                 if (!$this->isGranted(VehicleManufacturer::PERMISSION_VEHICLE_MANUFACTURER_ADD)) {
                     return $referenceListResponder->forbidden();

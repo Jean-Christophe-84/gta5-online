@@ -2,20 +2,25 @@
 
 namespace App\Controller\Property;
 
-use App\Entity\Business;
 use App\Entity\Property;
 use App\Entity\PropertyAcquisition;
-use App\Entity\PropertyArea;
 use App\Entity\PropertyLocale;
-use App\Entity\PropertyLocation;
 use App\Entity\PropertyProperty;
 use App\Entity\PropertyPropertyAcquisition;
-use App\Entity\PropertyType;
 use App\Entity\PropertyUser;
-use App\Entity\TitleUpdate;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyHelper;
+use App\Repository\BusinessRepository;
+use App\Repository\PropertyAreaRepository;
+use App\Repository\PropertyLocaleRepository;
+use App\Repository\PropertyLocationRepository;
+use App\Repository\PropertyPropertyAcquisitionRepository;
+use App\Repository\PropertyPropertyRepository;
+use App\Repository\PropertyRepository;
+use App\Repository\PropertyTypeRepository;
+use App\Repository\PropertyUserRepository;
+use App\Repository\TitleUpdateRepository;
 use App\Service\ErrorResponder;
 use App\Service\LinkSynchronizer;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -36,8 +41,12 @@ class FormController extends AbstractController
     #[Route(path: '/property/form', name: 'form_property', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        LinkSynchronizer $linkSynchronizer, PropertyHelper $propertyHelper, Request $request,
+        BusinessRepository $businessRepository, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager,
+        ErrorResponder $errorResponder, LinkSynchronizer $linkSynchronizer, PropertyAreaRepository $propertyAreaRepository,
+        PropertyHelper $propertyHelper, PropertyLocaleRepository $propertyLocaleRepository, PropertyLocationRepository $propertyLocationRepository,
+        PropertyPropertyAcquisitionRepository $propertyPropertyAcquisitionRepository, PropertyPropertyRepository $propertyPropertyRepository,
+        PropertyRepository $propertyRepository, PropertyTypeRepository $propertyTypeRepository, PropertyUserRepository $propertyUserRepository,
+        Request $request, TitleUpdateRepository $titleUpdateRepository,
     ): Response {
         $type = '' !== $request->request->get('propertyId') ? 'update' : 'add';
 
@@ -77,31 +86,31 @@ class FormController extends AbstractController
 
         try {
             if ($request->request->get('propertyTypeId')) {
-                $propertyType = $entityManager->getRepository(PropertyType::class)->find($request->request->get('propertyTypeId'));
+                $propertyType = $propertyTypeRepository->find($request->request->get('propertyTypeId'));
             } else {
                 $propertyType = null;
             }
 
             if ($request->request->get('businessId')) {
-                $business = $entityManager->getRepository(Business::class)->find($request->request->get('businessId'));
+                $business = $businessRepository->find($request->request->get('businessId'));
             } else {
                 $business = null;
             }
 
             if ($request->request->get('propertyAreaId')) {
-                $propertyArea = $entityManager->getRepository(PropertyArea::class)->find($request->request->get('propertyAreaId'));
+                $propertyArea = $propertyAreaRepository->find($request->request->get('propertyAreaId'));
             } else {
                 $propertyArea = null;
             }
 
             if ($request->request->get('propertyLocationId')) {
-                $propertyLocation = $entityManager->getRepository(PropertyLocation::class)->find($request->request->get('propertyLocationId'));
+                $propertyLocation = $propertyLocationRepository->find($request->request->get('propertyLocationId'));
             } else {
                 $propertyLocation = null;
             }
 
             if ($request->request->get('titleUpdateId')) {
-                $titleUpdate = $entityManager->getRepository(TitleUpdate::class)->find($request->request->get('titleUpdateId'));
+                $titleUpdate = $titleUpdateRepository->find($request->request->get('titleUpdateId'));
             } else {
                 $titleUpdate = null;
             }
@@ -113,7 +122,7 @@ class FormController extends AbstractController
                     );
                 }
 
-                $property = $entityManager->getRepository(Property::class)->find($request->request->get('propertyId'));
+                $property = $propertyRepository->find($request->request->get('propertyId'));
             } else {
                 if (!$this->isGranted(Property::PERMISSION_PROPERTY_ADD)) {
                     return new JsonResponse(
@@ -126,7 +135,7 @@ class FormController extends AbstractController
 
             /** @var User $user */
             $user = $this->getUser();
-            $propertyLocale = $entityManager->getRepository(PropertyLocale::class)->findOneBy(['property' => $property, 'locale' => $user->getLocale()]);
+            $propertyLocale = $propertyLocaleRepository->findOneBy(['property' => $property, 'locale' => $user->getLocale()]);
 
             if (trim($request->request->get('comment'))) {
                 if (!$propertyLocale instanceof PropertyLocale) {
@@ -144,7 +153,7 @@ class FormController extends AbstractController
                 }
             }
 
-            $propertyUser = $entityManager->getRepository(PropertyUser::class)->findOneBy(['user' => $user, 'property' => $property]);
+            $propertyUser = $propertyUserRepository->findOneBy(['user' => $user, 'property' => $property]);
 
             if (!$propertyUser instanceof PropertyUser) {
                 $propertyUser = new PropertyUser();
@@ -177,14 +186,14 @@ class FormController extends AbstractController
             $entityManager->flush();
 
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(PropertyPropertyAcquisition::class)->findBy(['property' => $property]), 'PropertyAcquisition',
+                $propertyPropertyAcquisitionRepository->findBy(['property' => $property]), 'PropertyAcquisition',
                 PropertyAcquisition::class, $request->request->all('propertyAcquisitionIds'),
                 fn (PropertyAcquisition $propertyAcquisition) => new PropertyPropertyAcquisition()->setProperty($property)->setPropertyAcquisition(
                     $propertyAcquisition
                 )
             );
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(PropertyProperty::class)->findBy(['propertyOne' => $property]), 'PropertyTwo', Property::class,
+                $propertyPropertyRepository->findBy(['propertyOne' => $property]), 'PropertyTwo', Property::class,
                 $request->request->all('propertyTwoIds'),
                 fn (Property $propertyTwo) => new PropertyProperty()->setPropertyOne($property)->setPropertyTwo($propertyTwo)
             );

@@ -2,12 +2,14 @@
 
 namespace App\Controller\BountyTarget;
 
-use App\Entity\BountyMission;
 use App\Entity\BountyTarget;
 use App\Entity\BountyTargetUser;
 use App\Entity\User;
 use App\Helper\BountyTargetHelper;
 use App\Helper\ConfigurationHelper;
+use App\Repository\BountyMissionRepository;
+use App\Repository\BountyTargetRepository;
+use App\Repository\BountyTargetUserRepository;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,8 +29,9 @@ class FormController extends AbstractController
     #[Route(path: '/bounty-target/form', name: 'form_bounty-target', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        BountyTargetHelper $bountyTargetHelper, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        Request $request,
+        BountyMissionRepository $bountyMissionRepository, BountyTargetHelper $bountyTargetHelper, BountyTargetRepository $bountyTargetRepository,
+        BountyTargetUserRepository $bountyTargetUserRepository, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager,
+        ErrorResponder $errorResponder, Request $request,
     ): Response {
         $type = '' !== $request->request->get('bountyTargetId') ? 'update' : 'add';
 
@@ -46,7 +49,7 @@ class FormController extends AbstractController
                     );
                 }
 
-                $bountyTarget = $entityManager->getRepository(BountyTarget::class)->find($request->request->get('bountyTargetId'));
+                $bountyTarget = $bountyTargetRepository->find($request->request->get('bountyTargetId'));
             } else {
                 if (!$this->isGranted(BountyTarget::PERMISSION_BOUNTY_TARGET_ADD)) {
                     return new JsonResponse(
@@ -58,7 +61,7 @@ class FormController extends AbstractController
             }
 
             if ($request->request->get('bountyMissionId')) {
-                $bountyMission = $entityManager->getRepository(BountyMission::class)->find($request->request->get('bountyMissionId'));
+                $bountyMission = $bountyMissionRepository->find($request->request->get('bountyMissionId'));
             } else {
                 $bountyMission = null;
             }
@@ -74,7 +77,7 @@ class FormController extends AbstractController
                 /** @var User $user */
                 $user = $this->getUser();
 
-                $bountyTargetUser = $entityManager->getRepository(BountyTargetUser::class)->findOneBy(['user' => $user, 'bountyTarget' => $bountyTarget]);
+                $bountyTargetUser = $bountyTargetUserRepository->findOneBy(['user' => $user, 'bountyTarget' => $bountyTarget]);
 
                 if (!$bountyTargetUser instanceof BountyTargetUser) {
                     $bountyTargetUser = new BountyTargetUser();

@@ -2,9 +2,9 @@
 
 namespace App\Controller\User;
 
-use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\UserHelper;
+use App\Repository\UserRepository;
 use App\Service\AfterResponse;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -33,8 +33,8 @@ class ResetPasswordController extends AbstractController
      */
     #[Route(path: '/user/reset-password', name: 'check_reset_password_user', methods: ['POST'])]
     public function resetPassword(
-        AfterResponse $afterResponse, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        Security $security, UserHelper $userHelper, UserPasswordHasherInterface $userPasswordHasher,
+        AfterResponse $afterResponse, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        Request $request, Security $security, UserHelper $userHelper, UserPasswordHasherInterface $userPasswordHasher, UserRepository $userRepository,
     ): JsonResponse {
         $password = (string) $request->request->get('password');
 
@@ -47,7 +47,7 @@ class ResetPasswordController extends AbstractController
         }
 
         try {
-            $user = $entityManager->getRepository(User::class)->find((int) $request->request->get('userId'));
+            $user = $userRepository->find((int) $request->request->get('userId'));
 
             if (!$user || !$user->getActive() || !$userHelper->checkCode($user, (string) $request->request->get('code'))) {
                 return new JsonResponse(['message' => ucfirst($configurationHelper->getTranslateLocale('this_link_is_invalid_or_has_expired')), 'success' => false]);

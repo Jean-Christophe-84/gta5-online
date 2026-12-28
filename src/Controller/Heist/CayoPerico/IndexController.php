@@ -6,6 +6,7 @@ use App\Entity\HeistCayoPerico;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\HeistCayoPericoHelper;
+use App\Repository\HeistCayoPericoRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -24,6 +25,7 @@ class IndexController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function index(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, HeistCayoPericoHelper $heistCayoPericoHelper,
+        HeistCayoPericoRepository $heistCayoPericoRepository,
     ): Response {
         if (!$this->isGranted(HeistCayoPerico::PERMISSION_HEIST_CAYO_PERICO_VIEW)) {
             throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')));
@@ -32,7 +34,7 @@ class IndexController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
 
-        if (!($heistCayoPerico = $entityManager->getRepository(HeistCayoPerico::class)->findOneBy(['user' => $user])) instanceof HeistCayoPerico) {
+        if (!($heistCayoPerico = $heistCayoPericoRepository->findOneBy(['user' => $user])) instanceof HeistCayoPerico) {
             $heistCayoPerico = new HeistCayoPerico();
             $heistCayoPerico->setUser($user);
 

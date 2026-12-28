@@ -2,14 +2,16 @@
 
 namespace App\Controller\BusinessGood;
 
-use App\Entity\Business;
 use App\Entity\BusinessGood;
 use App\Entity\BusinessGoodLocale;
-use App\Entity\Locale;
 use App\Entity\User;
 use App\Helper\BusinessGoodHelper;
 use App\Helper\BusinessHelper;
 use App\Helper\ConfigurationHelper;
+use App\Repository\BusinessGoodLocaleRepository;
+use App\Repository\BusinessGoodRepository;
+use App\Repository\BusinessRepository;
+use App\Repository\LocaleRepository;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,8 +31,10 @@ class FormController extends AbstractController
     #[Route(path: '/business-good/form', name: 'form_business_good', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        BusinessGoodHelper $businessGoodHelper, BusinessHelper $businessHelper, ConfigurationHelper $configurationHelper,
-        EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
+        BusinessGoodHelper $businessGoodHelper, BusinessGoodLocaleRepository $businessGoodLocaleRepository,
+        BusinessGoodRepository $businessGoodRepository, BusinessHelper $businessHelper, BusinessRepository $businessRepository,
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        LocaleRepository $localeRepository, Request $request,
     ): Response {
         $type = '' !== $request->request->get('businessGoodId') ? 'update' : 'add';
 
@@ -42,7 +46,7 @@ class FormController extends AbstractController
 
         try {
             if ($request->request->get('businessId')) {
-                $business = $entityManager->getRepository(Business::class)->find($request->request->get('businessId'));
+                $business = $businessRepository->find($request->request->get('businessId'));
             } else {
                 $business = null;
             }
@@ -54,7 +58,7 @@ class FormController extends AbstractController
                     );
                 }
 
-                $businessGood = $entityManager->getRepository(BusinessGood::class)->find($request->request->get('businessGoodId'));
+                $businessGood = $businessGoodRepository->find($request->request->get('businessGoodId'));
             } else {
                 if (!$this->isGranted(BusinessGood::PERMISSION_BUSINESS_GOOD_ADD)) {
                     return new JsonResponse(
@@ -87,9 +91,9 @@ class FormController extends AbstractController
 
             /** @var User $user */
             $user = $this->getUser();
-            $locale = $entityManager->getRepository(Locale::class)->find($user->getLocale()->id);
+            $locale = $localeRepository->find($user->getLocale()->id);
 
-            $businessGoodLocale = $entityManager->getRepository(BusinessGoodLocale::class)->findOneBy(['businessGood' => $businessGood, 'locale' => $locale]);
+            $businessGoodLocale = $businessGoodLocaleRepository->findOneBy(['businessGood' => $businessGood, 'locale' => $locale]);
 
             if (!$businessGoodLocale instanceof BusinessGoodLocale) {
                 $businessGoodLocale = new BusinessGoodLocale();

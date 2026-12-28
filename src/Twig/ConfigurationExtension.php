@@ -4,8 +4,8 @@ namespace App\Twig;
 
 use App\Entity\Locale;
 use App\Helper\ConfigurationHelper;
+use App\Repository\LocaleRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Attribute\AsTwigFilter;
@@ -18,8 +18,8 @@ use Twig\Error\SyntaxError;
 class ConfigurationExtension
 {
     public function __construct(
-        private readonly ConfigurationHelper $configurationHelper, private readonly EntityManagerInterface $entityManager,
-        private readonly Environment $environment, private readonly ParameterBagInterface $parameterBag,
+        private readonly ConfigurationHelper $configurationHelper, private readonly Environment $environment,
+        private readonly LocaleRepository $localeRepository, private readonly ParameterBagInterface $parameterBag,
     ) {
     }
 
@@ -96,7 +96,7 @@ class ConfigurationExtension
     #[AsTwigFunction(name: 'locales')]
     public function locales(): array
     {
-        return $this->entityManager->getRepository(Locale::class)->findBy([], ['name' => 'ASC']);
+        return $this->localeRepository->findBy([], ['name' => 'ASC']);
     }
 
     /**

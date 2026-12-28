@@ -6,9 +6,9 @@ use App\Entity\HeistCasino;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\HeistCasinoHelper;
+use App\Repository\HeistCasinoRepository;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -29,8 +29,8 @@ class FormController extends AbstractController
     #[Route(path: '/heist/casino/form', name: 'form_casino_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistCasinoHelper $heistCasinoHelper, Request $request,
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, HeistCasinoHelper $heistCasinoHelper,
+        HeistCasinoRepository $heistCasinoRepository, Request $request,
     ): JsonResponse {
         if (!$this->isGranted(HeistCasino::PERMISSION_HEIST_CASINO_EDIT)) {
             return new JsonResponse(
@@ -60,7 +60,7 @@ class FormController extends AbstractController
 
             $heistCasinoHelper->updateChoice($place, $value);
 
-            $heistCasino = $entityManager->getRepository(HeistCasino::class)->findOneBy(['user' => $user]);
+            $heistCasino = $heistCasinoRepository->findOneBy(['user' => $user]);
 
             return new JsonResponse(
                 [

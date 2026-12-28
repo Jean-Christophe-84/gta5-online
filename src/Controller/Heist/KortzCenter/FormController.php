@@ -6,9 +6,9 @@ use App\Entity\HeistKortzCenter;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\HeistKortzCenterHelper;
+use App\Repository\HeistKortzCenterRepository;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -29,8 +29,8 @@ class FormController extends AbstractController
     #[Route(path: '/heist/kortz-center/form', name: 'form_kortz_center_heist', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        HeistKortzCenterHelper $heistKortzCenterHelper, Request $request,
+        ConfigurationHelper $configurationHelper, ErrorResponder $errorResponder, HeistKortzCenterHelper $heistKortzCenterHelper,
+        HeistKortzCenterRepository $heistKortzCenterRepository, Request $request,
     ): JsonResponse {
         if (!$this->isGranted(HeistKortzCenter::PERMISSION_HEIST_KORTZ_CENTER_EDIT)) {
             return new JsonResponse(
@@ -60,7 +60,7 @@ class FormController extends AbstractController
 
             $heistKortzCenterHelper->updateChoice($place, $value);
 
-            $heistKortzCenter = $entityManager->getRepository(HeistKortzCenter::class)->findOneBy(['user' => $user]);
+            $heistKortzCenter = $heistKortzCenterRepository->findOneBy(['user' => $user]);
 
             return new JsonResponse(
                 [

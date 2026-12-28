@@ -16,6 +16,13 @@ use App\Entity\WeaponWeaponClass;
 use App\Enum\BackgroundJob;
 use App\Helper\WeaponHelper;
 use App\Repository\ConfigurationRepository;
+use App\Repository\LocaleRepository;
+use App\Repository\WeaponClassRepository;
+use App\Repository\WeaponCustomizationRepository;
+use App\Repository\WeaponLocaleRepository;
+use App\Repository\WeaponWeaponAcquisitionRepository;
+use App\Repository\WeaponWeaponClassRepository;
+use App\Repository\WeaponWeaponRepository;
 use App\Service\GtaBaseImporter;
 use App\Service\GtaBaseReader;
 use App\Service\LinkSynchronizer;
@@ -38,8 +45,13 @@ class GetWeaponsCommand extends Command
     public const string CAN_BE_MODIFIED = 'Can be modified';
 
     public function __construct(
-        private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
-        private readonly GtaBaseReader $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer, private readonly WeaponHelper $weaponHelper,
+        private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager,
+        private readonly GtaBaseImporter $gtaBaseImporter, private readonly GtaBaseReader $gtaBaseReader,
+        private readonly LinkSynchronizer $linkSynchronizer, private readonly LocaleRepository $localeRepository,
+        private readonly WeaponClassRepository $weaponClassRepository, private readonly WeaponCustomizationRepository $weaponCustomizationRepository,
+        private readonly WeaponHelper $weaponHelper, private readonly WeaponLocaleRepository $weaponLocaleRepository,
+        private readonly WeaponWeaponAcquisitionRepository $weaponWeaponAcquisitionRepository,
+        private readonly WeaponWeaponClassRepository $weaponWeaponClassRepository, private readonly WeaponWeaponRepository $weaponWeaponRepository,
     ) {
         parent::__construct(AsCommand::class);
     }
@@ -51,7 +63,7 @@ class GetWeaponsCommand extends Command
     {
         $configuration = $this->configurationRepository->get();
         $urls = $this->weaponHelper->getUrls();
-        $localesDb = $this->entityManager->getRepository(Locale::class)->findAll();
+        $localesDb = $this->localeRepository->findAll();
         $numberDatas = count($urls);
         $i = 1;
 
@@ -125,7 +137,7 @@ class GetWeaponsCommand extends Command
         $weapon->setPath($this->gtaBaseImporter->saveImage($this->gtaBaseReader->getThumbnail($xpath), 'weapon', $weapon->id));
 
         foreach ($localesDb as $localeDb) {
-            $weaponLocale = $this->entityManager->getRepository(WeaponLocale::class)->findOneBy(['weapon' => $weapon, 'locale' => $localeDb]);
+            $weaponLocale = $this->weaponLocaleRepository->findOneBy(['weapon' => $weapon, 'locale' => $localeDb]);
 
             if (!$weaponLocale instanceof WeaponLocale) {
                 $weaponLocale = new WeaponLocale();
@@ -145,7 +157,7 @@ class GetWeaponsCommand extends Command
             $this->entityManager->persist($weaponLocale);
         }
 
-        $weaponRepository = $this->entityManager->getRepository(WeaponWeapon::class);
+        $weaponRepository = $this->weaponWeaponRepository;
 
         $this->linkSynchronizer->sync(
             $weaponRepository->findBy(['weaponTwo' => $weapon]), 'WeaponOne',
@@ -158,13 +170,13 @@ class GetWeaponsCommand extends Command
             fn (Weapon $weaponTwo) => new WeaponWeapon()->setWeaponOne($weapon)->setWeaponTwo($weaponTwo)
         );
         $this->linkSynchronizer->sync(
-            $this->entityManager->getRepository(WeaponCustomization::class)->findBy(['weapon' => $weapon]), 'Customization',
+            $this->weaponCustomizationRepository->findBy(['weapon' => $weapon]), 'Customization',
             $this->getCustomizations($xpath, $localesDb),
             fn (Customization $customization) => new WeaponCustomization()->setWeapon($weapon)->setCustomization($customization)
         );
         $this->linkSynchronizer->sync(
             array_filter(
-                $this->entityManager->getRepository(WeaponWeaponAcquisition::class)->findBy(['weapon' => $weapon]),
+                $this->weaponWeaponAcquisitionRepository->findBy(['weapon' => $weapon]),
                 fn (WeaponWeaponAcquisition $weaponWeaponAcquisition) => !$weaponWeaponAcquisition->getWeaponAcquisition()->isPromotion()
             ), 'WeaponAcquisition',
             array_map(
@@ -174,11 +186,11 @@ class GetWeaponsCommand extends Command
             fn (WeaponAcquisition $weaponAcquisition) => new WeaponWeaponAcquisition()->setWeapon($weapon)->setWeaponAcquisition($weaponAcquisition)
         );
         $this->linkSynchronizer->sync(
-            $this->entityManager->getRepository(WeaponWeaponClass::class)->findBy(['weapon' => $weapon]), 'WeaponClass',
+            $this->weaponWeaponClassRepository->findBy(['weapon' => $weapon]), 'WeaponClass',
             array_map(
                 fn (string $className) => $this->gtaBaseImporter->getLocalized(
                     WeaponClass::class, $className, $localesDb,
-                    fn (WeaponClass $weaponClass) => $weaponClass->setPosition($this->entityManager->getRepository(WeaponClass::class)->count() + 1)
+                    fn (WeaponClass $weaponClass) => $weaponClass->setPosition($this->weaponClassRepository->count() + 1)
                 ),
                 $this->gtaBaseReader->getFieldLinkTitles($xpath, 'weapon-class', 'Weapon Class: ')
             ),
@@ -219,10 +231,10 @@ class GetWeaponsCommand extends Command
     private function getWeapons(array $names): array
     {
         $weapons = [];
-        $localeEn = $this->entityManager->getRepository(Locale::class)->findOneBy(['code' => 'en']);
+        $localeEn = $this->localeRepository->findOneBy(['code' => 'en']);
 
         foreach ($names as $name) {
-            $weaponLocale = $this->entityManager->getRepository(WeaponLocale::class)->findOneBy(['locale' => $localeEn, 'name' => $name]);
+            $weaponLocale = $this->weaponLocaleRepository->findOneBy(['locale' => $localeEn, 'name' => $name]);
 
             if ($weaponLocale instanceof WeaponLocale) {
                 $weapons[] = $weaponLocale->getWeapon();

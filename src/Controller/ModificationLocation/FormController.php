@@ -2,12 +2,14 @@
 
 namespace App\Controller\ModificationLocation;
 
-use App\Entity\Locale;
 use App\Entity\ModificationLocation;
 use App\Entity\ModificationLocationLocale;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\ModificationLocationHelper;
+use App\Repository\LocaleRepository;
+use App\Repository\ModificationLocationLocaleRepository;
+use App\Repository\ModificationLocationRepository;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -28,7 +30,9 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        ModificationLocationHelper $modificationLocationHelper, ReferenceListResponder $referenceListResponder, Request $request,
+        LocaleRepository $localeRepository, ModificationLocationHelper $modificationLocationHelper,
+        ModificationLocationLocaleRepository $modificationLocationLocaleRepository, ModificationLocationRepository $modificationLocationRepository,
+        ReferenceListResponder $referenceListResponder, Request $request,
     ): JsonResponse {
         $type = '' !== $request->request->get('modificationLocationId') ? 'update' : 'add';
 
@@ -45,7 +49,7 @@ class FormController extends AbstractController
                     return $referenceListResponder->forbidden();
                 }
 
-                $modificationLocation = $entityManager->getRepository(ModificationLocation::class)->find($request->request->get('modificationLocationId'));
+                $modificationLocation = $modificationLocationRepository->find($request->request->get('modificationLocationId'));
             } else {
                 if (!$this->isGranted(ModificationLocation::PERMISSION_MODIFICATION_LOCATION_ADD)) {
                     return $referenceListResponder->forbidden();
@@ -54,10 +58,10 @@ class FormController extends AbstractController
                 $modificationLocation = new ModificationLocation();
             }
 
-            $locale = $entityManager->getRepository(Locale::class)->find($user->getLocale()->id);
+            $locale = $localeRepository->find($user->getLocale()->id);
 
             if (!($modificationLocationLocale =
-                $entityManager->getRepository(ModificationLocationLocale::class)->findOneBy(
+                $modificationLocationLocaleRepository->findOneBy(
                     ['modificationLocation' => $modificationLocation, 'locale' => $locale]
                 )) instanceof ModificationLocationLocale
             ) {

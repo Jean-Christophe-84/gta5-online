@@ -5,6 +5,7 @@ namespace App\Controller\TitleUpdate;
 use App\Entity\TitleUpdate;
 use App\Helper\ConfigurationHelper;
 use App\Helper\TitleUpdateHelper;
+use App\Repository\TitleUpdateRepository;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -26,6 +27,7 @@ class FormController extends AbstractController
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
         ReferenceListResponder $referenceListResponder, Request $request, TitleUpdateHelper $titleUpdateHelper,
+        TitleUpdateRepository $titleUpdateRepository,
     ): JsonResponse {
         $type = '' !== $request->request->get('titleUpdateId') ? 'update' : 'add';
 
@@ -50,7 +52,7 @@ class FormController extends AbstractController
                     return $referenceListResponder->forbidden();
                 }
 
-                $titleUpdate = $entityManager->getRepository(TitleUpdate::class)->find($request->request->get('titleUpdateId'));
+                $titleUpdate = $titleUpdateRepository->find($request->request->get('titleUpdateId'));
             } else {
                 if (!$this->isGranted(TitleUpdate::PERMISSION_TITLE_UPDATE_ADD)) {
                     return $referenceListResponder->forbidden();

@@ -4,17 +4,13 @@ namespace App\Controller\Vehicle;
 
 use App\Entity\DeliveryMethod;
 use App\Entity\ModificationLocation;
-use App\Entity\Property;
 use App\Entity\StorageLocation;
-use App\Entity\TitleUpdate;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleAcquisition;
 use App\Entity\VehicleClass;
 use App\Entity\VehicleDeliveryMethod;
-use App\Entity\VehicleDrivetrain;
 use App\Entity\VehicleLocale;
-use App\Entity\VehicleManufacturer;
 use App\Entity\VehicleModificationLocation;
 use App\Entity\VehicleStorageLocation;
 use App\Entity\VehicleUser;
@@ -23,6 +19,19 @@ use App\Entity\VehicleVehicleAcquisition;
 use App\Entity\VehicleVehicleClass;
 use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleHelper;
+use App\Repository\PropertyRepository;
+use App\Repository\TitleUpdateRepository;
+use App\Repository\VehicleDeliveryMethodRepository;
+use App\Repository\VehicleDrivetrainRepository;
+use App\Repository\VehicleLocaleRepository;
+use App\Repository\VehicleManufacturerRepository;
+use App\Repository\VehicleModificationLocationRepository;
+use App\Repository\VehicleRepository;
+use App\Repository\VehicleStorageLocationRepository;
+use App\Repository\VehicleUserRepository;
+use App\Repository\VehicleVehicleAcquisitionRepository;
+use App\Repository\VehicleVehicleClassRepository;
+use App\Repository\VehicleVehicleRepository;
 use App\Service\ErrorResponder;
 use App\Service\LinkSynchronizer;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -44,7 +53,13 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
-        LinkSynchronizer $linkSynchronizer, Request $request, VehicleHelper $vehicleHelper,
+        LinkSynchronizer $linkSynchronizer, PropertyRepository $propertyRepository, Request $request, TitleUpdateRepository $titleUpdateRepository,
+        VehicleDeliveryMethodRepository $vehicleDeliveryMethodRepository, VehicleDrivetrainRepository $vehicleDrivetrainRepository,
+        VehicleHelper $vehicleHelper, VehicleLocaleRepository $vehicleLocaleRepository, VehicleManufacturerRepository $vehicleManufacturerRepository,
+        VehicleModificationLocationRepository $vehicleModificationLocationRepository, VehicleRepository $vehicleRepository,
+        VehicleStorageLocationRepository $vehicleStorageLocationRepository, VehicleUserRepository $vehicleUserRepository,
+        VehicleVehicleAcquisitionRepository $vehicleVehicleAcquisitionRepository, VehicleVehicleClassRepository $vehicleVehicleClassRepository,
+        VehicleVehicleRepository $vehicleVehicleRepository,
     ): Response {
         $type = '' !== $request->request->get('vehicleId') ? 'update' : 'add';
 
@@ -60,31 +75,31 @@ class FormController extends AbstractController
 
         try {
             if ($request->request->get('vehicleManufacturerId')) {
-                $vehicleManufacturer = $entityManager->getRepository(VehicleManufacturer::class)->find($request->request->get('vehicleManufacturerId'));
+                $vehicleManufacturer = $vehicleManufacturerRepository->find($request->request->get('vehicleManufacturerId'));
             } else {
                 $vehicleManufacturer = null;
             }
 
             if ($request->request->get('propertyId')) {
-                $property = $entityManager->getRepository(Property::class)->find($request->request->get('propertyId'));
+                $property = $propertyRepository->find($request->request->get('propertyId'));
             } else {
                 $property = null;
             }
 
             if ($request->request->get('wantedPropertyId')) {
-                $wantedProperty = $entityManager->getRepository(Property::class)->find($request->request->get('wantedPropertyId'));
+                $wantedProperty = $propertyRepository->find($request->request->get('wantedPropertyId'));
             } else {
                 $wantedProperty = null;
             }
 
             if ($request->request->get('vehicleDrivetrainId')) {
-                $vehicleDrivetrain = $entityManager->getRepository(VehicleDrivetrain::class)->find($request->request->get('vehicleDrivetrainId'));
+                $vehicleDrivetrain = $vehicleDrivetrainRepository->find($request->request->get('vehicleDrivetrainId'));
             } else {
                 $vehicleDrivetrain = null;
             }
 
             if ($request->request->get('titleUpdateId')) {
-                $titleUpdate = $entityManager->getRepository(TitleUpdate::class)->find($request->request->get('titleUpdateId'));
+                $titleUpdate = $titleUpdateRepository->find($request->request->get('titleUpdateId'));
             } else {
                 $titleUpdate = null;
             }
@@ -96,7 +111,7 @@ class FormController extends AbstractController
                     );
                 }
 
-                $vehicle = $entityManager->getRepository(Vehicle::class)->find($request->request->get('vehicleId'));
+                $vehicle = $vehicleRepository->find($request->request->get('vehicleId'));
             } else {
                 if (!$this->isGranted(Vehicle::PERMISSION_VEHICLE_ADD)) {
                     return new JsonResponse(
@@ -109,7 +124,7 @@ class FormController extends AbstractController
 
             /** @var User $user */
             $user = $this->getUser();
-            $vehicleLocale = $entityManager->getRepository(VehicleLocale::class)->findOneBy(['vehicle' => $vehicle, 'locale' => $user->getLocale()]);
+            $vehicleLocale = $vehicleLocaleRepository->findOneBy(['vehicle' => $vehicle, 'locale' => $user->getLocale()]);
 
             if (trim($request->request->get('comment')) || trim($request->request->get('unlockVehicle'))) {
                 if (!$vehicleLocale instanceof VehicleLocale) {
@@ -128,7 +143,7 @@ class FormController extends AbstractController
                 }
             }
 
-            $vehicleUser = $entityManager->getRepository(VehicleUser::class)->findOneBy(['user' => $user, 'vehicle' => $vehicle]);
+            $vehicleUser = $vehicleUserRepository->findOneBy(['user' => $user, 'vehicle' => $vehicle]);
 
             if (!$vehicleUser instanceof VehicleUser) {
                 $vehicleUser = new VehicleUser();
@@ -189,31 +204,31 @@ class FormController extends AbstractController
             $entityManager->flush();
 
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(VehicleVehicle::class)->findBy(['vehicleTwo' => $vehicle]), 'VehicleOne', Vehicle::class,
+                $vehicleVehicleRepository->findBy(['vehicleTwo' => $vehicle]), 'VehicleOne', Vehicle::class,
                 $request->request->all('vehicleOneIds'), fn (Vehicle $vehicleOne) => new VehicleVehicle()->setVehicleOne($vehicleOne)->setVehicleTwo($vehicle)
             );
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(VehicleVehicleClass::class)->findBy(['vehicle' => $vehicle]), 'VehicleClass', VehicleClass::class,
+                $vehicleVehicleClassRepository->findBy(['vehicle' => $vehicle]), 'VehicleClass', VehicleClass::class,
                 $request->request->all('vehicleClassIds'),
                 fn (VehicleClass $vehicleClass) => new VehicleVehicleClass()->setVehicle($vehicle)->setVehicleClass($vehicleClass)
             );
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(VehicleVehicleAcquisition::class)->findBy(['vehicle' => $vehicle]), 'VehicleAcquisition',
+                $vehicleVehicleAcquisitionRepository->findBy(['vehicle' => $vehicle]), 'VehicleAcquisition',
                 VehicleAcquisition::class, $request->request->all('vehicleAcquisitionIds'),
                 fn (VehicleAcquisition $vehicleAcquisition) => new VehicleVehicleAcquisition()->setVehicle($vehicle)->setVehicleAcquisition($vehicleAcquisition)
             );
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(VehicleStorageLocation::class)->findBy(['vehicle' => $vehicle]), 'StorageLocation', StorageLocation::class,
+                $vehicleStorageLocationRepository->findBy(['vehicle' => $vehicle]), 'StorageLocation', StorageLocation::class,
                 $request->request->all('storageLocationIds'),
                 fn (StorageLocation $storageLocation) => new VehicleStorageLocation()->setVehicle($vehicle)->setStorageLocation($storageLocation)
             );
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(VehicleDeliveryMethod::class)->findBy(['vehicle' => $vehicle]), 'DeliveryMethod', DeliveryMethod::class,
+                $vehicleDeliveryMethodRepository->findBy(['vehicle' => $vehicle]), 'DeliveryMethod', DeliveryMethod::class,
                 $request->request->all('deliveryMethodIds'),
                 fn (DeliveryMethod $deliveryMethod) => new VehicleDeliveryMethod()->setVehicle($vehicle)->setDeliveryMethod($deliveryMethod)
             );
             $linkSynchronizer->syncIds(
-                $entityManager->getRepository(VehicleModificationLocation::class)->findBy(['vehicle' => $vehicle]), 'ModificationLocation',
+                $vehicleModificationLocationRepository->findBy(['vehicle' => $vehicle]), 'ModificationLocation',
                 ModificationLocation::class, $request->request->all('modificationLocationIds'),
                 fn (ModificationLocation $modificationLocation) => new VehicleModificationLocation()->setVehicle($vehicle)->setModificationLocation(
                     $modificationLocation

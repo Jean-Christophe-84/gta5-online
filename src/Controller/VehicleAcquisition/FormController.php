@@ -6,6 +6,7 @@ use App\Entity\VehicleAcquisition;
 use App\Entity\VehicleAcquisitionLocale;
 use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleAcquisitionHelper;
+use App\Repository\VehicleAcquisitionRepository;
 use App\Service\EntityLocaleResolver;
 use App\Service\ErrorResponder;
 use App\Service\ReferenceListResponder;
@@ -28,7 +29,7 @@ class FormController extends AbstractController
     public function form(
         ConfigurationHelper $configurationHelper, EntityLocaleResolver $entityLocaleResolver, EntityManagerInterface $entityManager,
         ErrorResponder $errorResponder, ReferenceListResponder $referenceListResponder, Request $request,
-        VehicleAcquisitionHelper $vehicleAcquisitionHelper,
+        VehicleAcquisitionHelper $vehicleAcquisitionHelper, VehicleAcquisitionRepository $vehicleAcquisitionRepository,
     ): JsonResponse {
         $type = '' !== $request->request->get('vehicleAcquisitionId') ? 'update' : 'add';
 
@@ -42,7 +43,7 @@ class FormController extends AbstractController
                     return $referenceListResponder->forbidden();
                 }
 
-                $vehicleAcquisition = $entityManager->getRepository(VehicleAcquisition::class)->find($request->request->get('vehicleAcquisitionId'));
+                $vehicleAcquisition = $vehicleAcquisitionRepository->find($request->request->get('vehicleAcquisitionId'));
             } else {
                 if (!$this->isGranted(VehicleAcquisition::PERMISSION_VEHICLE_ACQUISITION_ADD)) {
                     return $referenceListResponder->forbidden();

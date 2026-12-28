@@ -2,11 +2,12 @@
 
 namespace App\Controller\User;
 
-use App\Entity\GroupGta;
-use App\Entity\Locale;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\UserHelper;
+use App\Repository\GroupGtaRepository;
+use App\Repository\LocaleRepository;
+use App\Repository\UserRepository;
 use App\Service\AfterResponse;
 use App\Service\ErrorResponder;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
@@ -25,8 +26,9 @@ class RegisterController extends AbstractController
      */
     #[Route(path: '/user/register', name: 'register_user', methods: ['POST'])]
     public function register(
-        AfterResponse $afterResponse, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder, Request $request,
-        RateLimiterFactoryInterface $accountMailLimiter, UserHelper $userHelper, UserPasswordHasherInterface $userPasswordHasher,
+        AfterResponse $afterResponse, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
+        GroupGtaRepository $groupGtaRepository, LocaleRepository $localeRepository, RateLimiterFactoryInterface $accountMailLimiter, Request $request,
+        UserHelper $userHelper, UserPasswordHasherInterface $userPasswordHasher, UserRepository $userRepository,
     ): JsonResponse {
         if ($message = $configurationHelper->getMissingFieldMessage(
             $request, [
@@ -76,10 +78,10 @@ class RegisterController extends AbstractController
 
         try {
             $user = new User();
-            $user->setGroupGta($entityManager->getRepository(GroupGta::class)->findOneBy(['default' => true]));
+            $user->setGroupGta($groupGtaRepository->findOneBy(['default' => true]));
             $user->setLocale(
-                $entityManager->getRepository(Locale::class)->findOneBy(['code' => $configurationHelper->getDefaultLocale()])
-                ?? $entityManager->getRepository(Locale::class)->findOneBy(['default' => true])
+                $localeRepository->findOneBy(['code' => $configurationHelper->getDefaultLocale()])
+                ?? $localeRepository->findOneBy(['default' => true])
             );
             $user->setLastname(trim($request->request->get('lastname')));
             $user->setFirstname(trim($request->request->get('firstname')));
@@ -92,8 +94,8 @@ class RegisterController extends AbstractController
             $user->setVerifyCode('');
             $user->setPersonalDatas(true);
 
-            $afterResponse->add(function () use ($entityManager, $mail, $user, $userHelper) {
-                if (($existingUser = $entityManager->getRepository(User::class)->findOneBy(['mail' => $mail])) instanceof User) {
+            $afterResponse->add(function () use ($entityManager, $mail, $user, $userHelper, $userRepository) {
+                if (($existingUser = $userRepository->findOneBy(['mail' => $mail])) instanceof User) {
                     $userHelper->sendAccountAlreadyExists($existingUser);
 
                     return;

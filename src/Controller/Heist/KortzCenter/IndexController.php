@@ -4,10 +4,12 @@ namespace App\Controller\Heist\KortzCenter;
 
 use App\Entity\HeistKortzCenter;
 use App\Entity\HeistKortzCenterHeistKortzCenterSecondaryLoot;
-use App\Entity\HeistKortzCenterSecondaryLoot;
 use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\HeistKortzCenterHelper;
+use App\Repository\HeistKortzCenterHeistKortzCenterSecondaryLootRepository;
+use App\Repository\HeistKortzCenterRepository;
+use App\Repository\HeistKortzCenterSecondaryLootRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,7 +27,10 @@ class IndexController extends AbstractController
     #[Route(path: '/heist/kortz-center', name: 'kortz_center_heist')]
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function index(
-        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, HeistKortzCenterHelper $heistKortzCenterHelper,
+        ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager,
+        HeistKortzCenterHeistKortzCenterSecondaryLootRepository $heistKortzCenterHeistKortzCenterSecondaryLootRepository,
+        HeistKortzCenterHelper $heistKortzCenterHelper, HeistKortzCenterRepository $heistKortzCenterRepository,
+        HeistKortzCenterSecondaryLootRepository $heistKortzCenterSecondaryLootRepository,
     ): Response {
         if (!$this->isGranted(HeistKortzCenter::PERMISSION_HEIST_KORTZ_CENTER_VIEW)) {
             throw new AccessDeniedHttpException(ucfirst($configurationHelper->getTranslateLocale('you_are_not_allowed_to_access_this_page')));
@@ -34,7 +39,7 @@ class IndexController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
 
-        if (!($heistKortzCenter = $entityManager->getRepository(HeistKortzCenter::class)->findOneBy(['user' => $user])) instanceof HeistKortzCenter) {
+        if (!($heistKortzCenter = $heistKortzCenterRepository->findOneBy(['user' => $user])) instanceof HeistKortzCenter) {
             $heistKortzCenter = new HeistKortzCenter();
             $heistKortzCenter->setUser($user);
 
@@ -42,9 +47,9 @@ class IndexController extends AbstractController
             $entityManager->flush();
         }
 
-        if ($heistKortzCenterSecondaryLoots = $entityManager->getRepository(HeistKortzCenterSecondaryLoot::class)->findAll()) {
+        if ($heistKortzCenterSecondaryLoots = $heistKortzCenterSecondaryLootRepository->findAll()) {
             foreach ($heistKortzCenterSecondaryLoots as $heistKortzCenterSecondaryLoot) {
-                $userSecondaryLoot = $entityManager->getRepository(HeistKortzCenterHeistKortzCenterSecondaryLoot::class)->findOneBy(
+                $userSecondaryLoot = $heistKortzCenterHeistKortzCenterSecondaryLootRepository->findOneBy(
                     ['user' => $user, 'heistKortzCenterSecondaryLootName' => $heistKortzCenterSecondaryLoot->heistKortzCenterSecondaryLootNames->toArray()]
                 );
 

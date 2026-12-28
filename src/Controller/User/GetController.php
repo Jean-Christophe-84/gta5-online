@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Controller\User;
 
-use App\Entity\GroupGtaLocale;
-use App\Entity\Locale;
 use App\Entity\User;
 use App\Helper\UserHelper;
+use App\Repository\GroupGtaLocaleRepository;
+use App\Repository\LocaleRepository;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,8 +24,9 @@ class GetController extends AbstractController
      */
     #[Route(path: '/user/get', name: 'get_user')]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN")'))]
-    public function getUserBody(EntityManagerInterface $entityManager, Request $request, UserHelper $userHelper): Response
-    {
+    public function getUserBody(
+        GroupGtaLocaleRepository $groupGtaLocaleRepository, LocaleRepository $localeRepository, Request $request, UserHelper $userHelper,
+    ): Response {
         if ($request->query->get('userId')) {
             $user = $userHelper->getUser($request->query->getInt('userId'));
         } else {
@@ -35,7 +35,7 @@ class GetController extends AbstractController
 
         /** @var User $currentUser */
         $currentUser = $this->getUser();
-        $locale = $entityManager->getRepository(Locale::class)->find($currentUser->getLocale()->id);
+        $locale = $localeRepository->find($currentUser->getLocale()->id);
 
         return new JsonResponse(
             [
@@ -43,7 +43,7 @@ class GetController extends AbstractController
                 'template' => $this->renderView(
                     'User/_partial/body.html.twig',
                     [
-                        'groupGtaLocales' => $entityManager->getRepository(GroupGtaLocale::class)->findBy(['locale' => $locale], ['name' => 'ASC']),
+                        'groupGtaLocales' => $groupGtaLocaleRepository->findBy(['locale' => $locale], ['name' => 'ASC']),
                         'roles' => $userHelper->getRoles(),
                         'user' => $user,
                     ]
