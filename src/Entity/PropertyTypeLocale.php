@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\PropertyTypeLocaleRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: PropertyTypeLocaleRepository::class)]
 #[ORM\Table(name: 'property_type_locale')]
 class PropertyTypeLocale
 {

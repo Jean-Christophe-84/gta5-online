@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\BusinessLocaleRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: BusinessLocaleRepository::class)]
 #[ORM\Table(name: 'business_locale')]
 #[UniqueEntity(fields: ['locale', 'name'])]
 class BusinessLocale

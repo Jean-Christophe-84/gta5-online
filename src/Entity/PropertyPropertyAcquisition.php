@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\PropertyPropertyAcquisitionRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: PropertyPropertyAcquisitionRepository::class)]
 #[ORM\Table(name: 'property_property_acquisition')]
 class PropertyPropertyAcquisition
 {

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Repository\PropertyAcquisitionLocaleRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: PropertyAcquisitionLocaleRepository::class)]
 #[ORM\Table(name: 'property_acquisition_locale')]
 #[UniqueEntity(fields: ['locale', 'name'])]
 class PropertyAcquisitionLocale

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\WeaponWeaponClassRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: WeaponWeaponClassRepository::class)]
 #[ORM\Table(name: 'weapon_weapon_class')]
 class WeaponWeaponClass
 {

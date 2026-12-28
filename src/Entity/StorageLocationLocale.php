@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\StorageLocationLocaleRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: StorageLocationLocaleRepository::class)]
 #[ORM\Table(name: 'storage_location_locale')]
 #[UniqueEntity(fields: ['locale', 'name'])]
 class StorageLocationLocale

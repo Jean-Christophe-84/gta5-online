@@ -3,9 +3,10 @@
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\PropertyUserRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: PropertyUserRepository::class)]
 #[ORM\Table(name: 'property_user')]
 class PropertyUser
 {

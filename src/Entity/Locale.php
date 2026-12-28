@@ -3,11 +3,12 @@
 namespace App\Entity;
 
 use App\Enum\SpeedUnit;
+use App\Repository\LocaleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: LocaleRepository::class)]
 #[ORM\Table(name: 'locale')]
 class Locale
 {

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Repository\BountyMissionLocaleRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: BountyMissionLocaleRepository::class)]
 #[ORM\Table(name: 'bounty_mission_locale')]
 #[UniqueEntity(fields: ['locale', 'name'])]
 class BountyMissionLocale

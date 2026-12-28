@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\PropertyTypeStorageLocationRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: PropertyTypeStorageLocationRepository::class)]
 #[ORM\Table(name: 'property_type_storage_location')]
 class PropertyTypeStorageLocation
 {

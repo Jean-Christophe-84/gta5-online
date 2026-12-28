@@ -3,9 +3,10 @@
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\VehicleUserRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: VehicleUserRepository::class)]
 #[ORM\Table(name: 'vehicle_user')]
 class VehicleUser
 {

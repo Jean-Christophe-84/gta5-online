@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\VehicleDeliveryMethodRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: VehicleDeliveryMethodRepository::class)]
 #[ORM\Table(name: 'vehicle_delivery_method')]
 class VehicleDeliveryMethod
 {

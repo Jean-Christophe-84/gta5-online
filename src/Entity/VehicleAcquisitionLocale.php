@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\VehicleAcquisitionLocaleRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: VehicleAcquisitionLocaleRepository::class)]
 #[ORM\Table(name: 'vehicle_acquisition_locale')]
 #[UniqueEntity(fields: ['locale', 'name'])]
 class VehicleAcquisitionLocale

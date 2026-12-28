@@ -3,9 +3,10 @@
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\WeaponUserRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: WeaponUserRepository::class)]
 #[ORM\Table(name: 'weapon_user')]
 class WeaponUser
 {

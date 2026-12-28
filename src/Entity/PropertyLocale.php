@@ -3,10 +3,11 @@
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\PropertyLocaleRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: PropertyLocaleRepository::class)]
 #[ORM\Table(name: 'property_locale')]
 class PropertyLocale
 {

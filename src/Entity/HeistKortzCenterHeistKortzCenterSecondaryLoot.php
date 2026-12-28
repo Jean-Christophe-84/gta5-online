@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\HeistKortzCenterHeistKortzCenterSecondaryLootRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: HeistKortzCenterHeistKortzCenterSecondaryLootRepository::class)]
 #[ORM\Table(name: 'heist_kortz_center_heist_kortz_center_secondary_loot')]
 class HeistKortzCenterHeistKortzCenterSecondaryLoot
 {

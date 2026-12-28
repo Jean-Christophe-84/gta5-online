@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\HeistKortzCenterType;
+use App\Repository\HeistKortzCenterSecondaryLootRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: HeistKortzCenterSecondaryLootRepository::class)]
 #[ORM\Table(name: 'heist_kortz_center_secondary_loot')]
 class HeistKortzCenterSecondaryLoot
 {

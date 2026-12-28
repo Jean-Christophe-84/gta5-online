@@ -3,11 +3,12 @@
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\GroupGtaLocaleRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: GroupGtaLocaleRepository::class)]
 #[ORM\Table(name: 'group_gta_locale')]
 #[UniqueEntity(fields: ['name'], message: 'this_name_already_exists')]
 class GroupGtaLocale

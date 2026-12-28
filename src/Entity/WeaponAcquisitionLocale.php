@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Traits\InfoUpdateTrait;
+use App\Repository\WeaponAcquisitionLocaleRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: WeaponAcquisitionLocaleRepository::class)]
 #[ORM\Table(name: 'weapon_acquisition_locale')]
 #[UniqueEntity(fields: ['locale', 'name'])]
 class WeaponAcquisitionLocale
