@@ -14,7 +14,7 @@ make test                                                          # toute la su
 make test-js                                                       # tests navigateur (FILTER=… pour quelques tests)
 make cc                                                            # vider le cache (ddev php bin/console c:c)
 make phpstan                                                       # PHPStan niveau 6 sur src et tests (phpstan.dist.neon, extensions Symfony, Doctrine et PHPUnit), sans erreur ni baseline
-make rector-list                                                   # Rector en dry-run sur config, public, src et tests (sets PHP 8.5, deadCode, codeQuality, Symfony, Doctrine)
+make rector-list                                                   # Rector en dry-run sur config, public, src et tests (sets PHP 8.6, deadCode, codeQuality, Symfony, Doctrine)
 make rector                                                        # appliquer Rector
 make cs-list                                                       # php-cs-fixer en dry-run (.php-cs-fixer.dist.php : @Symfony, var et vendor exclus, PHP 8.6 autorisé)
 make cs                                                            # appliquer php-cs-fixer (après Rector)
