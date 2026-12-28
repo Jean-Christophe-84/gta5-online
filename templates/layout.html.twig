@@ -30,12 +30,9 @@
 
         <!-- TIPPY -->
         <link rel="stylesheet" href="{{ asset('assets/tippy/scale.min.css') }}" />
-        <script src="{{ asset('assets/tippy/popper.min.js') }}"></script>
-        <script src="{{ asset('assets/tippy/tippy-bundle.umd.min.js') }}"></script>
 
         <!-- TOM SELECT -->
         <link rel="stylesheet" href="{{ asset('assets/tom-select/dist/css/tom-select.min.css') }}">
-        <script src="{{ asset('assets/tom-select/dist/js/tom-select.complete.min.js') }}"></script>
     </head>
     <body class="has-locale-switcher">
         <div id="page-loader" class="page-loader" role="status" aria-live="polite">
@@ -47,13 +44,16 @@
         {% endblock %}
         {% block footer %}
         {% endblock %}
+        <script type="application/json" id="app-config">{{ {
+            labels: {filters: 'filters'|translateLocale|mbUcfirst, sort: 'sort'|translateLocale|mbUcfirst},
+            passwordMinLength: constant('App\\Helper\\UserHelper::PASSWORD_MIN_LENGTH')
+        }|json_encode|raw }}</script>
+        <script src="{{ asset('assets/tippy/popper.min.js') }}"></script>
+        <script src="{{ asset('assets/tippy/tippy-bundle.umd.min.js') }}"></script>
+        <script src="{{ asset('assets/tom-select/dist/js/tom-select.complete.min.js') }}"></script>
+        <script src="{{ asset('js/layout.js') }}"></script>
+        <script src="{{ asset('js/dropdown.js') }}"></script>
+        {% block javascripts %}
+        {% endblock %}
     </body>
-    <script type="application/json" id="app-config">{{ {
-        labels: {filters: 'filters'|translateLocale|mbUcfirst, sort: 'sort'|translateLocale|mbUcfirst},
-        passwordMinLength: constant('App\\Helper\\UserHelper::PASSWORD_MIN_LENGTH')
-    }|json_encode|raw }}</script>
-    <script src="{{ asset('js/layout.js') }}"></script>
-    <script src="{{ asset('js/dropdown.js') }}"></script>
-    {% block javascripts %}
-    {% endblock %}
 </html>
