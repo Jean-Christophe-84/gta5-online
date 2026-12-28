@@ -114,7 +114,7 @@ readonly class HeistCasinoHelper
             $approaches = [];
 
             foreach ($weaponsByApproach as $approach => $weapons) {
-                $approaches[] = ['label' => $this->getApproachLabel((string) $approach), 'weapons' => $weapons];
+                $approaches[] = ['label' => $this->getApproachLabel($approach), 'weapons' => $weapons];
             }
 
             $heistCasinoGunmen[] = [
