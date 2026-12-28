@@ -18,6 +18,14 @@ class WeaponRepository extends AbstractRepository
     }
 
     /**
+     * @throws DoctrineDBALException
+     */
+    public function clearDiscountedPercentages(): void
+    {
+        $this->getConnection()->executeStatement('UPDATE weapon SET discounted_percentage = NULL WHERE discounted_percentage IS NOT NULL');
+    }
+
+    /**
      * @return array<string, int>
      *
      * @throws DoctrineDBALException

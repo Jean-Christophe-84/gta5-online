@@ -19,6 +19,14 @@ class PropertyRepository extends AbstractRepository
     }
 
     /**
+     * @throws DoctrineDBALException
+     */
+    public function clearDiscountedPercentages(): void
+    {
+        $this->getConnection()->executeStatement('UPDATE property SET discounted_percentage = NULL WHERE discounted_percentage IS NOT NULL');
+    }
+
+    /**
      * @return array<string, int>
      *
      * @throws DoctrineDBALException

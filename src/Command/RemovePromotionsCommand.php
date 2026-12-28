@@ -2,17 +2,17 @@
 
 namespace App\Command;
 
-use App\Entity\Property;
 use App\Entity\PropertyAcquisition;
 use App\Entity\PropertyPropertyAcquisition;
-use App\Entity\Vehicle;
 use App\Entity\VehicleAcquisition;
 use App\Entity\VehicleVehicleAcquisition;
-use App\Entity\Weapon;
 use App\Entity\WeaponAcquisition;
 use App\Entity\WeaponWeaponAcquisition;
 use App\Enum\BackgroundJob;
 use App\Repository\ConfigurationRepository;
+use App\Repository\PropertyRepository;
+use App\Repository\VehicleRepository;
+use App\Repository\WeaponRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -28,13 +28,18 @@ use Symfony\Component\Console\Output\OutputInterface;
 class RemovePromotionsCommand extends Command
 {
     public const array TYPES = [
-        'properties' => [PropertyAcquisition::class, 'propertyAcquisition', PropertyPropertyAcquisition::class, 'property', Property::class],
-        'vehicles' => [VehicleAcquisition::class, 'vehicleAcquisition', VehicleVehicleAcquisition::class, 'vehicle', Vehicle::class],
-        'weapons' => [WeaponAcquisition::class, 'weaponAcquisition', WeaponWeaponAcquisition::class, 'weapon', Weapon::class],
+        'properties' => [PropertyAcquisition::class, 'propertyAcquisition', PropertyPropertyAcquisition::class, 'property'],
+        'vehicles' => [VehicleAcquisition::class, 'vehicleAcquisition', VehicleVehicleAcquisition::class, 'vehicle'],
+        'weapons' => [WeaponAcquisition::class, 'weaponAcquisition', WeaponWeaponAcquisition::class, 'weapon'],
     ];
 
-    public function __construct(private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager)
-    {
+    public function __construct(
+        private readonly ConfigurationRepository $configurationRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly PropertyRepository $propertyRepository,
+        private readonly VehicleRepository $vehicleRepository,
+        private readonly WeaponRepository $weaponRepository,
+    ) {
         parent::__construct(AsCommand::class);
     }
 
@@ -99,15 +104,9 @@ class RemovePromotionsCommand extends Command
 
         $progressBar->finish();
 
-        foreach (self::TYPES as [, , , , $ownerClass]) {
-            $this->entityManager->createQueryBuilder()
-                ->update($ownerClass, 'owner')
-                ->set('owner.discountedPercentage', ':discountedPercentage')
-                ->where('owner.discountedPercentage IS NOT NULL')
-                ->setParameter('discountedPercentage', null)
-                ->getQuery()
-                ->execute();
-        }
+        $this->propertyRepository->clearDiscountedPercentages();
+        $this->vehicleRepository->clearDiscountedPercentages();
+        $this->weaponRepository->clearDiscountedPercentages();
 
         $configuration->setPercentage(BackgroundJob::PROMOTIONS, 0);
 
