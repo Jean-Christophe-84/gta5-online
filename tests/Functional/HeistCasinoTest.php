@@ -26,6 +26,41 @@ class HeistCasinoTest extends AppWebTestCase
     /**
      * @throws DoctrineDBALException
      */
+    public function testCrewNamesAreEscapedAndGunmanRowsSpanEachApproach(): void
+    {
+        $driverId = (int) $this->fetchOne('SELECT MIN(id) FROM heist_casino_driver');
+        $driverName = $this->fetchOne('SELECT name FROM heist_casino_driver WHERE id = ?', [$driverId]);
+        $gunmanId = (int) $this->fetchOne('SELECT heist_casino_gunman_id FROM heist_casino_gunman_weapon GROUP BY heist_casino_gunman_id ORDER BY heist_casino_gunman_id LIMIT 1');
+        $gunmanName = $this->fetchOne('SELECT name FROM heist_casino_gunman WHERE id = ?', [$gunmanId]);
+        $approaches = (int) $this->fetchOne('SELECT COUNT(DISTINCT approach) FROM heist_casino_gunman_weapon WHERE heist_casino_gunman_id = ?', [$gunmanId]);
+
+        try {
+            $this->connection->executeStatement('UPDATE heist_casino_driver SET name = ? WHERE id = ?', ['<b>Driver</b>', $driverId]);
+            $this->connection->executeStatement('UPDATE heist_casino_gunman SET name = ? WHERE id = ?', ['<b>Gunman</b>', $gunmanId]);
+
+            $this->loginAs(1, 'ROLE_ADMIN');
+
+            $crawler = $this->client->request('GET', '/heist/casino');
+            $content = (string) $this->client->getResponse()->getContent();
+
+            $this->assertResponseIsSuccessful();
+            $this->assertStringNotContainsString('<b>Driver</b>', $content);
+            $this->assertStringNotContainsString('<b>Gunman</b>', $content);
+
+            $gunmanCell = $crawler->filter('td')->reduce(fn ($cell) => '<b>Gunman</b>' === $cell->text());
+
+            $this->assertCount(1, $gunmanCell);
+            $this->assertSame((string) $approaches, $gunmanCell->attr('rowspan'));
+            $this->assertCount(1, $crawler->filter('td')->reduce(fn ($cell) => '<b>Driver</b>' === $cell->text()));
+        } finally {
+            $this->connection->executeStatement('UPDATE heist_casino_driver SET name = ? WHERE id = ?', [$driverName, $driverId]);
+            $this->connection->executeStatement('UPDATE heist_casino_gunman SET name = ? WHERE id = ?', [$gunmanName, $gunmanId]);
+        }
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
     public function testDifficultyAndFirstTimeInWeekChangeTheTotal(): void
     {
         [$mainLootId, $price] = $this->getMainLoot();

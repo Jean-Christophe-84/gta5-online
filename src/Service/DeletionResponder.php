@@ -9,6 +9,7 @@ use Twig\Environment;
 use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
+use Twig\Markup;
 
 readonly class DeletionResponder
 {
@@ -29,7 +30,7 @@ readonly class DeletionResponder
                 'success' => true,
                 'template' => $this->twig->render(
                     '_partial/deletion.html.twig',
-                    ['blockers' => $deletion['blockers'], 'body' => $body, 'warnings' => $deletion['warnings'] ?? []]
+                    ['blockers' => $deletion['blockers'], 'body' => new Markup($body, 'UTF-8'), 'warnings' => $deletion['warnings'] ?? []]
                 ),
             ]
         );

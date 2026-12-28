@@ -179,20 +179,18 @@ readonly class HeistKortzCenterHelper
         $kortzCenter = [];
 
         for ($i = 1; $i <= $players; ++$i) {
-            $kortzCenter[$i] = '';
-            $kortzCenterParts = [];
+            $kortzCenter[$i] = [];
 
             if (!empty($bestResult['distribution'][$i])) {
                 usort($bestResult['distribution'][$i], $this->compareDistributionProfitability(...));
 
                 foreach ($bestResult['distribution'][$i] as $distribution) {
-                    $kortzCenterParts[] = '<span class="'.htmlspecialchars((string) $distribution['type'], ENT_QUOTES).'">'.$distribution['id'].' - '
-                        .htmlspecialchars((string) $distribution['name'], ENT_QUOTES).' ('.$this->configurationHelper->formatMoney($distribution['price']).') ['.$this->formatTakenPercentage($distribution['takenPercentageBag']).']</span>';
+                    $kortzCenter[$i][] = [
+                        'label' => $distribution['id'].' - '.$distribution['name'].' ('.$this->configurationHelper->formatMoney($distribution['price']).') ['
+                            .$this->formatTakenPercentage($distribution['takenPercentageBag']).']',
+                        'type' => (string) $distribution['type'],
+                    ];
                 }
-            }
-
-            if ([] !== $kortzCenterParts) {
-                $kortzCenter[$i] .= implode('<br/>', $kortzCenterParts);
             }
         }
 

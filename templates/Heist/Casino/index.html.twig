@@ -91,7 +91,23 @@
                                         <th>{{ 'weapons'|translateLocale|mbUcfirst }}</th>
                                     </tr>
                                     {% for heistCasinoGunman in heistCasinoGunmen %}
-                                        {{ heistCasinoGunman.heistCasinoGunmanWeapons|raw }}
+                                        {% for approach in heistCasinoGunman.approaches %}
+                                            <tr>
+                                                {% if loop.first %}
+                                                    <td rowspan="{{ loop.length }}">{{ heistCasinoGunman.name }}</td>
+                                                    <td rowspan="{{ loop.length }}">{{ heistCasinoGunman.percent }}</td>
+                                                {% endif %}
+                                                <td>{{ approach.label }}</td>
+                                                <td>{{ approach.weapons|join(' / ') }}</td>
+                                            </tr>
+                                        {% else %}
+                                            <tr>
+                                                <td>{{ heistCasinoGunman.name }}</td>
+                                                <td>{{ heistCasinoGunman.percent }}</td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        {% endfor %}
                                     {% endfor %}
                                 </tbody>
                             </table>
@@ -123,7 +139,11 @@
                                         <th>{{ 'vehicles'|translateLocale|mbUcfirst }}</th>
                                     </tr>
                                     {% for heistCasinoDriver in heistCasinoDrivers %}
-                                        {{ heistCasinoDriver.heistCasinoDriverVehicles|raw }}
+                                        <tr>
+                                            <td>{{ heistCasinoDriver.name }}</td>
+                                            <td>{{ heistCasinoDriver.percent }}</td>
+                                            <td>{{ heistCasinoDriver.vehicles|join(' / ') }}</td>
+                                        </tr>
                                     {% endfor %}
                                 </tbody>
                             </table>

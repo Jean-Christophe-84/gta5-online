@@ -441,7 +441,7 @@ readonly class HeistCayoPericoHelper
             $weedZoneOnePercentage[$i] = 0.0;
             $cashZoneOne[$i] = 0;
             $cashZoneOnePercentage[$i] = 0.0;
-            $zoneOne[$i] = '';
+            $zoneOne[$i] = [];
 
             $cocaineZoneThree[$i] = 0;
             $cocaineZoneThreePercentage[$i] = 0.0;
@@ -449,7 +449,7 @@ readonly class HeistCayoPericoHelper
             $weedZoneThreePercentage[$i] = 0.0;
             $cashZoneThree[$i] = 0;
             $cashZoneThreePercentage[$i] = 0.0;
-            $zoneThree[$i] = '';
+            $zoneThree[$i] = [];
 
             $cocaineZoneSix[$i] = 0;
             $cocaineZoneSixPercentage[$i] = 0.0;
@@ -457,7 +457,7 @@ readonly class HeistCayoPericoHelper
             $weedZoneSixPercentage[$i] = 0.0;
             $cashZoneSix[$i] = 0;
             $cashZoneSixPercentage[$i] = 0.0;
-            $zoneSix[$i] = '';
+            $zoneSix[$i] = [];
 
             $goldMainBasement[$i] = 0;
             $goldMainBasementPercentage[$i] = 0.0;
@@ -469,11 +469,11 @@ readonly class HeistCayoPericoHelper
             $artworkMainBasementPercentage[$i] = 0.0;
             $weedMainBasement[$i] = 0;
             $weedMainBasementPercentage[$i] = 0.0;
-            $mainBasement[$i] = '';
+            $mainBasement[$i] = [];
 
             $artworkMainDesktop[$i] = 0;
             $artworkMainDesktopPercentage[$i] = 0.0;
-            $mainDesktop[$i] = '';
+            $mainDesktop[$i] = [];
 
             $goldMainWest[$i] = 0;
             $goldMainWestPercentage[$i] = 0.0;
@@ -485,7 +485,7 @@ readonly class HeistCayoPericoHelper
             $artworkMainWestPercentage[$i] = 0.0;
             $weedMainWest[$i] = 0;
             $weedMainWestPercentage[$i] = 0.0;
-            $mainWest[$i] = '';
+            $mainWest[$i] = [];
 
             $goldMainNorth[$i] = 0;
             $goldMainNorthPercentage[$i] = 0.0;
@@ -497,7 +497,7 @@ readonly class HeistCayoPericoHelper
             $artworkMainNorthPercentage[$i] = 0.0;
             $weedMainNorth[$i] = 0;
             $weedMainNorthPercentage[$i] = 0.0;
-            $mainNorth[$i] = '';
+            $mainNorth[$i] = [];
 
             $goldMainSouth[$i] = 0;
             $goldMainSouthPercentage[$i] = 0.0;
@@ -509,7 +509,7 @@ readonly class HeistCayoPericoHelper
             $artworkMainSouthPercentage[$i] = 0.0;
             $weedMainSouth[$i] = 0;
             $weedMainSouthPercentage[$i] = 0.0;
-            $mainSouth[$i] = '';
+            $mainSouth[$i] = [];
 
             if (!empty($bestResult['distribution'][$i])) {
                 foreach ($bestResult['distribution'][$i] as $distribution) {
@@ -623,9 +623,7 @@ readonly class HeistCayoPericoHelper
                 $zoneOneParts[] = $this->formatLootQuantity('cash', $cashZoneOne[$i], $cashZoneOnePercentage[$i]);
             }
 
-            if ([] !== $zoneOneParts) {
-                $zoneOne[$i] .= implode('<br/>', $zoneOneParts);
-            }
+            $zoneOne[$i] = $zoneOneParts;
 
             if (0 != $cocaineZoneThree[$i]) {
                 $zoneThreeParts[] = $this->formatLootQuantity('cocaine', $cocaineZoneThree[$i], $cocaineZoneThreePercentage[$i]);
@@ -639,9 +637,7 @@ readonly class HeistCayoPericoHelper
                 $zoneThreeParts[] = $this->formatLootQuantity('cash', $cashZoneThree[$i], $cashZoneThreePercentage[$i]);
             }
 
-            if ([] !== $zoneThreeParts) {
-                $zoneThree[$i] .= implode('<br/>', $zoneThreeParts);
-            }
+            $zoneThree[$i] = $zoneThreeParts;
 
             if (0 != $cocaineZoneSix[$i]) {
                 $zoneSixParts[] = $this->formatLootQuantity('cocaine', $cocaineZoneSix[$i], $cocaineZoneSixPercentage[$i]);
@@ -655,9 +651,7 @@ readonly class HeistCayoPericoHelper
                 $zoneSixParts[] = $this->formatLootQuantity('cash', $cashZoneSix[$i], $cashZoneSixPercentage[$i]);
             }
 
-            if ([] !== $zoneSixParts) {
-                $zoneSix[$i] .= implode('<br/>', $zoneSixParts);
-            }
+            $zoneSix[$i] = $zoneSixParts;
 
             if (0 != $goldMainBasement[$i]) {
                 $mainBasementParts[] = $this->formatLootQuantity('gold', $goldMainBasement[$i], $goldMainBasementPercentage[$i]);
@@ -679,17 +673,13 @@ readonly class HeistCayoPericoHelper
                 $mainBasementParts[] = $this->formatLootQuantity('cash', $cashMainBasement[$i], $cashMainBasementPercentage[$i]);
             }
 
-            if ([] !== $mainBasementParts) {
-                $mainBasement[$i] .= implode('<br/>', $mainBasementParts);
-            }
+            $mainBasement[$i] = $mainBasementParts;
 
             if (0 != $artworkMainDesktop[$i]) {
                 $mainDesktopParts[] = $this->formatLootQuantity('artwork', $artworkMainDesktop[$i], $artworkMainDesktopPercentage[$i]);
             }
 
-            if ([] !== $mainDesktopParts) {
-                $mainDesktop[$i] .= implode('<br/>', $mainDesktopParts);
-            }
+            $mainDesktop[$i] = $mainDesktopParts;
 
             if (0 != $goldMainWest[$i]) {
                 $mainWestParts[] = $this->formatLootQuantity('gold', $goldMainWest[$i], $goldMainWestPercentage[$i]);
@@ -711,9 +701,7 @@ readonly class HeistCayoPericoHelper
                 $mainWestParts[] = $this->formatLootQuantity('cash', $cashMainWest[$i], $cashMainWestPercentage[$i]);
             }
 
-            if ([] !== $mainWestParts) {
-                $mainWest[$i] .= implode('<br/>', $mainWestParts);
-            }
+            $mainWest[$i] = $mainWestParts;
 
             if (0 != $goldMainNorth[$i]) {
                 $mainNorthParts[] = $this->formatLootQuantity('gold', $goldMainNorth[$i], $goldMainNorthPercentage[$i]);
@@ -735,9 +723,7 @@ readonly class HeistCayoPericoHelper
                 $mainNorthParts[] = $this->formatLootQuantity('cash', $cashMainNorth[$i], $cashMainNorthPercentage[$i]);
             }
 
-            if ([] !== $mainNorthParts) {
-                $mainNorth[$i] .= implode('<br/>', $mainNorthParts);
-            }
+            $mainNorth[$i] = $mainNorthParts;
 
             if (0 != $goldMainSouth[$i]) {
                 $mainSouthParts[] = $this->formatLootQuantity('gold', $goldMainSouth[$i], $goldMainSouthPercentage[$i]);
@@ -759,9 +745,7 @@ readonly class HeistCayoPericoHelper
                 $mainSouthParts[] = $this->formatLootQuantity('cash', $cashMainSouth[$i], $cashMainSouthPercentage[$i]);
             }
 
-            if ([] !== $mainSouthParts) {
-                $mainSouth[$i] .= implode('<br/>', $mainSouthParts);
-            }
+            $mainSouth[$i] = $mainSouthParts;
         }
 
         $priceMainLoot = (float) ($heistCayoPerico->getMainLoot()?->getPrice() ?? 0);

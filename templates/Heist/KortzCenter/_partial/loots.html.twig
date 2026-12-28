@@ -157,7 +157,7 @@
         </tr>
         <tr>
             <th>J1</th>
-            <td colspan="4">{{ optimizeProfitsForOnePlayer.kortzCenter[1]|raw }}</td>
+            <td colspan="4">{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForOnePlayer.kortzCenter[1]}) }}</td>
             <td colspan="7">{{ (optimizeProfitsForOnePlayer.totalMain)|formatMoney ~ ' (' ~ (optimizeProfitsForOnePlayer.totalMainSpotted)|formatMoney ~ ' ' ~ 'if_detected'|translateLocale ~ ')'}}</td>
         </tr>
         <tr>
@@ -170,12 +170,12 @@
         </tr>
         <tr>
             <th>J1</th>
-            <td colspan="4">{{ optimizeProfitsForTwoPlayers.kortzCenter[1]|raw }}</td>
+            <td colspan="4">{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.kortzCenter[1]}) }}</td>
             <td colspan="7">{{ (optimizeProfitsForTwoPlayers.totalMain)|formatMoney ~ ' (' ~ (optimizeProfitsForTwoPlayers.totalMainSpotted)|formatMoney ~ ' ' ~ 'if_detected'|translateLocale ~ ')'}}</td>
         </tr>
         <tr>
             <th>J2</th>
-            <td colspan="4">{{ optimizeProfitsForTwoPlayers.kortzCenter[2]|raw }}</td>
+            <td colspan="4">{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.kortzCenter[2]}) }}</td>
             <td colspan="7">{{ optimizeProfitsForTwoPlayers.totalSecondary|formatMoney }}</td>
         </tr>
         <tr>
@@ -188,17 +188,17 @@
         </tr>
         <tr>
             <th>J1</th>
-            <td colspan="4">{{ optimizeProfitsForThreePlayers.kortzCenter[1]|raw }}</td>
+            <td colspan="4">{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.kortzCenter[1]}) }}</td>
             <td colspan="7">{{ (optimizeProfitsForThreePlayers.totalMain)|formatMoney ~ ' (' ~ (optimizeProfitsForThreePlayers.totalMainSpotted)|formatMoney ~ ' ' ~ 'if_detected'|translateLocale ~ ')'}}</td>
         </tr>
         <tr>
             <th>J2</th>
-            <td colspan="4">{{ optimizeProfitsForThreePlayers.kortzCenter[2]|raw }}</td>
+            <td colspan="4">{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.kortzCenter[2]}) }}</td>
             <td colspan="7">{{ optimizeProfitsForThreePlayers.totalSecondary|formatMoney }}</td>
         </tr>
         <tr>
             <th>J3</th>
-            <td colspan="4">{{ optimizeProfitsForThreePlayers.kortzCenter[3]|raw }}</td>
+            <td colspan="4">{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.kortzCenter[3]}) }}</td>
             <td colspan="7">{{ optimizeProfitsForThreePlayers.totalSecondary|formatMoney }}</td>
         </tr>
         <tr>
@@ -211,22 +211,22 @@
         </tr>
         <tr>
             <th>J1</th>
-            <td colspan="4">{{ optimizeProfitsForFourPlayers.kortzCenter[1]|raw }}</td>
+            <td colspan="4">{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.kortzCenter[1]}) }}</td>
             <td colspan="7">{{ (optimizeProfitsForFourPlayers.totalMain)|formatMoney ~ ' (' ~ (optimizeProfitsForFourPlayers.totalMainSpotted)|formatMoney ~ ' ' ~ 'if_detected'|translateLocale ~ ')'}}</td>
         </tr>
         <tr>
             <th>J2</th>
-            <td colspan="4">{{ optimizeProfitsForFourPlayers.kortzCenter[2]|raw }}</td>
+            <td colspan="4">{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.kortzCenter[2]}) }}</td>
             <td colspan="7">{{ optimizeProfitsForFourPlayers.totalSecondary|formatMoney }}</td>
         </tr>
         <tr>
             <th>J3</th>
-            <td colspan="4">{{ optimizeProfitsForFourPlayers.kortzCenter[3]|raw }}</td>
+            <td colspan="4">{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.kortzCenter[3]}) }}</td>
             <td colspan="7">{{ optimizeProfitsForFourPlayers.totalSecondary|formatMoney }}</td>
         </tr>
         <tr>
             <th>J4</th>
-            <td colspan="4">{{ optimizeProfitsForFourPlayers.kortzCenter[4]|raw }}</td>
+            <td colspan="4">{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.kortzCenter[4]}) }}</td>
             <td colspan="7">{{ optimizeProfitsForFourPlayers.totalSecondary|formatMoney }}</td>
         </tr>
     </tbody>

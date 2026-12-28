@@ -213,14 +213,14 @@
         </tr>
         <tr>
             <th>J1</th>
-            <td>{{ optimizeProfitsForOnePlayer.zoneOne[1]|raw }}</td>
-            <td>{{ optimizeProfitsForOnePlayer.zoneThree[1]|raw }}</td>
-            <td>{{ optimizeProfitsForOnePlayer.zoneSix[1]|raw }}</td>
-            <td>{{ optimizeProfitsForOnePlayer.mainBasement[1]|raw }}</td>
-            <td>{{ optimizeProfitsForOnePlayer.mainDesktop[1]|raw }}</td>
-            <td>{{ optimizeProfitsForOnePlayer.mainWest[1]|raw }}</td>
-            <td>{{ optimizeProfitsForOnePlayer.mainNorth[1]|raw }}</td>
-            <td>{{ optimizeProfitsForOnePlayer.mainSouth[1]|raw }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForOnePlayer.zoneOne[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForOnePlayer.zoneThree[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForOnePlayer.zoneSix[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForOnePlayer.mainBasement[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForOnePlayer.mainDesktop[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForOnePlayer.mainWest[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForOnePlayer.mainNorth[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForOnePlayer.mainSouth[1]}) }}</td>
         </tr>
         <tr>
             <th rowspan="2">2 {{ 'players'|translateLocale|mbUcfirst }}</th>
@@ -238,25 +238,25 @@
         </tr>
         <tr>
             <th>J1</th>
-            <td>{{ optimizeProfitsForTwoPlayers.zoneOne[1]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.zoneThree[1]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.zoneSix[1]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.mainBasement[1]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.mainDesktop[1]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.mainWest[1]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.mainNorth[1]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.mainSouth[1]|raw }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.zoneOne[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.zoneThree[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.zoneSix[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.mainBasement[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.mainDesktop[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.mainWest[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.mainNorth[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.mainSouth[1]}) }}</td>
         </tr>
         <tr>
             <th>J2</th>
-            <td>{{ optimizeProfitsForTwoPlayers.zoneOne[2]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.zoneThree[2]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.zoneSix[2]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.mainBasement[2]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.mainDesktop[2]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.mainWest[2]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.mainNorth[2]|raw }}</td>
-            <td>{{ optimizeProfitsForTwoPlayers.mainSouth[2]|raw }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.zoneOne[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.zoneThree[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.zoneSix[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.mainBasement[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.mainDesktop[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.mainWest[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.mainNorth[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForTwoPlayers.mainSouth[2]}) }}</td>
         </tr>
         <tr>
             <th rowspan="2">3 {{ 'players'|translateLocale|mbUcfirst }}</th>
@@ -274,36 +274,36 @@
         </tr>
         <tr>
             <th>J1</th>
-            <td>{{ optimizeProfitsForThreePlayers.zoneOne[1]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.zoneThree[1]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.zoneSix[1]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainBasement[1]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainDesktop[1]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainWest[1]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainNorth[1]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainSouth[1]|raw }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.zoneOne[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.zoneThree[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.zoneSix[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainBasement[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainDesktop[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainWest[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainNorth[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainSouth[1]}) }}</td>
         </tr>
         <tr>
             <th>J2</th>
-            <td>{{ optimizeProfitsForThreePlayers.zoneOne[2]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.zoneThree[2]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.zoneSix[2]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainBasement[2]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainDesktop[2]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainWest[2]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainNorth[2]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainSouth[2]|raw }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.zoneOne[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.zoneThree[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.zoneSix[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainBasement[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainDesktop[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainWest[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainNorth[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainSouth[2]}) }}</td>
         </tr>
         <tr>
             <th>J3</th>
-            <td>{{ optimizeProfitsForThreePlayers.zoneOne[3]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.zoneThree[3]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.zoneSix[3]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainBasement[3]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainDesktop[3]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainWest[3]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainNorth[3]|raw }}</td>
-            <td>{{ optimizeProfitsForThreePlayers.mainSouth[3]|raw }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.zoneOne[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.zoneThree[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.zoneSix[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainBasement[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainDesktop[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainWest[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainNorth[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForThreePlayers.mainSouth[3]}) }}</td>
         </tr>
         <tr>
             <th rowspan="2">4 {{ 'players'|translateLocale|mbUcfirst }}</th>
@@ -321,47 +321,47 @@
         </tr>
         <tr>
             <th>J1</th>
-            <td>{{ optimizeProfitsForFourPlayers.zoneOne[1]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.zoneThree[1]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.zoneSix[1]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainBasement[1]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainDesktop[1]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainWest[1]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainNorth[1]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainSouth[1]|raw }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneOne[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneThree[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneSix[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainBasement[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainDesktop[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainWest[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainNorth[1]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainSouth[1]}) }}</td>
         </tr>
         <tr>
             <th>J2</th>
-            <td>{{ optimizeProfitsForFourPlayers.zoneOne[2]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.zoneThree[2]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.zoneSix[2]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainBasement[2]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainDesktop[2]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainWest[2]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainNorth[2]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainSouth[2]|raw }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneOne[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneThree[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneSix[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainBasement[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainDesktop[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainWest[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainNorth[2]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainSouth[2]}) }}</td>
         </tr>
         <tr>
             <th>J3</th>
-            <td>{{ optimizeProfitsForFourPlayers.zoneOne[3]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.zoneThree[3]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.zoneSix[3]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainBasement[3]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainDesktop[3]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainWest[3]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainNorth[3]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainSouth[3]|raw }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneOne[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneThree[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneSix[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainBasement[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainDesktop[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainWest[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainNorth[3]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainSouth[3]}) }}</td>
         </tr>
         <tr>
             <th>J4</th>
-            <td>{{ optimizeProfitsForFourPlayers.zoneOne[4]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.zoneThree[4]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.zoneSix[4]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainBasement[4]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainDesktop[4]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainWest[4]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainNorth[4]|raw }}</td>
-            <td>{{ optimizeProfitsForFourPlayers.mainSouth[4]|raw }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneOne[4]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneThree[4]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.zoneSix[4]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainBasement[4]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainDesktop[4]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainWest[4]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainNorth[4]}) }}</td>
+            <td>{{ include('Heist/_partial/lines.html.twig', {lines: optimizeProfitsForFourPlayers.mainSouth[4]}) }}</td>
         </tr>
         <tr>
             <td colspan="9" style="border: 0 !important; padding: 0 !important;">

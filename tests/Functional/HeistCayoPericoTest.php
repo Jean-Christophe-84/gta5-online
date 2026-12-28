@@ -49,6 +49,24 @@ class HeistCayoPericoTest extends AppWebTestCase
     /**
      * @throws DoctrineDBALException
      */
+    public function testSecondaryLootsOfAZoneAreShownOnSeparateLines(): void
+    {
+        [$mainLootId] = $this->getCheapestMainLoot();
+
+        $this->loginAs(1, 'ROLE_ADMIN');
+        $this->resetHeist(['difficulty' => 'normal', 'main_loot_id' => $mainLootId, 'cocaine_zone_one' => 1, 'weed_zone_one' => 1]);
+
+        $crawler = $this->client->request('GET', '/heist/cayo-perico');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertGreaterThan(
+            0, $crawler->filter('td')->reduce(fn ($cell) => 1 === preg_match('/^[^<>]+<br>[^<>]+$/', trim($cell->html())))->count()
+        );
+    }
+
+    /**
+     * @throws DoctrineDBALException
+     */
     public function testInvalidValueIsRefusedAndThePageStillWorks(): void
     {
         $this->loginAs(1, 'ROLE_ADMIN');

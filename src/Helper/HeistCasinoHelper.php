@@ -48,37 +48,27 @@ readonly class HeistCasinoHelper
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<array{id: int, name: string, percent: string, vehicles: list<string>}>
      *
      * @throws DoctrineDBALException
      */
     public function getHeistCasinoDrivers(): array
     {
-        if (!empty($heistCasinoDrivers = $this->heistCasinoRepository->findDrivers())) {
-            foreach ($heistCasinoDrivers as $keyHeistCasinoDriver => $heistCasinoDriver) {
-                $heistCasinoDriverVehicles = explode('+', $heistCasinoDriver['heistCasinoDriverVehicles']);
+        $heistCasinoDrivers = [];
 
-                $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] = '
-                    <tr>
-                        <td>'.htmlspecialchars((string) $heistCasinoDriver['name'], ENT_QUOTES).'</td>
-                        <td>'.$this->configurationHelper->formatPercent($heistCasinoDriver['percent'], 2, true).'</td>
-                        <td>
-                ';
+        foreach ($this->heistCasinoRepository->findDrivers() as $heistCasinoDriver) {
+            $vehicles = [];
 
-                $first = true;
-
-                foreach ($heistCasinoDriverVehicles as $heistCasinoDriverVehicle) {
-                    if (!$first) {
-                        $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] .= ' / ';
-                    }
-
-                    $first = false;
-
-                    $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] .= htmlspecialchars($this->vehicleHelper->getNameAndAverageVehicle((int) $heistCasinoDriverVehicle), ENT_QUOTES);
-                }
-
-                $heistCasinoDrivers[$keyHeistCasinoDriver]['heistCasinoDriverVehicles'] .= '</td></tr>';
+            foreach (array_filter(explode('+', (string) $heistCasinoDriver['heistCasinoDriverVehicles'])) as $vehicleId) {
+                $vehicles[] = $this->vehicleHelper->getNameAndAverageVehicle((int) $vehicleId);
             }
+
+            $heistCasinoDrivers[] = [
+                'id' => (int) $heistCasinoDriver['id'],
+                'name' => (string) $heistCasinoDriver['name'],
+                'percent' => $this->configurationHelper->formatPercent($heistCasinoDriver['percent'], 2, true),
+                'vehicles' => $vehicles,
+            ];
         }
 
         return $heistCasinoDrivers;
@@ -105,52 +95,34 @@ readonly class HeistCasinoHelper
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<array{approaches: list<array{label: string, weapons: list<string>}>, id: int, name: string, percent: string}>
      *
      * @throws DoctrineDBALException
      */
     public function getHeistCasinoGunmen(): array
     {
-        if (!empty($heistCasinoGunmen = $this->heistCasinoRepository->findGunmen())) {
-            foreach ($heistCasinoGunmen as $keyHeistCasinoGunman => $heistCasinoGunman) {
-                $heistCasinoGunmanWeapons = explode('+', $heistCasinoGunman['heistCasinoGunmanWeapons']);
+        $heistCasinoGunmen = [];
 
-                $heistCasinoGunmanWeapon = explode(':', $heistCasinoGunmanWeapons[0]);
-                $heistCasinoGunmanWeaponApproach = $heistCasinoGunmanWeapon[1];
+        foreach ($this->heistCasinoRepository->findGunmen() as $heistCasinoGunman) {
+            $weaponsByApproach = [];
 
-                $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] = '
-                    <tr>
-                        <td rowspan="'.count($this->getApproaches()).'">'.htmlspecialchars((string) $heistCasinoGunman['name'], ENT_QUOTES).'</td>
-                        <td rowspan="'.count($this->getApproaches()).'">'.$this->configurationHelper->formatPercent($heistCasinoGunman['percent'], 2, true).'</td>
-                ';
-
-                $first = true;
-
-                foreach ($heistCasinoGunmanWeapons as $keyHeistCasinoGunmanWeapon => $heistCasinoGunmanWeapon) {
-                    $heistCasinoGunmanWeapon = explode(':', $heistCasinoGunmanWeapons[$keyHeistCasinoGunmanWeapon]);
-                    $heistCasinoGunmanWeaponWeaponId = $heistCasinoGunmanWeapon[0];
-
-                    if ($heistCasinoGunmanWeaponApproach != $heistCasinoGunmanWeapon[1]) {
-                        $heistCasinoGunmanWeaponApproach = $heistCasinoGunmanWeapon[1];
-
-                        $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= '
-                            </td></tr><tr></td><td>'.$this->getApproachLabel($heistCasinoGunmanWeaponApproach).'</td><td>
-                        ';
-                    } else {
-                        if (!$first) {
-                            $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= ' / ';
-                        } else {
-                            $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= '
-                                <td>'.$this->getApproachLabel($heistCasinoGunmanWeaponApproach).'</td><td>
-                            ';
-                        }
-                    }
-
-                    $first = false;
-
-                    $heistCasinoGunmen[$keyHeistCasinoGunman]['heistCasinoGunmanWeapons'] .= htmlspecialchars($this->weaponHelper->getNameAndAverageWeapon((int) $heistCasinoGunmanWeaponWeaponId), ENT_QUOTES);
-                }
+            foreach (array_filter(explode('+', (string) $heistCasinoGunman['heistCasinoGunmanWeapons'])) as $weapon) {
+                [$weaponId, $approach] = explode(':', $weapon);
+                $weaponsByApproach[$approach][] = $this->weaponHelper->getNameAndAverageWeapon((int) $weaponId);
             }
+
+            $approaches = [];
+
+            foreach ($weaponsByApproach as $approach => $weapons) {
+                $approaches[] = ['label' => $this->getApproachLabel((string) $approach), 'weapons' => $weapons];
+            }
+
+            $heistCasinoGunmen[] = [
+                'approaches' => $approaches,
+                'id' => (int) $heistCasinoGunman['id'],
+                'name' => (string) $heistCasinoGunman['name'],
+                'percent' => $this->configurationHelper->formatPercent($heistCasinoGunman['percent'], 2, true),
+            ];
         }
 
         return $heistCasinoGunmen;
