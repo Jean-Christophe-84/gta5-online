@@ -14,7 +14,7 @@ readonly class VehicleAcquisitionHelper extends AbstractReferenceHelper
         parent::__construct($configurationHelper, $requestStack);
     }
 
-    protected function getRepository(): VehicleAcquisitionRepository
+    protected function getReferenceRepository(): VehicleAcquisitionRepository
     {
         return $this->vehicleAcquisitionRepository;
     }

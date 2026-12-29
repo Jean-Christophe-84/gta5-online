@@ -14,7 +14,7 @@ readonly class StorageLocationHelper extends AbstractReferenceHelper
         parent::__construct($configurationHelper, $requestStack);
     }
 
-    protected function getRepository(): StorageLocationRepository
+    protected function getReferenceRepository(): StorageLocationRepository
     {
         return $this->storageLocationRepository;
     }

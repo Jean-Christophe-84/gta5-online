@@ -14,7 +14,7 @@ readonly class ModificationLocationHelper extends AbstractReferenceHelper
         parent::__construct($configurationHelper, $requestStack);
     }
 
-    protected function getRepository(): ModificationLocationRepository
+    protected function getReferenceRepository(): ModificationLocationRepository
     {
         return $this->modificationLocationRepository;
     }

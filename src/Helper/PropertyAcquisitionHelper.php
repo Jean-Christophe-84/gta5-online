@@ -14,7 +14,7 @@ readonly class PropertyAcquisitionHelper extends AbstractReferenceHelper
         parent::__construct($configurationHelper, $requestStack);
     }
 
-    protected function getRepository(): PropertyAcquisitionRepository
+    protected function getReferenceRepository(): PropertyAcquisitionRepository
     {
         return $this->propertyAcquisitionRepository;
     }

@@ -22,7 +22,7 @@ abstract readonly class AbstractReferenceHelper
      */
     public function countList(array $filter): int
     {
-        return $this->getRepository()->countList($filter, $this->getLocaleId());
+        return $this->getReferenceRepository()->countList($filter, $this->getLocaleId());
     }
 
     /**
@@ -30,7 +30,7 @@ abstract readonly class AbstractReferenceHelper
      */
     public function delete(int $id): void
     {
-        $this->getRepository()->delete($id);
+        $this->getReferenceRepository()->delete($id);
     }
 
     /**
@@ -52,7 +52,7 @@ abstract readonly class AbstractReferenceHelper
      */
     public function getDeletion(int $id): array
     {
-        return ['blockers' => $this->getRepository()->findDeletionBlockers($id, $this->getLocaleId()), 'warnings' => []];
+        return ['blockers' => $this->getReferenceRepository()->findDeletionBlockers($id, $this->getLocaleId()), 'warnings' => []];
     }
 
     /**
@@ -63,7 +63,7 @@ abstract readonly class AbstractReferenceHelper
     public function getFilter(bool $defaultFilter = false): array
     {
         if ($defaultFilter || !$filter = $this->requestStack->getSession()->get($this->getSessionKey())) {
-            return [...$this->getFilterFields(), 'search' => '', 'page' => 1, 'order' => $this->getRepository()->getDefaultOrder()];
+            return [...$this->getFilterFields(), 'search' => '', 'page' => 1, 'order' => $this->getReferenceRepository()->getDefaultOrder()];
         }
 
         return $this->keepPageInRange($filter);
@@ -98,17 +98,17 @@ abstract readonly class AbstractReferenceHelper
      */
     public function getList(array $filter): array
     {
-        return $this->getRepository()->findList($filter, $this->getLocaleId(), $this->configurationHelper->getPerPage());
+        return $this->getReferenceRepository()->findList($filter, $this->getLocaleId(), $this->configurationHelper->getPerPage());
     }
 
     public function getName(): string
     {
-        return $this->getRepository()->getTable();
+        return $this->getReferenceRepository()->getTable();
     }
 
     public function getNameSortKey(): string
     {
-        return $this->getRepository()->getNameSortKey();
+        return $this->getReferenceRepository()->getNameSortKey();
     }
 
     /**
@@ -118,7 +118,7 @@ abstract readonly class AbstractReferenceHelper
      */
     public function getOne(int $id): array|false
     {
-        return $this->getRepository()->findOne($id, $this->getLocaleId());
+        return $this->getReferenceRepository()->findOne($id, $this->getLocaleId());
     }
 
     public function getPermission(): ?string
@@ -137,7 +137,7 @@ abstract readonly class AbstractReferenceHelper
     /**
      * @return AbstractReferenceRepository<covariant object>
      */
-    abstract protected function getRepository(): AbstractReferenceRepository;
+    abstract protected function getReferenceRepository(): AbstractReferenceRepository;
 
     protected function getLocaleId(): int
     {

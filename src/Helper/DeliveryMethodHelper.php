@@ -14,7 +14,7 @@ readonly class DeliveryMethodHelper extends AbstractReferenceHelper
         parent::__construct($configurationHelper, $requestStack);
     }
 
-    protected function getRepository(): DeliveryMethodRepository
+    protected function getReferenceRepository(): DeliveryMethodRepository
     {
         return $this->deliveryMethodRepository;
     }

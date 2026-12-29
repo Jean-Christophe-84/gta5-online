@@ -14,7 +14,7 @@ readonly class WeaponAcquisitionHelper extends AbstractReferenceHelper
         parent::__construct($configurationHelper, $requestStack);
     }
 
-    protected function getRepository(): WeaponAcquisitionRepository
+    protected function getReferenceRepository(): WeaponAcquisitionRepository
     {
         return $this->weaponAcquisitionRepository;
     }

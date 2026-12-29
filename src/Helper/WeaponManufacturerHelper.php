@@ -14,7 +14,7 @@ readonly class WeaponManufacturerHelper extends AbstractReferenceHelper
         parent::__construct($configurationHelper, $requestStack);
     }
 
-    protected function getRepository(): WeaponManufacturerRepository
+    protected function getReferenceRepository(): WeaponManufacturerRepository
     {
         return $this->weaponManufacturerRepository;
     }

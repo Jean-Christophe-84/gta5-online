@@ -73,7 +73,7 @@ readonly class GroupGtaHelper extends AbstractReferenceHelper
         $this->groupGtaRepository->savePermissions($groupGtaId, $permissionIds);
     }
 
-    protected function getRepository(): GroupGtaRepository
+    protected function getReferenceRepository(): GroupGtaRepository
     {
         return $this->groupGtaRepository;
     }

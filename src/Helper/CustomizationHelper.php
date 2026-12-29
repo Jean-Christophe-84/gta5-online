@@ -14,7 +14,7 @@ readonly class CustomizationHelper extends AbstractReferenceHelper
         parent::__construct($configurationHelper, $requestStack);
     }
 
-    protected function getRepository(): CustomizationRepository
+    protected function getReferenceRepository(): CustomizationRepository
     {
         return $this->customizationRepository;
     }

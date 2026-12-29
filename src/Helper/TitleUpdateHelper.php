@@ -14,7 +14,7 @@ readonly class TitleUpdateHelper extends AbstractReferenceHelper
         parent::__construct($configurationHelper, $requestStack);
     }
 
-    protected function getRepository(): TitleUpdateRepository
+    protected function getReferenceRepository(): TitleUpdateRepository
     {
         return $this->titleUpdateRepository;
     }

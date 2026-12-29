@@ -49,7 +49,7 @@ readonly class PropertyTypeHelper extends AbstractReferenceHelper
         return ['filterStorageLocations' => $this->propertyTypeRepository->findFilterStorageLocations($filter, $this->getLocaleId())];
     }
 
-    protected function getRepository(): PropertyTypeRepository
+    protected function getReferenceRepository(): PropertyTypeRepository
     {
         return $this->propertyTypeRepository;
     }
