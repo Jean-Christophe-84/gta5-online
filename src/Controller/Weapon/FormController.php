@@ -16,6 +16,7 @@ use App\Entity\WeaponWeaponClass;
 use App\Helper\ConfigurationHelper;
 use App\Helper\WeaponHelper;
 use App\Repository\TitleUpdateRepository;
+use App\Repository\WeaponAcquisitionRepository;
 use App\Repository\WeaponCustomizationRepository;
 use App\Repository\WeaponLocaleRepository;
 use App\Repository\WeaponManufacturerRepository;
@@ -46,6 +47,7 @@ class FormController extends AbstractController
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
         LinkSynchronizer $linkSynchronizer, Request $request, TitleUpdateRepository $titleUpdateRepository,
+        WeaponAcquisitionRepository $weaponAcquisitionRepository,
         WeaponCustomizationRepository $weaponCustomizationRepository, WeaponHelper $weaponHelper, WeaponLocaleRepository $weaponLocaleRepository,
         WeaponManufacturerRepository $weaponManufacturerRepository, WeaponRepository $weaponRepository, WeaponUserRepository $weaponUserRepository,
         WeaponWeaponAcquisitionRepository $weaponWeaponAcquisitionRepository, WeaponWeaponClassRepository $weaponWeaponClassRepository,
@@ -57,7 +59,7 @@ class FormController extends AbstractController
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
-        if ($message = $configurationHelper->getPromotionMessage($request, WeaponAcquisition::class, 'weaponAcquisitionIds')) {
+        if ($message = $configurationHelper->getPromotionMessage($request, $weaponAcquisitionRepository, 'weaponAcquisitionIds')) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 

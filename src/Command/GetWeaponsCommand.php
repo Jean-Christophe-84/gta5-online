@@ -16,10 +16,13 @@ use App\Entity\WeaponWeaponClass;
 use App\Enum\BackgroundJob;
 use App\Helper\WeaponHelper;
 use App\Repository\ConfigurationRepository;
+use App\Repository\CustomizationRepository;
 use App\Repository\LocaleRepository;
+use App\Repository\WeaponAcquisitionRepository;
 use App\Repository\WeaponClassRepository;
 use App\Repository\WeaponCustomizationRepository;
 use App\Repository\WeaponLocaleRepository;
+use App\Repository\WeaponManufacturerRepository;
 use App\Repository\WeaponWeaponAcquisitionRepository;
 use App\Repository\WeaponWeaponClassRepository;
 use App\Repository\WeaponWeaponRepository;
@@ -45,11 +48,13 @@ class GetWeaponsCommand extends Command
     public const string CAN_BE_MODIFIED = 'Can be modified';
 
     public function __construct(
-        private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager,
-        private readonly GtaBaseImporter $gtaBaseImporter, private readonly GtaBaseReader $gtaBaseReader,
-        private readonly LinkSynchronizer $linkSynchronizer, private readonly LocaleRepository $localeRepository,
+        private readonly ConfigurationRepository $configurationRepository, private readonly CustomizationRepository $customizationRepository,
+        private readonly EntityManagerInterface $entityManager, private readonly GtaBaseImporter $gtaBaseImporter,
+        private readonly GtaBaseReader $gtaBaseReader, private readonly LinkSynchronizer $linkSynchronizer,
+        private readonly LocaleRepository $localeRepository, private readonly WeaponAcquisitionRepository $weaponAcquisitionRepository,
         private readonly WeaponClassRepository $weaponClassRepository, private readonly WeaponCustomizationRepository $weaponCustomizationRepository,
         private readonly WeaponHelper $weaponHelper, private readonly WeaponLocaleRepository $weaponLocaleRepository,
+        private readonly WeaponManufacturerRepository $weaponManufacturerRepository,
         private readonly WeaponWeaponAcquisitionRepository $weaponWeaponAcquisitionRepository,
         private readonly WeaponWeaponClassRepository $weaponWeaponClassRepository, private readonly WeaponWeaponRepository $weaponWeaponRepository,
     ) {
@@ -180,7 +185,7 @@ class GetWeaponsCommand extends Command
                 fn (WeaponWeaponAcquisition $weaponWeaponAcquisition) => !$weaponWeaponAcquisition->getWeaponAcquisition()->isPromotion()
             ), 'WeaponAcquisition',
             array_map(
-                fn (string $acquisitionName) => $this->gtaBaseImporter->getLocalized(WeaponAcquisition::class, $acquisitionName, $localesDb),
+                fn (string $acquisitionName) => $this->gtaBaseImporter->getLocalized($this->weaponAcquisitionRepository, $acquisitionName, $localesDb),
                 $this->gtaBaseReader->getFieldLinkTitles($xpath, 'purchase', 'Acquisition Method: ')
             ),
             fn (WeaponAcquisition $weaponAcquisition) => new WeaponWeaponAcquisition()->setWeapon($weapon)->setWeaponAcquisition($weaponAcquisition)
@@ -189,7 +194,7 @@ class GetWeaponsCommand extends Command
             $this->weaponWeaponClassRepository->findBy(['weapon' => $weapon]), 'WeaponClass',
             array_map(
                 fn (string $className) => $this->gtaBaseImporter->getLocalized(
-                    WeaponClass::class, $className, $localesDb,
+                    $this->weaponClassRepository, $className, $localesDb,
                     fn (WeaponClass $weaponClass) => $weaponClass->setPosition($this->weaponClassRepository->count() + 1)
                 ),
                 $this->gtaBaseReader->getFieldLinkTitles($xpath, 'weapon-class', 'Weapon Class: ')
@@ -213,14 +218,14 @@ class GetWeaponsCommand extends Command
             return [];
         }
 
-        return [$this->gtaBaseImporter->getLocalized(Customization::class, self::CAN_BE_MODIFIED, $localesDb)];
+        return [$this->gtaBaseImporter->getLocalized($this->customizationRepository, self::CAN_BE_MODIFIED, $localesDb)];
     }
 
     private function getWeaponManufacturer(\DOMXPath $xpath): ?WeaponManufacturer
     {
         $name = $this->gtaBaseReader->getFieldValue($xpath, 'manufacturer');
 
-        return null !== $name ? $this->gtaBaseImporter->getNamed(WeaponManufacturer::class, $name) : null;
+        return null !== $name ? $this->gtaBaseImporter->getNamed($this->weaponManufacturerRepository, $name) : null;
     }
 
     /**

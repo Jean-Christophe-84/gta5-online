@@ -6,12 +6,11 @@ namespace App\Service;
 
 use App\Helper\ConfigurationHelper;
 use App\Repository\LocaleRepository;
-use Doctrine\ORM\EntityManagerInterface;
 
 readonly class EntityLocaleResolver
 {
     public function __construct(
-        private ConfigurationHelper $configurationHelper, private EntityManagerInterface $entityManager, private LocaleRepository $localeRepository,
+        private ConfigurationHelper $configurationHelper, private LocaleRepository $localeRepository,
     ) {
     }
 
@@ -26,7 +25,7 @@ readonly class EntityLocaleResolver
     {
         $property = lcfirst(substr(new \ReflectionClass($localeClass)->getShortName(), 0, -strlen('Locale')));
         $locale = $this->localeRepository->find($this->configurationHelper->getUser()->getLocale()->id);
-        $entityLocale = $this->entityManager->getRepository($localeClass)->findOneBy([$property => $entity, 'locale' => $locale]);
+        $entityLocale = $entity->{$property.'Locales'}->findFirst(fn (int $key, object $entityLocale) => $entityLocale->getLocale()?->id === $locale->id);
 
         if (!$entityLocale instanceof $localeClass) {
             $entityLocale = new $localeClass();

@@ -20,10 +20,18 @@ use App\Entity\VehicleVehicleAcquisition;
 use App\Entity\VehicleVehicleClass;
 use App\Enum\BackgroundJob;
 use App\Helper\VehicleHelper;
+use App\Repository\AbstractRepository;
 use App\Repository\ConfigurationRepository;
+use App\Repository\DeliveryMethodRepository;
 use App\Repository\LocaleRepository;
+use App\Repository\ModificationLocationRepository;
+use App\Repository\StorageLocationRepository;
+use App\Repository\VehicleAcquisitionRepository;
+use App\Repository\VehicleClassRepository;
 use App\Repository\VehicleDeliveryMethodRepository;
+use App\Repository\VehicleDrivetrainRepository;
 use App\Repository\VehicleLocaleRepository;
+use App\Repository\VehicleManufacturerRepository;
 use App\Repository\VehicleModificationLocationRepository;
 use App\Repository\VehicleRepository;
 use App\Repository\VehicleStorageLocationRepository;
@@ -52,11 +60,17 @@ class GetVehiclesCommand extends Command
     public const float KILOMETERS_PER_MILE = 1.609344;
 
     public function __construct(
-        private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager,
+        private readonly ConfigurationRepository $configurationRepository, private readonly DeliveryMethodRepository $deliveryMethodRepository,
+        private readonly EntityManagerInterface $entityManager,
         private readonly GtaBaseImporter $gtaBaseImporter, private readonly GtaBaseReader $gtaBaseReader,
         private readonly LinkSynchronizer $linkSynchronizer, private readonly LocaleRepository $localeRepository,
-        private readonly VehicleDeliveryMethodRepository $vehicleDeliveryMethodRepository, private readonly VehicleHelper $vehicleHelper,
+        private readonly ModificationLocationRepository $modificationLocationRepository,
+        private readonly StorageLocationRepository $storageLocationRepository,
+        private readonly VehicleAcquisitionRepository $vehicleAcquisitionRepository, private readonly VehicleClassRepository $vehicleClassRepository,
+        private readonly VehicleDeliveryMethodRepository $vehicleDeliveryMethodRepository,
+        private readonly VehicleDrivetrainRepository $vehicleDrivetrainRepository, private readonly VehicleHelper $vehicleHelper,
         private readonly VehicleLocaleRepository $vehicleLocaleRepository,
+        private readonly VehicleManufacturerRepository $vehicleManufacturerRepository,
         private readonly VehicleModificationLocationRepository $vehicleModificationLocationRepository,
         private readonly VehicleRepository $vehicleRepository, private readonly VehicleStorageLocationRepository $vehicleStorageLocationRepository,
         private readonly VehicleVehicleAcquisitionRepository $vehicleVehicleAcquisitionRepository,
@@ -195,27 +209,27 @@ class GetVehiclesCommand extends Command
                 $this->vehicleVehicleAcquisitionRepository->findBy(['vehicle' => $vehicle]),
                 fn (VehicleVehicleAcquisition $vehicleVehicleAcquisition) => !$vehicleVehicleAcquisition->getVehicleAcquisition()->isPromotion()
             ), 'VehicleAcquisition',
-            $this->getLocalizedList($xpath, 'purchase', 'Acquisition Method: ', VehicleAcquisition::class, $localesDb),
+            $this->getLocalizedList($xpath, 'purchase', 'Acquisition Method: ', $this->vehicleAcquisitionRepository, $localesDb),
             fn (VehicleAcquisition $vehicleAcquisition) => new VehicleVehicleAcquisition()->setVehicle($vehicle)->setVehicleAcquisition($vehicleAcquisition)
         );
         $this->linkSynchronizer->sync(
             $this->vehicleDeliveryMethodRepository->findBy(['vehicle' => $vehicle]), 'DeliveryMethod',
-            $this->getLocalizedList($xpath, 'request-delivery', 'Delivery Method: ', DeliveryMethod::class, $localesDb),
+            $this->getLocalizedList($xpath, 'request-delivery', 'Delivery Method: ', $this->deliveryMethodRepository, $localesDb),
             fn (DeliveryMethod $deliveryMethod) => new VehicleDeliveryMethod()->setVehicle($vehicle)->setDeliveryMethod($deliveryMethod)
         );
         $this->linkSynchronizer->sync(
             $this->vehicleModificationLocationRepository->findBy(['vehicle' => $vehicle]), 'ModificationLocation',
-            $this->getLocalizedList($xpath, 'modifications', 'Modifications: ', ModificationLocation::class, $localesDb),
+            $this->getLocalizedList($xpath, 'modifications', 'Modifications: ', $this->modificationLocationRepository, $localesDb),
             fn (ModificationLocation $modificationLocation) => new VehicleModificationLocation()->setVehicle($vehicle)->setModificationLocation($modificationLocation)
         );
         $this->linkSynchronizer->sync(
             $this->vehicleStorageLocationRepository->findBy(['vehicle' => $vehicle]), 'StorageLocation',
-            $this->getLocalizedList($xpath, 'storage', 'Storage Location: ', StorageLocation::class, $localesDb),
+            $this->getLocalizedList($xpath, 'storage', 'Storage Location: ', $this->storageLocationRepository, $localesDb),
             fn (StorageLocation $storageLocation) => new VehicleStorageLocation()->setVehicle($vehicle)->setStorageLocation($storageLocation)
         );
         $this->linkSynchronizer->sync(
             $this->vehicleVehicleClassRepository->findBy(['vehicle' => $vehicle]), 'VehicleClass',
-            $this->getLocalizedList($xpath, 'vehicle-class', 'Vehicle Class: ', VehicleClass::class, $localesDb),
+            $this->getLocalizedList($xpath, 'vehicle-class', 'Vehicle Class: ', $this->vehicleClassRepository, $localesDb),
             fn (VehicleClass $vehicleClass) => new VehicleVehicleClass()->setVehicle($vehicle)->setVehicleClass($vehicleClass)
         );
 
@@ -223,17 +237,17 @@ class GetVehiclesCommand extends Command
     }
 
     /**
-     * @param class-string $entityClass
-     * @param Locale[]     $localesDb
+     * @param AbstractRepository<covariant object> $repository
+     * @param Locale[]                             $localesDb
      *
      * @return list<object>
      *
      * @throws DeepLException
      */
-    private function getLocalizedList(\DOMXPath $xpath, string $field, string $prefix, string $entityClass, array $localesDb): array
+    private function getLocalizedList(\DOMXPath $xpath, string $field, string $prefix, AbstractRepository $repository, array $localesDb): array
     {
         return array_map(
-            fn (string $name) => $this->gtaBaseImporter->getLocalized($entityClass, $name, $localesDb),
+            fn (string $name) => $this->gtaBaseImporter->getLocalized($repository, $name, $localesDb),
             $this->gtaBaseReader->getFieldLinkTitles($xpath, $field, $prefix)
         );
     }
@@ -252,7 +266,7 @@ class GetVehiclesCommand extends Command
         }
 
         return $this->gtaBaseImporter->getLocalized(
-            VehicleDrivetrain::class, $shortName, $localesDb, fn (VehicleDrivetrain $vehicleDrivetrain) => $vehicleDrivetrain->setShortName($shortName),
+            $this->vehicleDrivetrainRepository, $shortName, $localesDb, fn (VehicleDrivetrain $vehicleDrivetrain) => $vehicleDrivetrain->setShortName($shortName),
             'shortName'
         );
     }
@@ -261,7 +275,7 @@ class GetVehiclesCommand extends Command
     {
         $name = $this->gtaBaseReader->getFieldValue($xpath, 'manufacturer');
 
-        return null !== $name ? $this->gtaBaseImporter->getNamed(VehicleManufacturer::class, $name) : null;
+        return null !== $name ? $this->gtaBaseImporter->getNamed($this->vehicleManufacturerRepository, $name) : null;
     }
 
     /**

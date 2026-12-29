@@ -14,9 +14,13 @@ use App\Enum\BackgroundJob;
 use App\Helper\PropertyHelper;
 use App\Repository\ConfigurationRepository;
 use App\Repository\LocaleRepository;
+use App\Repository\PropertyAcquisitionRepository;
+use App\Repository\PropertyAreaRepository;
 use App\Repository\PropertyLocaleRepository;
+use App\Repository\PropertyLocationRepository;
 use App\Repository\PropertyPropertyAcquisitionRepository;
 use App\Repository\PropertyRepository;
+use App\Repository\PropertyTypeRepository;
 use App\Service\GtaBaseImporter;
 use App\Service\GtaBaseReader;
 use App\Service\LinkSynchronizer;
@@ -40,9 +44,11 @@ class GetPropertiesCommand extends Command
         private readonly ConfigurationRepository $configurationRepository, private readonly EntityManagerInterface $entityManager,
         private readonly GtaBaseImporter $gtaBaseImporter, private readonly GtaBaseReader $gtaBaseReader,
         private readonly LinkSynchronizer $linkSynchronizer, private readonly LocaleRepository $localeRepository,
-        private readonly PropertyHelper $propertyHelper, private readonly PropertyLocaleRepository $propertyLocaleRepository,
+        private readonly PropertyAcquisitionRepository $propertyAcquisitionRepository,
+        private readonly PropertyAreaRepository $propertyAreaRepository, private readonly PropertyHelper $propertyHelper,
+        private readonly PropertyLocaleRepository $propertyLocaleRepository, private readonly PropertyLocationRepository $propertyLocationRepository,
         private readonly PropertyPropertyAcquisitionRepository $propertyPropertyAcquisitionRepository,
-        private readonly PropertyRepository $propertyRepository,
+        private readonly PropertyRepository $propertyRepository, private readonly PropertyTypeRepository $propertyTypeRepository,
     ) {
         parent::__construct(AsCommand::class);
     }
@@ -148,7 +154,7 @@ class GetPropertiesCommand extends Command
                     fn (PropertyPropertyAcquisition $propertyPropertyAcquisition) => !$propertyPropertyAcquisition->getPropertyAcquisition()->isPromotion()
                 ), 'PropertyAcquisition',
                 array_map(
-                    fn (string $acquisitionName) => $this->gtaBaseImporter->getLocalized(PropertyAcquisition::class, $acquisitionName, $localesDb),
+                    fn (string $acquisitionName) => $this->gtaBaseImporter->getLocalized($this->propertyAcquisitionRepository, $acquisitionName, $localesDb),
                     $propertyAcquisitionNames
                 ),
                 fn (PropertyAcquisition $propertyAcquisition) => new PropertyPropertyAcquisition()->setProperty($property)->setPropertyAcquisition($propertyAcquisition)
@@ -162,7 +168,7 @@ class GetPropertiesCommand extends Command
     {
         $name = $this->gtaBaseReader->getFieldValue($xpath, 'area');
 
-        return null !== $name ? $this->gtaBaseImporter->getNamed(PropertyArea::class, $name) : null;
+        return null !== $name ? $this->gtaBaseImporter->getNamed($this->propertyAreaRepository, $name) : null;
     }
 
     private function getPropertyLocation(\DOMXPath $xpath, ?PropertyArea $propertyArea): ?PropertyLocation
@@ -174,7 +180,7 @@ class GetPropertiesCommand extends Command
         }
 
         return $this->gtaBaseImporter->getNamed(
-            PropertyLocation::class, $name, fn (PropertyLocation $propertyLocation) => $propertyLocation->setPropertyArea($propertyArea)
+            $this->propertyLocationRepository, $name, fn (PropertyLocation $propertyLocation) => $propertyLocation->setPropertyArea($propertyArea)
         );
     }
 
@@ -187,6 +193,6 @@ class GetPropertiesCommand extends Command
     {
         $name = $this->gtaBaseReader->getFieldValue($xpath, 'property');
 
-        return null !== $name ? $this->gtaBaseImporter->getLocalized(PropertyType::class, $name, $localesDb) : null;
+        return null !== $name ? $this->gtaBaseImporter->getLocalized($this->propertyTypeRepository, $name, $localesDb) : null;
     }
 }

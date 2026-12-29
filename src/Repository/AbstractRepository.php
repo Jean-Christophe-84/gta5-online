@@ -21,6 +21,20 @@ abstract class AbstractRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return T|null
+     */
+    public function findOneByLocaleName(string $name): ?object
+    {
+        return $this->createQueryBuilder('entity')
+            ->innerJoin('entity.'.lcfirst(new \ReflectionClass($this->getClassName())->getShortName()).'Locales', 'entityLocale')
+            ->andWhere('entityLocale.name = :name')
+            ->setParameter('name', $name)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
      * @param list<string> $queries
      *
      * @throws DoctrineDBALException

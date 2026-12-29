@@ -9,7 +9,6 @@ use App\Entity\VehicleClass;
 use App\Entity\VehicleVehicleClass;
 use App\Service\LinkSynchronizer;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\TestCase;
 
 class LinkSynchronizerTest extends TestCase
@@ -84,11 +83,8 @@ class LinkSynchronizerTest extends TestCase
 
     private function createSynchronizer(): LinkSynchronizer
     {
-        $repository = $this->createStub(EntityRepository::class);
-        $repository->method('find')->willReturnCallback(fn ($id) => $this->vehicleClasses[(int) $id] ?? null);
-
         $entityManager = $this->createStub(EntityManagerInterface::class);
-        $entityManager->method('getRepository')->willReturn($repository);
+        $entityManager->method('find')->willReturnCallback(fn (string $class, $id) => $this->vehicleClasses[(int) $id] ?? null);
         $entityManager->method('persist')->willReturnCallback(function (object $link) {
             $this->persisted[] = $link;
         });

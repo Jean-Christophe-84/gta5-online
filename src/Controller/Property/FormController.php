@@ -12,6 +12,7 @@ use App\Entity\User;
 use App\Helper\ConfigurationHelper;
 use App\Helper\PropertyHelper;
 use App\Repository\BusinessRepository;
+use App\Repository\PropertyAcquisitionRepository;
 use App\Repository\PropertyAreaRepository;
 use App\Repository\PropertyLocaleRepository;
 use App\Repository\PropertyLocationRepository;
@@ -42,7 +43,8 @@ class FormController extends AbstractController
     #[IsGranted(new Expression('is_granted("ROLE_USER")'))]
     public function form(
         BusinessRepository $businessRepository, ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager,
-        ErrorResponder $errorResponder, LinkSynchronizer $linkSynchronizer, PropertyAreaRepository $propertyAreaRepository,
+        ErrorResponder $errorResponder, LinkSynchronizer $linkSynchronizer, PropertyAcquisitionRepository $propertyAcquisitionRepository,
+        PropertyAreaRepository $propertyAreaRepository,
         PropertyHelper $propertyHelper, PropertyLocaleRepository $propertyLocaleRepository, PropertyLocationRepository $propertyLocationRepository,
         PropertyPropertyAcquisitionRepository $propertyPropertyAcquisitionRepository, PropertyPropertyRepository $propertyPropertyRepository,
         PropertyRepository $propertyRepository, PropertyTypeRepository $propertyTypeRepository, PropertyUserRepository $propertyUserRepository,
@@ -59,7 +61,7 @@ class FormController extends AbstractController
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
-        if ($message = $configurationHelper->getPromotionMessage($request, PropertyAcquisition::class, 'propertyAcquisitionIds')) {
+        if ($message = $configurationHelper->getPromotionMessage($request, $propertyAcquisitionRepository, 'propertyAcquisitionIds')) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 

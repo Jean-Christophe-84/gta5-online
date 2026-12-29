@@ -4,12 +4,12 @@ namespace App\Helper;
 
 use App\Entity\User;
 use App\Enum\SpeedUnit;
+use App\Repository\AbstractRepository;
 use App\Repository\LocaleRepository;
 use DeepL\DeepLClient;
 use DeepL\DeepLException;
 use DeepL\TooManyRequestsException;
 use Doctrine\DBAL\Exception as DoctrineDBALException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,8 +25,8 @@ readonly class ConfigurationHelper
     public const int TURNSTILE_TIMEOUT = 5;
 
     public function __construct(
-        private EntityManagerInterface $entityManager, private LocaleRepository $localeRepository, private ParameterBagInterface $parameterBag,
-        private RequestStack $requestStack, private Security $security, private TranslatorInterface $translator,
+        private LocaleRepository $localeRepository, private ParameterBagInterface $parameterBag, private RequestStack $requestStack,
+        private Security $security, private TranslatorInterface $translator,
     ) {
     }
 
@@ -131,12 +131,12 @@ readonly class ConfigurationHelper
     }
 
     /**
-     * @param class-string $acquisitionClass
+     * @param AbstractRepository<covariant object> $acquisitionRepository
      */
-    public function getPromotionMessage(Request $request, string $acquisitionClass, string $field): ?string
+    public function getPromotionMessage(Request $request, AbstractRepository $acquisitionRepository, string $field): ?string
     {
         $acquisitionIds = array_filter($request->request->all($field));
-        $promotion = [] !== $acquisitionIds && $this->entityManager->getRepository($acquisitionClass)->count(
+        $promotion = [] !== $acquisitionIds && $acquisitionRepository->count(
             ['id' => $acquisitionIds, 'promotion' => true]
         ) > 0;
         $discounted = (bool) $request->request->get('discountedPercentage');

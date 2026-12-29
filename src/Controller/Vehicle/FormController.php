@@ -21,6 +21,7 @@ use App\Helper\ConfigurationHelper;
 use App\Helper\VehicleHelper;
 use App\Repository\PropertyRepository;
 use App\Repository\TitleUpdateRepository;
+use App\Repository\VehicleAcquisitionRepository;
 use App\Repository\VehicleDeliveryMethodRepository;
 use App\Repository\VehicleDrivetrainRepository;
 use App\Repository\VehicleLocaleRepository;
@@ -54,7 +55,8 @@ class FormController extends AbstractController
     public function form(
         ConfigurationHelper $configurationHelper, EntityManagerInterface $entityManager, ErrorResponder $errorResponder,
         LinkSynchronizer $linkSynchronizer, PropertyRepository $propertyRepository, Request $request, TitleUpdateRepository $titleUpdateRepository,
-        VehicleDeliveryMethodRepository $vehicleDeliveryMethodRepository, VehicleDrivetrainRepository $vehicleDrivetrainRepository,
+        VehicleAcquisitionRepository $vehicleAcquisitionRepository, VehicleDeliveryMethodRepository $vehicleDeliveryMethodRepository,
+        VehicleDrivetrainRepository $vehicleDrivetrainRepository,
         VehicleHelper $vehicleHelper, VehicleLocaleRepository $vehicleLocaleRepository, VehicleManufacturerRepository $vehicleManufacturerRepository,
         VehicleModificationLocationRepository $vehicleModificationLocationRepository, VehicleRepository $vehicleRepository,
         VehicleStorageLocationRepository $vehicleStorageLocationRepository, VehicleUserRepository $vehicleUserRepository,
@@ -69,7 +71,7 @@ class FormController extends AbstractController
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 
-        if ($message = $configurationHelper->getPromotionMessage($request, VehicleAcquisition::class, 'vehicleAcquisitionIds')) {
+        if ($message = $configurationHelper->getPromotionMessage($request, $vehicleAcquisitionRepository, 'vehicleAcquisitionIds')) {
             return new JsonResponse(['message' => $message, 'success' => false]);
         }
 

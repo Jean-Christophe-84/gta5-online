@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Locale;
 use App\Entity\TitleUpdate;
 use App\Helper\ConfigurationHelper;
+use App\Repository\AbstractRepository;
 use App\Repository\TitleUpdateRepository;
 use DeepL\DeepLException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,21 +20,18 @@ readonly class GtaBaseImporter
     }
 
     /**
-     * @param class-string $entityClass
-     * @param Locale[]     $localesDb
+     * @param AbstractRepository<covariant object> $repository
+     * @param Locale[]                             $localesDb
      *
      * @throws DeepLException
      */
-    public function getLocalized(string $entityClass, string $name, array $localesDb, ?callable $configure = null, ?string $field = null): object
+    public function getLocalized(AbstractRepository $repository, string $name, array $localesDb, ?callable $configure = null, ?string $field = null): object
     {
+        $entityClass = $repository->getClassName();
         $shortName = substr(strrchr($entityClass, '\\'), 1);
 
-        if (null !== $field) {
-            if ($entity = $this->entityManager->getRepository($entityClass)->findOneBy([$field => $name])) {
-                return $entity;
-            }
-        } elseif ($entityLocale = $this->entityManager->getRepository($this->getLocaleClass($entityClass))->findOneBy(['name' => $name])) {
-            return $entityLocale->{'get'.$shortName}();
+        if ($entity = null !== $field ? $repository->findOneBy([$field => $name]) : $repository->findOneByLocaleName($name)) {
+            return $entity;
         }
 
         $entity = new $entityClass();
@@ -60,13 +58,15 @@ readonly class GtaBaseImporter
     }
 
     /**
-     * @param class-string $entityClass
+     * @param AbstractRepository<covariant object> $repository
      */
-    public function getNamed(string $entityClass, string $name, ?callable $configure = null): object
+    public function getNamed(AbstractRepository $repository, string $name, ?callable $configure = null): object
     {
-        if ($entity = $this->entityManager->getRepository($entityClass)->findOneBy(['name' => $name])) {
+        if ($entity = $repository->findOneBy(['name' => $name])) {
             return $entity;
         }
+
+        $entityClass = $repository->getClassName();
 
         $entity = new $entityClass();
         $entity->setName($name);
@@ -133,18 +133,5 @@ readonly class GtaBaseImporter
         }
 
         return 'en' !== $localeDb->getCode() ? trim($this->configurationHelper->translate($text, 'en', $localeDb->getCode())) : $text;
-    }
-
-    /**
-     * @param class-string $entityClass
-     *
-     * @return class-string
-     */
-    private function getLocaleClass(string $entityClass): string
-    {
-        /** @var class-string $localeClass */
-        $localeClass = $entityClass.'Locale';
-
-        return $localeClass;
     }
 }

@@ -45,8 +45,6 @@ readonly class LinkSynchronizer
      */
     public function syncIds(array $links, string $targetName, string $targetClass, array $ids, callable $create): void
     {
-        $repository = $this->entityManager->getRepository($targetClass);
-
-        $this->sync($links, $targetName, array_filter(array_map(fn ($id) => $repository->find($id), $ids)), $create);
+        $this->sync($links, $targetName, array_values(array_filter(array_map(fn ($id) => $this->entityManager->find($targetClass, $id), $ids))), $create);
     }
 }
