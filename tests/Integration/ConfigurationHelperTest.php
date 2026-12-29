@@ -41,7 +41,7 @@ class ConfigurationHelperTest extends KernelTestCase
     #[DataProvider('formatProvider')]
     public function testFormat(string $locale, string $method, array $arguments, string $expected): void
     {
-        $result = $this->getHelper($locale)->$method(...$arguments);
+        $result = $this->getHelper($locale)->{$method}(...$arguments);
 
         if ('' === $expected) {
             $this->assertSame('', $result);
