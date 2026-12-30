@@ -1118,7 +1118,7 @@ title_updates: mises à jour de titre
 ###############
 # UTILISATEUR #
 ###############
-account_already_exists_mail_subject: tentative d'inscription sur GTA 5 Online
+account_already_exists_mail_subject: tentative d'inscription sur Los Santos Games
 active: actif
 add_a_user: ajouter un utilisateur
 all_you_have_to_do_is_validate_your_mail_by_clicking_on_the_link_below: il ne vous reste plus qu'à valider votre mail en cliquant sur le lien ci-dessous
@@ -1171,7 +1171,7 @@ my_personal_datas: mes données personnelles
 new_password: nouveau mot de passe
 no_reply_mail_local_part: ne-pas-repondre
 password: mot de passe
-password_changed_mail_subject: votre mot de passe GTA 5 Online a été modifié
+password_changed_mail_subject: votre mot de passe Los Santos Games a été modifié
 password_confirmation: confirmation du mot de passe
 password_reset: réinitialisation du mot de passe
 please_accept_the_privacy_policy_to_create_your_account: veuillez accepter la politique de confidentialité pour créer votre compte
@@ -1186,7 +1186,7 @@ please_enter_the_username: veuillez indiquer le surnom
 please_select_the_role: veuillez sélectionner le rôle
 privacy_policy: politique de confidentialité
 receive_a_new_link: recevoir un nouveau lien
-reset_password_mail_subject: réinitialisation de votre mot de passe GTA 5 Online
+reset_password_mail_subject: réinitialisation de votre mot de passe Los Santos Games
 role: rôle
 see_you_soon: à bientôt sur
 select_the_role: sélectionner le rôle
@@ -1218,7 +1218,7 @@ too_many_requests_please_try_again_later: trop de demandes, veuillez réessayer 
 to_correct_these_informations_write_to: pour corriger ces informations, écrivez à
 username: pseudo
 users: utilisateurs
-verify_mail_mail_subject: validez votre compte GTA 5 Online
+verify_mail_mail_subject: validez votre compte Los Santos Games
 without_your_personal_information: sans votre nom, prénom, pseudo ou mail
 your_account_and_your_personal_datas_have_been_deleted: votre compte et vos données personnelles ont été supprimés
 your_account_has_been_good_created: votre compte a bien été créé
@@ -1452,7 +1452,7 @@ weapon_manufacturers: fabricants d'arme
 #######
 # SEO #
 #######
-seo_account_description: "Votre compte GTA 5 Online : adresse e-mail, mot de passe, langue, export de vos données et suppression du compte."
+seo_account_description: "Votre compte Los Santos Games : adresse e-mail, mot de passe, langue, export de vos données et suppression du compte."
 seo_account_title: "mon compte"
 seo_agency_description: "Contrats de l'agence dans GTA 5 Online : préparations, finales et gains de chaque mission,."
 seo_agency_title: "contrats de l'agence"
@@ -1475,7 +1475,7 @@ seo_factory_title: "braquage de l'usine Cluckin' Bell"
 seo_hangar_description: "Braquages lancés depuis le hangar de McKenzie Field dans GTA 5 Online : préparations, finales et gains de chaque mission."
 seo_hangar_title: "braquage du hangar de McKenzie Field"
 seo_home_description: "Suivez votre progression dans GTA 5 Online : affaires, braquages, propriétés, véhicules, armes et cibles de prime, avec le récapitulatif de vos gains."
-seo_home_title: "suivi de progression"
+seo_home_title: "suivi de progression GTA 5 Online"
 seo_knoway_description: "Braquage KnoWay dans GTA 5 Online : missions de préparation, finale et gains de chaque tentative."
 seo_knoway_title: "braquage KnoWay"
 seo_kortz_center_description: "Braquage du Kortz Center dans GTA 5 Online : missions de préparation, finale, butin secondaire et gains de chaque tentative."

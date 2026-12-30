@@ -1118,7 +1118,7 @@ title_updates: title updates
 ########
 # USER #
 ########
-account_already_exists_mail_subject: registration attempt on GTA 5 Online
+account_already_exists_mail_subject: registration attempt on Los Santos Games
 active: active
 add_a_user: add a user
 all_you_have_to_do_is_validate_your_mail_by_clicking_on_the_link_below: all you have to do is validate your email by clicking on the link below
@@ -1171,7 +1171,7 @@ my_personal_datas: my personal data
 new_password: new password
 no_reply_mail_local_part: no-reply
 password: password
-password_changed_mail_subject: your GTA 5 Online password has been changed
+password_changed_mail_subject: your Los Santos Games password has been changed
 password_confirmation: password confirmation
 password_reset: password reset
 please_accept_the_privacy_policy_to_create_your_account: please accept the privacy policy to create your account
@@ -1186,7 +1186,7 @@ please_enter_the_username: please enter the username
 please_select_the_role: please select the role
 privacy_policy: privacy policy
 receive_a_new_link: receive a new link
-reset_password_mail_subject: reset your GTA 5 Online password
+reset_password_mail_subject: reset your Los Santos Games password
 role: role
 see_you_soon: see you soon on
 select_the_role: select the role
@@ -1218,7 +1218,7 @@ too_many_requests_please_try_again_later: too many requests, please try again la
 to_correct_these_informations_write_to: to correct this information, write to
 username: username
 users: users
-verify_mail_mail_subject: validate your GTA 5 Online account
+verify_mail_mail_subject: validate your Los Santos Games account
 without_your_personal_information: without your last name, first name, username or mail
 your_account_and_your_personal_datas_have_been_deleted: your account and your personal data have been deleted
 your_account_has_been_good_created: your account has been successfully created
@@ -1452,7 +1452,7 @@ weapon_manufacturers: weapon manufacturers
 #######
 # SEO #
 #######
-seo_account_description: "Your GTA 5 Online account: email address, password, language, data export and account deletion."
+seo_account_description: "Your Los Santos Games account: email address, password, language, data export and account deletion."
 seo_account_title: "my account"
 seo_agency_description: "GTA 5 Online agency contracts: setups, finales and earnings of each mission."
 seo_agency_title: "agency contracts"
@@ -1475,7 +1475,7 @@ seo_factory_title: "Cluckin' Bell Farm raid"
 seo_hangar_description: "Heists started from the McKenzie Field hangar in GTA 5 Online: setups, finales and earnings of each mission."
 seo_hangar_title: "McKenzie Field hangar heist"
 seo_home_description: "Track your GTA 5 Online progress: businesses, heists, properties, vehicles, weapons and bounty targets, with a summary of your earnings."
-seo_home_title: "progress tracker"
+seo_home_title: "GTA 5 Online progress tracker"
 seo_knoway_description: "GTA 5 Online KnoWay heist: setup missions, finale and earnings of each attempt."
 seo_knoway_title: "KnoWay heist"
 seo_kortz_center_description: "GTA 5 Online Kortz Center heist: setup missions, finale, secondary loot and earnings of each attempt."

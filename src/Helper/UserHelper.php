@@ -392,7 +392,7 @@ readonly class UserHelper
 
         $this->mailer->send(
             new TemplatedEmail()
-                ->from(new Address($from, 'GTA 5 Online'))
+                ->from(new Address($from, 'Los Santos Games'))
                 ->to(new Address($user->getMail(), $user->getUsername()))
                 ->subject($this->configurationHelper->mbUcfirst($this->configurationHelper->getTranslateLocale($subject, [], $locale)))
                 ->htmlTemplate($template)

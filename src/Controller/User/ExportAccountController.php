@@ -27,7 +27,7 @@ class ExportAccountController extends AbstractController
 
         $response->setEncodingOptions(JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $response->headers->set(
-            'Content-Disposition', $response->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'gta5-online-my-datas.json')
+            'Content-Disposition', $response->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'los-santos-games-my-datas.json')
         );
 
         return $response;

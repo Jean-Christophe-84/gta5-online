@@ -3,13 +3,13 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}GTA 5 Online{% endblock %}</title>
+        <title>{% block title %}Los Santos Games{% endblock %}</title>
         {% set meta_description %}{% block description %}{{ 'seo_home_description'|translateLocale|mbUcfirst }}{% endblock %}{% endset %}
         <meta name="description" content="{{ meta_description|meta_description }}"/>
         {% block robots %}{% endblock %}
         {% block canonical %}{% if app.request.attributes.get('_route') %}<link rel="canonical" href="{{ url(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) }}"/>{% endif %}{% endblock %}
 
-        <meta property="og:site_name" content="GTA 5 Online"/>
+        <meta property="og:site_name" content="Los Santos Games"/>
         {% set og_title %}{% block og_title %}{{ block('title') }}{% endblock %}{% endset %}
         <meta property="og:title" content="{{ og_title|og_title }}"/>
         {% set og_description %}{% block og_description %}{{ meta_description }}{% endblock %}{% endset %}
