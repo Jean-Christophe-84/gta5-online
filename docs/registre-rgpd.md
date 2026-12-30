@@ -6,8 +6,8 @@ Responsable du traitement : Jean-Christophe SANNA, contact@los-santos.games.
 
 | Traitement | Données | Base légale | Destinataires | Conservation |
 |---|---|---|---|---|
-| Comptes et service | Nom, prénom, pseudo, mail, mot de passe haché, langue, groupe, dates, possessions, braquages, cibles de prime | Exécution du contrat | Infomaniak (Suisse) | Anonymisation après 3 ans d'inactivité (mail 30 jours avant) ; 30 jours si mail non validé |
-| Sécurité des connexions | IP et date des connexions, IP et identifiant saisi lors des échecs | Intérêt légitime | Administrateurs, Infomaniak | 1 an |
+| Comptes et service | Nom, prénom, pseudo, mail, mot de passe haché, langue, groupe, dates, possessions, braquages, cibles de prime | Exécution du contrat | o2switch SAS (France) | Anonymisation après 3 ans d'inactivité (mail 30 jours avant) ; 30 jours si mail non validé |
+| Sécurité des connexions | IP et date des connexions, IP et identifiant saisi lors des échecs | Intérêt légitime | Administrateurs, o2switch SAS | 1 an |
 
 ## Exercice des droits
 
