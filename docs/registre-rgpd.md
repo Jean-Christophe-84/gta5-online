@@ -1,6 +1,6 @@
 # Registre des traitements et procédure de violation de données
 
-Responsable du traitement : Jean-Christophe SANNA, contact@gta5-online.fr.
+Responsable du traitement : Jean-Christophe SANNA, contact@los-santos.games.
 
 ## Traitements
 
@@ -12,7 +12,7 @@ Responsable du traitement : Jean-Christophe SANNA, contact@gta5-online.fr.
 ## Exercice des droits
 
 - Export et suppression en libre-service : page « Mon compte » (`/user/account`).
-- Rectification et autres demandes : contact@gta5-online.fr, réponse sous un mois.
+- Rectification et autres demandes : contact@los-santos.games, réponse sous un mois.
 - Une suppression anonymise la ligne `user` et efface les données rattachées.
 
 ## Tâches planifiées à garder actives en production

@@ -83,6 +83,17 @@ Les captures des échecs sont dans `var/error-screenshots`.
 ## Versions et mise en production
 
 - Branches : `develop` pour le développement, `master` pour la prod.
+- Site : « Los Santos Games », servi sur `https://www.los-santos.games` (comme mobility-app). `.env.prod` (versionné) porte `URL_SITE` (liens des mails, URL générées en ligne de commande) et `SYMFONY_TRUSTED_HOSTS` (tout autre nom d'hôte est refusé par une page d'erreur) ; `MAILER_DOMAIN` (`.env`) donne l'expéditeur des mails et l'adresse `contact@`.
+- Sur le serveur, `APP_ENV=prod`, `APP_SECRET`, `DATABASE_URL`, `DEEPL_AUTH_KEY`, `MAILER_DSN` et les clés `TURNSTILE_*` vont dans `.env.local`. `.env.prod` est lu après `.env.local` : pour remplacer une de ses valeurs, passer par `.env.prod.local`.
+- `public/.htaccess` n'est pas versionné : le copier sur le serveur avec, juste après `RewriteEngine On`, la redirection vers `www` en HTTPS (sans effet en local, elle ne vise que le domaine de production) :
+
+```apache
+RewriteCond %{HTTP_HOST} ^los-santos\.games$ [NC,OR]
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} ^(www\.)?los-santos\.games$ [NC]
+RewriteRule ^ https://www.los-santos.games%{REQUEST_URI} [R=301,L]
+```
+
 - Hébergement : o2switch. Les commandes `users:purge` (quotidienne) et `logins:remove-old` sont à planifier en production.
 - La sauvegarde automatique n'est active qu'en `dev` et `test`, jamais en production.
 

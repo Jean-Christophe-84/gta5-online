@@ -1,7 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
     globals:
-        contact_mail: 'contact@gta5-online.fr'
+        contact_mail: 'contact@%env(MAILER_DOMAIN)%'
         per_page: '%env(PER_PAGE)%'
         url_site: '%env(URL_SITE)%'
 

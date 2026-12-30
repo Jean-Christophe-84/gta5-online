@@ -26,7 +26,7 @@ class AccountTest extends AppWebTestCase
         $user = $this->connection->fetchAssociative('SELECT * FROM user WHERE mail = ?', ['register@example.com']);
 
         $this->assertSame((int) $this->fetchOne('SELECT id FROM group_gta WHERE `default` = 1'), (int) $user['group_gta_id']);
-        $this->assertSame('ne-pas-repondre@gta5-online.fr', $this->getEmail()->getFrom()[0]->getAddress());
+        $this->assertSame('ne-pas-repondre@los-santos.games', $this->getEmail()->getFrom()[0]->getAddress());
         $this->assertSame(['ROLE_USER'], json_decode($user['roles'], true));
         $this->assertSame([1, 0, 0], [(int) $user['active'], (int) $user['verify_mail'], (int) $user['verify_attempts']]);
         $this->assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $user['verify_code']);
@@ -88,8 +88,8 @@ class AccountTest extends AppWebTestCase
 
         $email = $this->getEmail();
 
-        $this->assertSame('no-reply@gta5-online.fr', $email->getFrom()[0]->getAddress());
-        $this->assertSame('Validate your GTA 5 Online account', $email->getSubject());
+        $this->assertSame('no-reply@los-santos.games', $email->getFrom()[0]->getAddress());
+        $this->assertSame('Validate your Los Santos Games account', $email->getSubject());
     }
 
     public function testMailLinksAlwaysUseTheSiteUrl(): void
