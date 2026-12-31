@@ -812,18 +812,18 @@ table .ts-input {
 
 .brand-logo--error {
     margin-bottom: 0.5rem;
-    width: 46px;
+    width: 71px;
 }
 
 .brand-logo--home {
     filter: drop-shadow(0 0 18px rgba(var(--green-rgb), 0.8));
     margin-top: 1rem;
-    width: 98px;
+    width: 140px;
 }
 
 .brand-logo--login {
     margin-bottom: 0.75rem;
-    width: 59px;
+    width: 90px;
 }
 
 .content h1 {
@@ -3540,7 +3540,7 @@ div.tips {
 
 @media (max-width: 575px) {
     .brand-logo--home {
-        width: 72px;
+        width: 104px;
     }
 
     .guide #loots table.is-unfolded > tbody > tr.secondary_loot_kortz_center_heist > td {
