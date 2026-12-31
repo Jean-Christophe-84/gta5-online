@@ -554,7 +554,20 @@ class ScenarioTest extends BrowserTestCase
 
              content.scrollTop = option.offsetTop - content.offsetTop;"
         );
-        usleep(200000);
+        $option = "document.querySelector('#$selectId-ts-dropdown [data-value=\"$value\"]')";
+        $position = null;
+
+        for ($attempt = 0; $attempt < 50; ++$attempt) {
+            $previousPosition = $position;
+            usleep(200000);
+            $position = $client->executeScript("const {left, top} = $option.getBoundingClientRect(); return [left, top];");
+
+            if ($position === $previousPosition) {
+                break;
+            }
+        }
+
+        $this->assertSame($previousPosition, $position, $selectId.' : liste encore en mouvement');
         $client->getWebDriver()->findElement(WebDriverBy::cssSelector('#'.$selectId.'-ts-dropdown [data-value="'.$value.'"]'))->click();
     }
 }
