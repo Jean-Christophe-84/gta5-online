@@ -1,0 +1,3 @@
+# Braquages
+
+**Braquages.** `src/Controller/Heist/<Braquage>/` contient un dossier par braquage. Les calculs de butin sont dans `HeistCasinoHelper`, `HeistCayoPericoHelper`, `HeistKortzCenterHelper`, et les énumérations (difficulté, approche...) dans `src/Enum/`. Les helpers renvoient des données, jamais du HTML : équipe du Casino en tableaux (pilotes et leurs véhicules, tireurs et leurs armes par approche), butins par joueur en listes de lignes (texte, ou `{label, type}` pour une ligne du Kortz Center dans un `span` à la classe du type) rendues par `Heist/_partial/lines.html.twig` (lignes séparées par `<br/>`). Aucun `|raw` hors des blocs `json_encode|raw` : un fragment déjà rendu par Twig se passe en `Twig\Markup` (`DeletionResponder`).
